@@ -4,7 +4,7 @@ status: active
 currentGoal: Omläggningen 2026-09-24 är byggd och publicerad. Nästa är Patriks genomläsning av sajten.
 nextAction: Patrik läser buildapp.se/investeringar och säger vad som ska bort eller flyttas. Kör lokalt med node server.mjs i site/, port 4173.
 blockers: []
-reviewedAt: 2026-11-25
+reviewedAt: 2026-12-02
 ---
 
 **2026-11-04, förbättringsrunda (gren `claude/forbattringar-2026-11-04`, PR #1, mergad 2026-11-04).** Bara kod och markup, inga siffror eller fondtexter. (1) Mörkt tema: `--ink-3` `#787873` gav 3,67:1 mot korten, nu `#8f8f8a` (lägst 4,61:1). (2) De sex tabellhållarna har `tabindex="0"`, `role="region"` och etikett, så ETF-tabellen går att rulla med tangentbord på 390 px. (3) Grinden är `role="dialog"` med `aria-modal`, sidan bakom `inert` tills ordet är rätt; förut gick Skift+Tab in i den dolda sidan. (4) `site/og.png` från nya `og.source.html` i roten, og- och twitter-taggar på alla tre sidor, `favicon-32.png` som reserv, `server.mjs` serverar `.png` rätt. **Steg 4 återställt vid merge (revert 02c8405)**: delningsbild utan förhandsbild före lansering är ett inspelat beslut (audit-raden OG står kvar som n/a), så det står kvar tills Patrik säger annat. Reverten tar också bort `favicon-32.png` och png-typen i `server.mjs`, som låg i samma commit. Ångra med `git revert 02c8405`. **2026-11-05: återinfört på Patriks ja** (`git revert 02c8405`), eftersom sajten kan öppnas för fler senare; grinden och `noindex` är orörda. Verifierat lokalt: testerna (6 + 6 + självtest) gröna, axe 0 överträdelser på alla tre sidor vid 390 och 1280 px, ljust och mörkt, grind och sida. Inte mätt live.
@@ -189,3 +189,7 @@ Worktree `C:\dev\_wt\investeringar-1125x`, gren `xb/2026-11-25`. Samma flöden i
 ## Inställningspass 2026-11-25, klar
 
 Worktree `C:\dev\_wt\investeringar-1125t`, gren `prefs/2026-11-25`. Svensk text utan fel. Mörkt tema, minskad rörelse, 200 % text och tvingade färger provade med headless Playwright, se BACKLOG under Inställningspass 2026-11-25. Rättat i `site/`: headern bryter rad över 700 px, belopp med hårt mellanslag och resultatrutor som går till en kolumn vid stor text, synligt val i tvingade färger. `npm test` grönt. Skripten i `%TEMP%\aifabriken-lanes\prefs-investeringar\`.
+
+## Funktionspass 2026-12-02, klar
+
+Worktree `C:dev_wtinvesteringar-1202a`, gren `feat/2026-12-02`. Inget att bygga: inget av de 11 förslagen för repot i elwyn-dash `docs/proposals.json` har fått svar, och ingen öppen BACKLOG-punkt är en funktion eller användarsynlig bugg som går att bygga utan Patrik. Bara BACKLOG och HANDOFF ändrade. Nästa pass har arbete först när Patrik svarat ja på ett förslag eller mergat PR #4.

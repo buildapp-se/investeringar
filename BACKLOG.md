@@ -129,3 +129,7 @@ Svensk text: alla användarsynliga strängar i `site/` lästa (sidor, `data.js`,
 - [x] `[P2]` (rättad 2026-11-25, test först i `test-avgifter.mjs`) Vid 200 % text på 390 px bröts beloppen mitt i: "720" på en rad och "000 kr" på nästa. `kronor()` skriver nu hårt mellanslag, och resultatrutorna går till en kolumn när texten är stor (minsta bredd i em). Vid normal text oförändrat, två kolumner på 390 px.
 - [x] `[P3]` (rättad 2026-11-25) Tvingade färger (Windows kontrastteman): valt tema och aktuell sida syntes bara som fetstil, och temaknapparna saknade kant. Nu systemfärgen Highlight och en kant.
 - [ ] `[P3]` 404-sidan går inte att prova lokalt med mörkt tema: den länkar stilmallen absolut (`/investeringar/stil.css`), som `server.mjs` inte serverar. Kontrollerad live i stället.
+
+## Funktionspass 2026-12-02
+
+Ingen kod ändrad. Förslagen i elwyn-dash `docs/proposals.json`: 11 för det här repot, inget besvarat, så inget byggt. Öppna punkter genomgångna igen: samma läge som P3-funktionspasset 2026-11-25 (Patriks beslut eller smak, research via Patriks Merge, zoninställningar, inloggning). De två punkterna från Inställningspasset och Scenariojakten som kom till efteråt märks inte av en besökare: 404-sidan i mörkt tema gäller bara den lokala servern, och ett okänt sparat tema går inte att nå. PR #4 är fortfarande öppen. `npm test` grönt på `69ba915`.
