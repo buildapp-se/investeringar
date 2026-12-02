@@ -2,7 +2,7 @@
 
 import { strict as assert } from 'node:assert';
 import { rantaPaRanta, kronor, procent } from './avgifter.js';
-import { startvarden, skrivAdress } from './gemensamt.js';
+import { startvarden, skrivAdress, startaTema } from './gemensamt.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
 const nb = s => s.replaceAll(' ', ' ');
 
@@ -105,6 +105,74 @@ provar('trasiga varden i lank eller sparat hoppas over', () => {
   provar('adressen skrivs en gang nar inmatningen stannat, med sista vardet', () => assert.deepEqual(anrop, ['?manad=1150#x']));
   provar('en vagrad replaceState kastar inte vidare', () => { skrivAdress({ manad: 1 }); });
 }
+
+provar('ett falt med bara mellanslag i lanken ger standard, inte 0', () => {
+  // Number(' ') ar 0, sa "?ar=%20" hade annars gett "efter 0 ar".
+  assert.deepEqual(startvarden({ ar: 30 }, '?ar=%20', { ar: '  ' }), { ar: 30 });
+});
+
+// Temavaljaren mot en minimal sida: tre knappar, <html> och localStorage.
+function temasida(sparat, trasigtLager = false) {
+  const lager = new Map(sparat ? [['tema', sparat]] : []);
+  const knappar = ['system', 'ljust', 'morkt'].map(val => ({
+    dataset: { temaVal: val }, attr: {}, lyssnare: {},
+    setAttribute(n, v) { this.attr[n] = v; },
+    addEventListener(typ, fn) { this.lyssnare[typ] = fn; },
+  }));
+  globalThis.document = {
+    documentElement: { dataset: {} },
+    querySelectorAll: sel => sel === '[data-tema-val]' ? knappar : [],
+  };
+  globalThis.localStorage = trasigtLager
+    ? { getItem() { throw new Error('SecurityError'); }, setItem() { throw new Error('SecurityError'); } }
+    : { getItem: k => lager.get(k) ?? null, setItem: (k, v) => lager.set(k, v) };
+  startaTema();
+  return {
+    lager,
+    tema: () => document.documentElement.dataset.tema,
+    harTema: () => 'tema' in document.documentElement.dataset,
+    tryckta: () => knappar.map(b => b.attr['aria-pressed']),
+    klicka: val => knappar.find(b => b.dataset.temaVal === val).lyssnare.click(),
+  };
+}
+
+provar('utan sparat tema galler systemtema och System ar markerad', () => {
+  const s = temasida(null);
+  assert.equal(s.harTema(), false);
+  assert.deepEqual(s.tryckta(), ['true', 'false', 'false']);
+  assert.equal(s.lager.get('tema'), 'system');
+});
+
+provar('klick pa Morkt satter temat, markerar knappen och sparar valet', () => {
+  const s = temasida(null);
+  s.klicka('morkt');
+  assert.equal(s.tema(), 'morkt');
+  assert.deepEqual(s.tryckta(), ['false', 'false', 'true']);
+  assert.equal(s.lager.get('tema'), 'morkt');
+});
+
+provar('klick pa System tar bort det tvingade temat igen', () => {
+  const s = temasida('ljust');
+  assert.equal(s.tema(), 'ljust');
+  s.klicka('system');
+  assert.equal(s.harTema(), false);
+  assert.deepEqual(s.tryckta(), ['true', 'false', 'false']);
+  assert.equal(s.lager.get('tema'), 'system');
+});
+
+provar('sparat tema aterstalls vid nasta besok', () => {
+  const s = temasida('morkt');
+  assert.equal(s.tema(), 'morkt');
+  assert.deepEqual(s.tryckta(), ['false', 'false', 'true']);
+});
+
+provar('sparrat localStorage: systemtema vid start, och knapparna byter anda tema', () => {
+  const s = temasida(null, true);
+  assert.equal(s.harTema(), false);
+  assert.deepEqual(s.tryckta(), ['true', 'false', 'false']);
+  s.klicka('ljust');
+  assert.equal(s.tema(), 'ljust');
+});
 
 console.log(fel === 0 ? '\nAlla kontroller gick igenom.' : `\n${fel} kontroll(er) misslyckades.`);
 process.exit(fel === 0 ? 0 : 1);

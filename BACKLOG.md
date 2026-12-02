@@ -133,3 +133,11 @@ Svensk text: alla användarsynliga strängar i `site/` lästa (sidor, `data.js`,
 ## Funktionspass 2026-12-02
 
 Ingen kod ändrad. Förslagen i elwyn-dash `docs/proposals.json`: 11 för det här repot, inget besvarat, så inget byggt. Öppna punkter genomgångna igen: samma läge som P3-funktionspasset 2026-11-25 (Patriks beslut eller smak, research via Patriks Merge, zoninställningar, inloggning). De två punkterna från Inställningspasset och Scenariojakten som kom till efteråt märks inte av en besökare: 404-sidan i mörkt tema gäller bara den lokala servern, och ett okänt sparat tema går inte att nå. PR #4 är fortfarande öppen. `npm test` grönt på `69ba915`.
+
+## Mutationspass 2026-12-02
+
+CONTEXT.md har inget avsnitt `## Compute`, så passet gick direkt till mutationstest. Stryker 9 i `site/` med `--concurrency 2`, bara testfilen `test-avgifter.mjs` ändrad, ingen serverad logik.
+
+- [x] `[P3]` (klart 2026-12-02) `gemensamt.js` hade aldrig muterats (`stryker.config.json` listar bara `avgifter.js` och `belaning.js`): 51,85 %, 26 av 54 mutanter överlevde. Temaväljaren `startaTema` saknade test helt, så att ta bort hela funktionen gav gröna tester. Sex nya kontroller mot en minimal låtsassida i node (tre knappar, `<html>`, localStorage): systemtema utan sparat val, klick sätter tema, markerar knappen och sparar, System tar bort det tvingade temat, sparat tema återställs, spärrat localStorage; samt att `?ar=%20` ger standardvärdet och inte 0. Efter: 98,15 %, 1 överlevare (titelargumentet till `replaceState`, som webbläsare struntar i). Ingen bugg hittad.
+- [x] `[P3]` (mätt 2026-12-02) `avgifter.js` och `belaning.js`: 92,55 %, 87 av 94 dödade (93,62 % 2026-11-24). Sex överlevare är felmeddelanden i `RangeError`, som förut. Den sjunde är ny sedan `kronor()` fick `BigInt` 2026-11-25: utan kontrollen `Number.isFinite` kastar `BigInt(Infinity)` ändå `RangeError`, så sidan visar samma streck. Likvärdig, inget test skrivet.
+- [ ] `[P3]` `site/stryker.config.json` muterar inte `gemensamt.js`, så `npx stryker run` utan `--mutate` mäter bara två av tre logikfiler. Lägg till filen i `mutate` (konfiguration, inte testfil, därför inte gjort i passet). Tills dess: `npx stryker run --mutate avgifter.js,belaning.js,gemensamt.js --concurrency 2`.

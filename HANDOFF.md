@@ -193,3 +193,7 @@ Worktree `C:\dev\_wt\investeringar-1125t`, gren `prefs/2026-11-25`. Svensk text 
 ## Funktionspass 2026-12-02, klar
 
 Worktree `C:dev_wtinvesteringar-1202a`, gren `feat/2026-12-02`. Inget att bygga: inget av de 11 förslagen för repot i elwyn-dash `docs/proposals.json` har fått svar, och ingen öppen BACKLOG-punkt är en funktion eller användarsynlig bugg som går att bygga utan Patrik. Bara BACKLOG och HANDOFF ändrade. Nästa pass har arbete först när Patrik svarat ja på ett förslag eller mergat PR #4.
+
+## Mutationspass 2026-12-02, klar
+
+Worktree `C:\dev\_wt\investeringar-1202b`, gren `compute/2026-12-02`. Inget `## Compute` i CONTEXT.md, så bara mutationstest. `gemensamt.js` (temaväljaren, startvärden ur länk och sparat, adresskrivningen) mättes för första gången: 51,85 % → 98,15 % med sex nya kontroller i `test-avgifter.mjs`. `avgifter.js` och `belaning.js` 92,55 %, inga nya tester (felmeddelanden och en likvärdig mutant). Ingen bugg, ingen serverad logik ändrad; se BACKLOG under Mutationspass 2026-12-02 och raden Mutation i CONTEXT. `npm test` och `python verktyg/fi-fondinnehav.py --test` gröna. Kör: `npm i --no-save @stryker-mutator/core@9 && npx stryker run --mutate avgifter.js,belaning.js,gemensamt.js --concurrency 2` i `site/`.
