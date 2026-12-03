@@ -4,7 +4,7 @@ status: active
 currentGoal: Omläggningen 2026-09-24 är byggd och publicerad. Nästa är Patriks genomläsning av sajten.
 nextAction: Patrik läser buildapp.se/investeringar och säger vad som ska bort eller flyttas. Kör lokalt med node server.mjs i site/, port 4173.
 blockers: []
-reviewedAt: 2026-12-02
+reviewedAt: 2026-12-03
 ---
 
 **2026-11-04, förbättringsrunda (gren `claude/forbattringar-2026-11-04`, PR #1, mergad 2026-11-04).** Bara kod och markup, inga siffror eller fondtexter. (1) Mörkt tema: `--ink-3` `#787873` gav 3,67:1 mot korten, nu `#8f8f8a` (lägst 4,61:1). (2) De sex tabellhållarna har `tabindex="0"`, `role="region"` och etikett, så ETF-tabellen går att rulla med tangentbord på 390 px. (3) Grinden är `role="dialog"` med `aria-modal`, sidan bakom `inert` tills ordet är rätt; förut gick Skift+Tab in i den dolda sidan. (4) `site/og.png` från nya `og.source.html` i roten, og- och twitter-taggar på alla tre sidor, `favicon-32.png` som reserv, `server.mjs` serverar `.png` rätt. **Steg 4 återställt vid merge (revert 02c8405)**: delningsbild utan förhandsbild före lansering är ett inspelat beslut (audit-raden OG står kvar som n/a), så det står kvar tills Patrik säger annat. Reverten tar också bort `favicon-32.png` och png-typen i `server.mjs`, som låg i samma commit. Ångra med `git revert 02c8405`. **2026-11-05: återinfört på Patriks ja** (`git revert 02c8405`), eftersom sajten kan öppnas för fler senare; grinden och `noindex` är orörda. Verifierat lokalt: testerna (6 + 6 + självtest) gröna, axe 0 överträdelser på alla tre sidor vid 390 och 1280 px, ljust och mörkt, grind och sida. Inte mätt live.
@@ -197,3 +197,18 @@ Worktree `C:dev_wtinvesteringar-1202a`, gren `feat/2026-12-02`. Inget att bygga:
 ## Mutationspass 2026-12-02, klar
 
 Worktree `C:\dev\_wt\investeringar-1202b`, gren `compute/2026-12-02`. Inget `## Compute` i CONTEXT.md, så bara mutationstest. `gemensamt.js` (temaväljaren, startvärden ur länk och sparat, adresskrivningen) mättes för första gången: 51,85 % → 98,15 % med sex nya kontroller i `test-avgifter.mjs`. `avgifter.js` och `belaning.js` 92,55 %, inga nya tester (felmeddelanden och en likvärdig mutant). Ingen bugg, ingen serverad logik ändrad; se BACKLOG under Mutationspass 2026-12-02 och raden Mutation i CONTEXT. `npm test` och `python verktyg/fi-fondinnehav.py --test` gröna. Kör: `npm i --no-save @stryker-mutator/core@9 && npx stryker run --mutate avgifter.js,belaning.js,gemensamt.js --concurrency 2` i `site/`.
+
+## Godkända förslag 2026-12-03, klar
+
+Worktree `C:\dev\_wt\investeringar-1203c`, gren `ja/2026-12-03`, pushad till `master` och deployad (`8e66313` live, kontrollerat med headless Playwright förbi grinden). Sex förslag byggda, ett per commit, se BACKLOG under Godkända förslag 2026-12-03 och CONTEXT avsnitt Sidorna. Skripten ligger i `%TEMP%\aifabriken-lanes\ja-investeringar\` (`kolla.mjs <bas-url>`).
+
+Val tagna åt Patrik:
+
+- Väntan-raden säger "vid samma tidpunkt", inte förslagets "efter samma tid", som kan läsas som lika lång spartid.
+- Kurvan har en egen funktion `vardePerAr` i stället för ett fält i `rantaPaRanta`, som ska svara direkt även vid 100 miljoner år. Högst 100 punkter. Texten om 1 miljon står under kurvan, inte vid pricken, så den får plats på 390 px.
+- "Ungefär": belopp avrundas till hela tusental från 10 000 kr, månadsbeloppet till hela tiotal.
+- ISK-raden: skatten dras från kontot vid varje årsslut, hela sparandet antas ligga på ett ISK utan annat som delar på de 300 000 kr, inflationen är 2 %. Över 200 år döljs raden (en loop per månad).
+- "Tål börsfall" räknas på belåningsvärdet för första raden i `BELANINGSVARDE` (Länsförsäkringar Global Index: 80 % hos Avanza, 85 % hos Nordnet).
+- FI-jobbet ändrar bara antal innehav och länder i `FONDER`. `SENAST_KONTROLLERAD` och `docs/research/fi-fondinnehav.md` rörs inte, och grenen `fi-kontroll` byggs om från `master` vid varje körning.
+
+Öppet: FI-jobbet är inte kört på GitHub (se BACKLOG). Registret för 2026Q3 skiljer sig redan från `data.js`, så första lyckade körningen öppnar en pull request. Arbetsmetod: gh stod på kontot `fackligastudier-ui`, som bara har läsrätt här; `git push` gick ändå, via Git Credential Manager.
