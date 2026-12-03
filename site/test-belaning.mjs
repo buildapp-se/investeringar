@@ -1,8 +1,8 @@
 // Kontroll av belaningstaket. Kors med: node test-belaning.mjs
 
 import { strict as assert } from 'node:assert';
-import { maxLan } from './belaning.js';
-import { BELANING } from './data.js';
+import { maxLan, talBorsfall } from './belaning.js';
+import { BELANING, BELANINGSVARDE } from './data.js';
 
 let fel = 0;
 function provar(namn, fn) {
@@ -44,6 +44,28 @@ provar('ogiltiga varden kastar RangeError', () => {
   assert.throws(() => maxLan(1000, { grans: -0.1, motTotal: true }), RangeError);
   assert.throws(() => maxLan(-1, { grans: 0.1, motTotal: true }), RangeError);
   assert.throws(() => maxLan(1000, { grans: 1, motTotal: true }), RangeError);
+});
+
+provar('tal borsfall: maxlan i global indexfond tal 87,5 % hos Avanza och 60 % hos Nordnet', () => {
+  const fond = BELANINGSVARDE[0];
+  const fall = id => { const p = BELANING.find(b => b.id === id); return talBorsfall(500000, maxLan(500000, p.basta), fond[id]); };
+  assert.ok(Math.abs(fall('avanza') - 0.875) < 1e-12, `Avanza ${fall('avanza')}`);
+  assert.ok(Math.abs(fall('nordnet') - 0.60) < 1e-12, `Nordnet ${fall('nordnet')}`);
+  assert.equal(fond.montrose, undefined, 'Montrose visar belaningsvarden bara i appen: streck');
+});
+
+provar('tal borsfall: efter just det fallet ar lanet lika med belaningsvardet', () => {
+  const [eget, lan, varde] = [300000, 100000, 0.8];
+  const fall = talBorsfall(eget, lan, varde);
+  assert.ok(Math.abs((eget + lan) * (1 - fall) * varde - lan) < 1e-6);
+  assert.equal(talBorsfall(100000, 0, 0.8), 1, 'utan lan finns inget att bli overbelanad pa');
+  assert.equal(talBorsfall(100, 900, 0.8), 0, 'redan over gransen');
+  assert.throws(() => talBorsfall(0, 0, 0.8), RangeError);
+  assert.throws(() => talBorsfall(NaN, 100, 0.8), RangeError);
+  assert.throws(() => talBorsfall(1000, -1, 0.8), RangeError);
+  assert.throws(() => talBorsfall(1000, 100, 0), RangeError);
+  assert.throws(() => talBorsfall(1000, 100, 1.1), RangeError);
+  assert.throws(() => talBorsfall(1000, 100, undefined), RangeError);
 });
 
 console.log(fel === 0 ? '\nAlla kontroller gick igenom.' : `\n${fel} kontroll(er) misslyckades.`);

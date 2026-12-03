@@ -30,7 +30,7 @@
 <!-- Firefox stoder inte blocking=render och ritade sidan innan modulen kort: tabellerna hoppade, grinden och sparat tema kom efterat. Dold tills startaGrind() kort, hogst 3 s om en modul inte laddas. -->
 <script>if (!('blocking' in HTMLScriptElement.prototype)) { document.documentElement.classList.add('vantar'); setTimeout(() => document.documentElement.classList.remove('vantar'), 3000); }</script>
 <script type="module" blocking="render">
-import { maxLan } from './belaning.js';
+import { maxLan, talBorsfall } from './belaning.js';
 import { kronor, procent } from './avgifter.js';
 import { startaTema, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
@@ -85,15 +85,18 @@ function ritaBasta() {
     skrivAdress({ kapital });
   }
   document.getElementById('bastarader').innerHTML = BELANING.map(p => {
-    let lan = streck, ranta = streck;
+    let lan = streck, ranta = streck, fall = streck;
     try {
       const l = maxLan(kapital, p.basta);
       [lan, ranta] = [kronor(l), kronor(l * p.basta.ranta)];
+      // Belaningsvardet for en global indexfond (forsta raden i BELANINGSVARDE). Montrose saknar varde: streck.
+      fall = procent(talBorsfall(kapital, l, BELANINGSVARDE[0][p.id]), 1).replace(',0', '');
     } catch {}
     return `<tr><td><span class="produktnamn">${esc(p.namn)}</span></td>
       <td class="billigast">${procent(p.basta.ranta)}</td>
       <td>${lan}</td>
       <td>${ranta}</td>
+      <td>${fall}</td>
       <td class="text liten">${esc(p.recept)}</td></tr>`;
   }).join('');
 }
@@ -164,10 +167,11 @@ ritaBasta();
 
   <div class="tabellhalla" tabindex="0" role="region" aria-label="Belåning per plattform" style="margin-top:20px">
     <table>
-      <thead><tr><th scope="col">Plattform</th><th scope="col">Lägsta ränta</th><th scope="col">Låna högst</th><th scope="col">Ränta per år</th><th scope="col" class="vanster">Så bygger du portföljen</th></tr></thead>
+      <thead><tr><th scope="col">Plattform</th><th scope="col">Lägsta ränta</th><th scope="col">Låna högst</th><th scope="col">Ränta per år</th><th scope="col">Tål börsfall</th><th scope="col" class="vanster">Så bygger du portföljen</th></tr></thead>
       <tbody id="bastarader"></tbody>
     </table>
   </div>
+  <p class="minst dampad" style="margin-top:12px">Tål börsfall: så mycket kan en global indexfond falla innan lånet är större än belåningsvärdet och banken kan sälja dina innehav. Räntan stiger redan vid mindre fall, när lånets andel passerar gränsen för lägsta räntan, och banken kan sänka belåningsvärdet. Montrose visar sina belåningsvärden bara i appen.</p>
 
   <div class="plattformar" id="plattformar"></div>
 
