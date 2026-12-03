@@ -5,6 +5,11 @@ inget API; nedladdningen ar hela granssnittet. Se docs/research/fi-fondinnehav.m
 
 Kor:  uv run verktyg/fi-fondinnehav.py
       uv run verktyg/fi-fondinnehav.py --test
+      uv run verktyg/fi-fondinnehav.py --uppdatera site/data.js
+
+--uppdatera skriver registrets antal innehav och lander till FONDER i data.js.
+.github/workflows/fi-kontroll.yml kor det varje vecka och oppnar en pull request
+nar filen andrats. Inget publiceras utan Merge.
 
 Bara standardbiblioteket. Ingen nyckel, ingen kostnad.
 
@@ -60,7 +65,11 @@ def hamta(url, mal):
     mal = Path(mal)
     if not mal.exists():
         mal.parent.mkdir(parents=True, exist_ok=True)
-        urllib.request.urlretrieve(url, mal)
+        # fi.se svarar 302 till /sv/404/ pa "Accept-Encoding: identity", som urllib
+        # skickar sjalvmant (provat 2026-12-03). Med "*" kommer zipfilen okomprimerad.
+        fraga = urllib.request.Request(url, headers={"Accept-Encoding": "*"})
+        with urllib.request.urlopen(fraga) as svar:
+            mal.write_bytes(svar.read())
     return mal
 
 
@@ -102,10 +111,36 @@ def las_fond(xml_bytes):
     }
 
 
+def uppdatera_data(js, fonder):
+    """Skriver antal innehav och lander fran registret till FONDER i data.js.
+
+    Bara fonder som redan har `bredd: { innehav: N, lander: M }` pa raden efter
+    sitt ISIN rors. Returnerar den nya texten och en rad per andrad fond.
+    """
+    andringar = []
+    for f in fonder:
+        # [^}]*? haller sokningen inom fondens egen post: en fond med bredd: null
+        # har kop: {...} fore nasta fonds bredd.
+        monster = re.compile(r"(isin: '%s'[^}]*?bredd: \{ innehav: )(\d+)(, lander: )(\d+)" % re.escape(f["isin"]))
+        traff = monster.search(js)
+        if not traff:
+            continue
+        gammal = (int(traff[2]), int(traff[4]))
+        ny = (f["innehav"], f["lander"])
+        if gammal != ny:
+            js = monster.sub(lambda m: f"{m[1]}{ny[0]}{m[3]}{ny[1]}", js)
+            andringar.append(
+                f"{f['namn']} ({f['isin']}), kvartalsslut {f['kvartal']}: "
+                f"innehav {gammal[0]} -> {ny[0]}, lander {gammal[1]} -> {ny[1]}"
+            )
+    return js, andringar
+
+
 def kor(zipfil):
-    """Skriver ut en rad per fond i urvalet som hittas i zipfilen."""
+    """Skriver ut en rad per fond i urvalet som hittas i zipfilen. Returnerar fonderna."""
     z = zipfile.ZipFile(zipfil)
     hittade = set()
+    fonder = []
     for namn in z.namelist():
         if not namn.endswith(".xml"):
             continue
@@ -116,6 +151,7 @@ def kor(zipfil):
         if f["isin"] not in URVAL:
             continue
         hittade.add(f["isin"])
+        fonder.append(f)
         print(f"\n== {f['namn']}  ({f['isin']}, kvartalsslut {f['kvartal']})")
         for klass, avgift in f["avgifter"].items():
             print(f"   avgift {avgift:.2f} %  {klass or '(utan andelsklasser)'}")
@@ -126,6 +162,7 @@ def kor(zipfil):
     for isin, namn in URVAL.items():
         if isin not in hittade:
             print(f"\n!! {namn} ({isin}) saknas i detta kvartal")
+    return fonder
 
 
 def sjalvtest():
@@ -172,6 +209,22 @@ def sjalvtest():
     else:
         raise AssertionError("Rapport utan Fondinformation skulle ha kastat FatalError")
 
+    js = """
+    namn: 'Utan bredd', isin: 'SE0000000001', url: 'x',
+    arligAvgift: 0.0009, bredd: null,
+    kop: { avanza: KOP(0) },
+  },
+  {
+    namn: 'Testfond', isin: 'SE0000671919', url: 'y',
+    arligAvgift: 0.0032, bredd: { innehav: 1748, lander: 49 },
+"""
+    ny, andringar = uppdatera_data(js, [{**f, "isin": "SE0000000001"}, f])
+    assert "bredd: { innehav: 3, lander: 2 }" in ny, ny
+    assert "bredd: null" in ny and ny.count("innehav") == 1, ny
+    assert andringar == ["Testfond (SE0000671919), kvartalsslut 2026-06-30: innehav 1748 -> 3, lander 49 -> 2"], andringar
+    assert uppdatera_data(ny, [f]) == (ny, []), "samma antal ska inte ge nagon andring"
+    assert uppdatera_data(js, []) == (js, [])
+
     print("sjalvtest ok")
 
 
@@ -181,4 +234,16 @@ if __name__ == "__main__":
     else:
         url = senaste_zip_url()
         print(f"Hamtar {url}")
-        kor(hamta(url, Path(__file__).parent / ".cache" / url.rsplit("=", 1)[-1].replace("%20", " ")))
+        fonder = kor(hamta(url, Path(__file__).parent / ".cache" / url.rsplit("=", 1)[-1].replace("%20", " ")))
+        if "--uppdatera" in sys.argv:
+            datafil = Path(sys.argv[sys.argv.index("--uppdatera") + 1])
+            # newline="": behall filens radslut, annars andras varje rad pa Windows.
+            with open(datafil, encoding="utf-8", newline="") as fil:
+                js = fil.read()
+            ny, andringar = uppdatera_data(js, fonder)
+            if andringar:
+                with open(datafil, "w", encoding="utf-8", newline="") as fil:
+                    fil.write(ny)
+            print(f"\nAndringar mot {datafil.name}:" if andringar else f"\nInga andringar mot {datafil.name}.")
+            for rad in andringar:
+                print("  " + rad)

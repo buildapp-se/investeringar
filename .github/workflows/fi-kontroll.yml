@@ -1,0 +1,57 @@
+name: FI-kontroll
+
+# Laser FI:s fondinnehavsregister en gang i veckan och oppnar en pull request
+# nar antal innehav eller lander for en fond skiljer sig fran site/data.js.
+# Inget publiceras utan Merge. GitHub pausar schemalagda jobb efter 60 dagar
+# utan aktivitet i repot: da maste jobbet slas pa igen under Actions.
+
+on:
+  schedule:
+    - cron: "17 5 * * 1" # mandagar 06.17 svensk vintertid, 07.17 sommartid
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: fi-kontroll
+
+jobs:
+  kontroll:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Jämför registret med data.js
+        run: |
+          python verktyg/fi-fondinnehav.py --uppdatera site/data.js > "$RUNNER_TEMP/fi.txt"
+          cat "$RUNNER_TEMP/fi.txt"
+      - name: Öppna pull request om något skiljer sig
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- site/data.js; then echo "Inget skiljer sig."; exit 0; fi
+          {
+            echo "Finansinspektionens fondinnehavsregister har nya antal innehav eller länder för fonderna i tabellen. Källa: https://www.fi.se/sv/vara-register/fondinnehav/fondinnehav-per-kvartal/"
+            echo
+            echo "Bara \`site/data.js\` ändras. Kontrolldatumet på sajten och \`docs/research/fi-fondinnehav.md\` är inte rörda."
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/fi.txt"
+            echo '```'
+          } > "$RUNNER_TEMP/pr.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B fi-kontroll
+          git commit -m "data: antal innehav och lander enligt FI" -- site/data.js
+          # Grenen ar jobbets egen och byggs om fran master varje gang, darfor --force.
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" fi-kontroll
+          if [ -z "$(gh pr list --head fi-kontroll --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base master --head fi-kontroll --title "FI: nya antal innehav och länder" --body-file "$RUNNER_TEMP/pr.md"
+          fi
