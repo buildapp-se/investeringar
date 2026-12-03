@@ -6,6 +6,15 @@
 /** Senaste kontrolldatum i hela underlaget. */
 export const SENAST_KONTROLLERAD = '2026-09-24';
 
+/**
+ * Skatt pa investeringssparkonto 2026, last hos Handelsbanken 2026-12-03 (docs/research/isk-skatt.md).
+ * Schablonintakten ar statslanerantan 2,55 % plus en procentenhet, beskattad med 30 %:
+ * 1,065 % pa den del av kapitalunderlaget som overstiger 300 000 kr.
+ * Raknaren antar samma regler alla ar, och 2 % inflation (Riksbankens mal).
+ */
+export const ISK_2026 = { skattefritt: 300000, skattesats: 0.01065 };
+export const INFLATION = 0.02;
+
 export const PLATTFORMAR = [
   { id: 'avanza', namn: 'Avanza' },
   { id: 'nordnet', namn: 'Nordnet' },

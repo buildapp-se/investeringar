@@ -29,10 +29,10 @@
 <!-- Firefox stoder inte blocking=render och ritade sidan innan modulen kort: tabellerna hoppade, grinden och sparat tema kom efterat. Dold tills startaGrind() kort, hogst 3 s om en modul inte laddas. -->
 <script>if (!('blocking' in HTMLScriptElement.prototype)) { document.documentElement.classList.add('vantar'); setTimeout(() => document.documentElement.classList.remove('vantar'), 3000); }</script>
 <script type="module" blocking="render">
-import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal } from './avgifter.js';
+import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, efterSkattOchInflation } from './avgifter.js';
 import { startaTema, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
-import { FONDER, PLATTFORMAR, ROBOTAR, SENAST_KONTROLLERAD } from './data.js';
+import { FONDER, PLATTFORMAR, ROBOTAR, SENAST_KONTROLLERAD, ISK_2026, INFLATION } from './data.js';
 
 startaGrind();
 startaTema();
@@ -72,6 +72,7 @@ function rakna() {
     document.getElementById('res-mal-ar').textContent = v.ar.toLocaleString('sv-SE');
     return m > 0 ? ungefar(m, 10) + '/mån' : null;
   });
+  rad('netto', () => ungefar(efterSkattOchInflation(s, ISK_2026, INFLATION)));
 }
 
 /** Kurvan under rutorna. SVG:n stracks till rutans bredd, darfor ligger pricken och texten i HTML. */
@@ -207,7 +208,8 @@ ritaFonder();
   </figure>
   <p class="rad" id="rad-vanta" hidden>Börjar du om 5 år i stället har du ungefär <strong id="res-vanta"></strong> mindre vid samma tidpunkt.</p>
   <p class="rad" id="rad-mal" hidden>För att ha 1 miljon kr efter <span id="res-mal-ar"></span> år behöver du spara ungefär <strong id="res-mal"></strong>.</p>
-  <p class="minst dampad" style="margin-top:14px">Samma avkastning varje år, före skatt, avgifter och inflation. Verkligheten går upp och ner.</p>
+  <p class="rad" id="rad-netto" hidden>Efter ISK-skatt och 2 % inflation är det ungefär <strong id="res-netto"></strong> i dagens pengar.</p>
+  <p class="minst dampad" style="margin-top:14px">Samma avkastning varje år, efter fondavgift. Skatten är räknad med 2026 års regler alla år: 1,065 % på det som överstiger 300 000 kr. Verkligheten går upp och ner.</p>
 </section>
 
 <section class="wrap tat">

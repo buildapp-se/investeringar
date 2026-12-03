@@ -1,8 +1,8 @@
 // Ranta pa ranta for raknaren pa startsidan, och formatering.
 //
 // Modellen simulerar manad for manad: insattning laggs till, darefter vaxer
-// kapitalet med raknesatsen. Raknesatsen ar ett antagande fore skatt, avgifter
-// och inflation, aldrig en prognos.
+// kapitalet med raknesatsen. Raknesatsen ar ett antagande efter fondavgift, aldrig en
+// prognos. De fyra rutorna ar fore skatt och inflation; raden under dem raknar av bada.
 
 /** @typedef {{ engangsinsattning: number, manadssparande: number, ar: number, raknesats: number, perioderPerAr?: number }} Scenario */
 /** @typedef {{ insatt: number, avkastning: number, slutvarde: number }} Utfall */
@@ -66,6 +66,49 @@ export function arTillMal(punkter, mal) {
   if (i < 1) return null;
   const [a, b] = [punkter[i - 1], punkter[i]];
   return a.ar + (b.ar - a.ar) * (mal - a.varde) / (b.varde - a.varde);
+}
+
+/**
+ * Arets skatt pa ett investeringssparkonto. Kapitalunderlaget ar vardet vid ingangen av
+ * varje kvartal plus arets insattningar, delat med fyra.
+ * @param {number[]} kvartalsvarden vardet 1 januari, 1 april, 1 juli och 1 oktober.
+ * @param {number} insattningar arets insattningar i kronor.
+ * @param {{ skattefritt: number, skattesats: number }} regler ISK_2026 i data.js.
+ * @returns {number} kronor.
+ */
+export function iskSkatt(kvartalsvarden, insattningar, regler) {
+  const underlag = (kvartalsvarden.reduce((a, b) => a + b, 0) + insattningar) / 4;
+  return Math.max(0, underlag - regler.skattefritt) * regler.skattesats;
+}
+
+/**
+ * Slutvardet efter ISK-skatt, i dagens penningvarde. Samma manadsmodell som rantaPaRanta
+ * (insattning, sedan tillvaxt), men skatten dras vid varje arsslut, sa det kravs en loop.
+ * Raknesatsen ar avkastning efter fondavgift. Samma skatteregler och inflation alla ar.
+ * ponytail: en loop per manad, darfor hogst 200 ar. Over det kastar funktionen och raden doljs.
+ * @param {Scenario} scenario
+ * @param {{ skattefritt: number, skattesats: number }} regler
+ * @param {number} inflation andel per ar, 0.02 for 2 procent.
+ * @returns {number} kronor i dagens pengar.
+ * @throws {RangeError} som rantaPaRanta, och over 200 ar.
+ */
+export function efterSkattOchInflation(scenario, regler, inflation) {
+  rantaPaRanta(scenario);
+  if (!(scenario.ar <= 200)) throw new RangeError(`Hogst 200 ar, fick ${scenario.ar}`);
+  const manader = Math.round(scenario.ar * 12);
+  const tillvaxt = Math.expm1(Math.log1p(scenario.raknesats) / 12);
+  let kapital = 0, kvartal = [], insatt = 0;
+  for (let m = 0; m < manader; m++) {
+    if (m % 3 === 0) kvartal.push(kapital);
+    const in_ = scenario.manadssparande + (m === 0 ? scenario.engangsinsattning : 0);
+    insatt += in_;
+    kapital = (kapital + in_) * (1 + tillvaxt);
+    if (m % 12 === 11 || m === manader - 1) {
+      kapital -= iskSkatt(kvartal, insatt, regler);
+      kvartal = []; insatt = 0;
+    }
+  }
+  return kapital / (1 + inflation) ** scenario.ar;
 }
 
 /**
