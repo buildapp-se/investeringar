@@ -29,7 +29,7 @@
 <!-- Firefox stoder inte blocking=render och ritade sidan innan modulen kort: tabellerna hoppade, grinden och sparat tema kom efterat. Dold tills startaGrind() kort, hogst 3 s om en modul inte laddas. -->
 <script>if (!('blocking' in HTMLScriptElement.prototype)) { document.documentElement.classList.add('vantar'); setTimeout(() => document.documentElement.classList.remove('vantar'), 3000); }</script>
 <script type="module" blocking="render">
-import { rantaPaRanta, kronor, procent, kostnadAttVanta } from './avgifter.js';
+import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal } from './avgifter.js';
 import { startaTema, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
 import { FONDER, PLATTFORMAR, ROBOTAR, SENAST_KONTROLLERAD } from './data.js';
@@ -66,6 +66,11 @@ function rakna() {
   }
   // Raderna under rutorna: 5 ar eller kortare har inget att jamfora med, da kastar funktionen och raden doljs.
   rad('vanta', () => { const k = kostnadAttVanta(s); return k > 0 ? ungefar(k) : null; });
+  rad('mal', () => {
+    const m = manadsbeloppForMal(1e6, s);
+    document.getElementById('res-mal-ar').textContent = v.ar.toLocaleString('sv-SE');
+    return m > 0 ? ungefar(m, 10) + '/mån' : null;
+  });
 }
 
 /** "Ungefär X kr": hela tusental fran 10 000 kr. */
@@ -168,6 +173,7 @@ ritaFonder();
     </a>
   </div>
   <p class="rad" id="rad-vanta" hidden>Börjar du om 5 år i stället har du ungefär <strong id="res-vanta"></strong> mindre vid samma tidpunkt.</p>
+  <p class="rad" id="rad-mal" hidden>För att ha 1 miljon kr efter <span id="res-mal-ar"></span> år behöver du spara ungefär <strong id="res-mal"></strong>.</p>
   <p class="minst dampad" style="margin-top:14px">Samma avkastning varje år, före skatt, avgifter och inflation. Verkligheten går upp och ner.</p>
 </section>
 

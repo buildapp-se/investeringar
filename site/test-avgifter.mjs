@@ -1,7 +1,7 @@
 // Kontroll av ranta-pa-ranta-rakningen. Kors med: node test-avgifter.mjs
 
 import { strict as assert } from 'node:assert';
-import { rantaPaRanta, kronor, procent, kostnadAttVanta } from './avgifter.js';
+import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal } from './avgifter.js';
 import { startvarden, skrivAdress, startaTema } from './gemensamt.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
 const nb = s => s.replaceAll(' ', ' ');
@@ -183,6 +183,22 @@ provar('att vanta 5 ar kostar slutvardet minus slutvardet for 5 ar kortare tid',
   // Raden doljs nar spartiden ar 5 ar eller kortare: da finns inget att jamfora med.
   assert.throws(() => kostnadAttVanta({ ...s, ar: 5 }), RangeError);
   assert.throws(() => kostnadAttVanta({ ...s, ar: 3 }), RangeError);
+});
+
+provar('manadsbeloppet for 1 miljon ger 1 miljon nar det stoppas tillbaka', () => {
+  for (const s of [
+    { engangsinsattning: 0, ar: 30, raknesats: 0.07 },
+    { engangsinsattning: 50000, ar: 12.5, raknesats: 0.04 },
+    { engangsinsattning: 0, ar: 20, raknesats: 0 },
+  ]) {
+    const manadssparande = manadsbeloppForMal(1e6, s);
+    assert.ok(manadssparande > 0);
+    assert.ok(Math.abs(rantaPaRanta({ ...s, manadssparande }).slutvarde - 1e6) < 1e-3, JSON.stringify(s));
+  }
+  assert.equal(Math.round(manadsbeloppForMal(1e6, { engangsinsattning: 0, ar: 20, raknesats: 0 }) * 100), 416667);
+  // Engangsbeloppet racker redan: inget att spara, och raden doljs.
+  assert.equal(manadsbeloppForMal(1e6, { engangsinsattning: 2e6, ar: 10, raknesats: 0.07 }), 0);
+  assert.throws(() => manadsbeloppForMal(1e6, { engangsinsattning: 0, ar: 0, raknesats: 0.07 }), RangeError);
 });
 
 console.log(fel === 0 ? '\nAlla kontroller gick igenom.' : `\n${fel} kontroll(er) misslyckades.`);

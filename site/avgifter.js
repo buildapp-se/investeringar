@@ -48,6 +48,20 @@ export function kostnadAttVanta(scenario, vantan = 5) {
 }
 
 /**
+ * Manadssparandet som behovs for att na ett mal, givet engangsbelopp, tid och raknesats.
+ * Slutvardet ar linjart i manadsbeloppet, sa det loses ur samma formel som rantaPaRanta.
+ * @param {number} mal kronor vid spartidens slut.
+ * @param {Scenario} scenario manadssparande i scenariot anvands inte.
+ * @returns {number} kronor per manad, 0 nar engangsbeloppet racker.
+ * @throws {RangeError} som rantaPaRanta.
+ */
+export function manadsbeloppForMal(mal, scenario) {
+  const utan = rantaPaRanta({ ...scenario, manadssparande: 0 }).slutvarde;
+  const perKrona = rantaPaRanta({ ...scenario, engangsinsattning: 0, manadssparande: 1 }).slutvarde;
+  return Math.max(0, (mal - utan) / perKrona);
+}
+
+/**
  * Formaterar kronor med hart mellanslag (U+00A0) som tusentalsavgransare och fore "kr",
  * sa beloppet inte bryts mitt i ("720" pa en rad, "000 kr" pa nasta) vid stor text.
  * @throws {RangeError} om beloppet inte ar ett andligt tal, sa sidan visar ett streck.
