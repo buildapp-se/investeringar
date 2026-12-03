@@ -1,7 +1,7 @@
 // Kontroll av ranta-pa-ranta-rakningen. Kors med: node test-avgifter.mjs
 
 import { strict as assert } from 'node:assert';
-import { rantaPaRanta, kronor, procent } from './avgifter.js';
+import { rantaPaRanta, kronor, procent, kostnadAttVanta } from './avgifter.js';
 import { startvarden, skrivAdress, startaTema } from './gemensamt.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
 const nb = s => s.replaceAll(' ', ' ');
@@ -172,6 +172,17 @@ provar('sparrat localStorage: systemtema vid start, och knapparna byter anda tem
   assert.deepEqual(s.tryckta(), ['true', 'false', 'false']);
   s.klicka('ljust');
   assert.equal(s.tema(), 'ljust');
+});
+
+provar('att vanta 5 ar kostar slutvardet minus slutvardet for 5 ar kortare tid', () => {
+  const s = { engangsinsattning: 10000, manadssparande: 2000, ar: 30, raknesats: 0.07 };
+  const facit = rantaPaRanta(s).slutvarde - rantaPaRanta({ ...s, ar: 25 }).slutvarde;
+  assert.equal(kostnadAttVanta(s), facit);
+  assert.ok(facit > 700000 && facit < 900000, `fick ${facit}`);
+  assert.equal(kostnadAttVanta({ ...s, ar: 10 }, 3), rantaPaRanta({ ...s, ar: 10 }).slutvarde - rantaPaRanta({ ...s, ar: 7 }).slutvarde);
+  // Raden doljs nar spartiden ar 5 ar eller kortare: da finns inget att jamfora med.
+  assert.throws(() => kostnadAttVanta({ ...s, ar: 5 }), RangeError);
+  assert.throws(() => kostnadAttVanta({ ...s, ar: 3 }), RangeError);
 });
 
 console.log(fel === 0 ? '\nAlla kontroller gick igenom.' : `\n${fel} kontroll(er) misslyckades.`);

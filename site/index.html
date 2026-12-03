@@ -29,7 +29,7 @@
 <!-- Firefox stoder inte blocking=render och ritade sidan innan modulen kort: tabellerna hoppade, grinden och sparat tema kom efterat. Dold tills startaGrind() kort, hogst 3 s om en modul inte laddas. -->
 <script>if (!('blocking' in HTMLScriptElement.prototype)) { document.documentElement.classList.add('vantar'); setTimeout(() => document.documentElement.classList.remove('vantar'), 3000); }</script>
 <script type="module" blocking="render">
-import { rantaPaRanta, kronor, procent } from './avgifter.js';
+import { rantaPaRanta, kronor, procent, kostnadAttVanta } from './avgifter.js';
 import { startaTema, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
 import { FONDER, PLATTFORMAR, ROBOTAR, SENAST_KONTROLLERAD } from './data.js';
@@ -53,8 +53,9 @@ function rakna() {
     // Adressen bar scenariot, sa en kopierad lank visar samma rakning.
     skrivAdress(v);
   }
+  const s = { engangsinsattning: v.engang, manadssparande: v.manad, ar: v.ar, raknesats: v.sats / 100 };
   try {
-    const r = rantaPaRanta({ engangsinsattning: v.engang, manadssparande: v.manad, ar: v.ar, raknesats: v.sats / 100 });
+    const r = rantaPaRanta(s);
     document.getElementById('res-insatt').textContent = kronor(r.insatt);
     document.getElementById('res-ranta').textContent = kronor(r.avkastning);
     document.getElementById('res-slut').textContent = kronor(r.slutvarde);
@@ -63,6 +64,20 @@ function rakna() {
   } catch {
     for (const id of ['res-ar', 'res-insatt', 'res-ranta', 'res-slut']) document.getElementById(id).textContent = '–';
   }
+  // Raderna under rutorna: 5 ar eller kortare har inget att jamfora med, da kastar funktionen och raden doljs.
+  rad('vanta', () => { const k = kostnadAttVanta(s); return k > 0 ? ungefar(k) : null; });
+}
+
+/** "Ungefär X kr": hela tusental fran 10 000 kr. */
+const ungefar = (v, steg = 1000) => kronor(v >= 10 * steg ? Math.round(v / steg) * steg : v);
+
+/** Fyller en rad under rutorna, eller doljer den nar uppgiften saknas (null eller kastat fel). */
+function rad(namn, text) {
+  const el = document.getElementById(`rad-${namn}`);
+  let t = null;
+  try { t = text(); } catch {}
+  el.hidden = t === null;
+  if (t !== null) document.getElementById(`res-${namn}`).textContent = t;
 }
 
 /** En plattformscell: fondavgift plus plattformsavgift, "säljs ej" eller "–". */
@@ -152,6 +167,7 @@ ritaFonder();
       <div class="lanktext">Därför ska du inte handla enskilda aktier <span aria-hidden="true">→</span></div>
     </a>
   </div>
+  <p class="rad" id="rad-vanta" hidden>Börjar du om 5 år i stället har du ungefär <strong id="res-vanta"></strong> mindre vid samma tidpunkt.</p>
   <p class="minst dampad" style="margin-top:14px">Samma avkastning varje år, före skatt, avgifter och inflation. Verkligheten går upp och ner.</p>
 </section>
 

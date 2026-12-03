@@ -127,6 +127,10 @@ nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: va
 .kort .under { font-size: 12px; color: var(--ink-2); margin-top: 8px; }
 .kort.betonad { border-left-color: var(--accent-2); }
 
+/* Rader under rutorna: en mening med ett belopp. */
+.rad { margin-top: 14px; color: var(--ink-2); max-width: 66ch; }
+.rad strong { color: var(--ink); white-space: nowrap; }
+
 /* Tabell */
 .tabellhalla { overflow-x: auto; border: 1px solid var(--divider); background: var(--surface); }
 table { width: 100%; border-collapse: collapse; }

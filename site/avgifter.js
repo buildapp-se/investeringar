@@ -36,6 +36,18 @@ export function rantaPaRanta(scenario) {
 }
 
 /**
+ * Vad det kostar att borja spara senare: slutvardet minus slutvardet med kortare spartid.
+ * Samma slutdatum, sa bade manadssparandet och engangsbeloppet kommer in `vantan` ar senare.
+ * @param {Scenario} scenario
+ * @param {number} vantan ar man vantar med att borja.
+ * @returns {number} kronor mindre vid samma tidpunkt.
+ * @throws {RangeError} nar spartiden inte ar langre an vantan.
+ */
+export function kostnadAttVanta(scenario, vantan = 5) {
+  return rantaPaRanta(scenario).slutvarde - rantaPaRanta({ ...scenario, ar: scenario.ar - vantan }).slutvarde;
+}
+
+/**
  * Formaterar kronor med hart mellanslag (U+00A0) som tusentalsavgransare och fore "kr",
  * sa beloppet inte bryts mitt i ("720" pa en rad, "000 kr" pa nasta) vid stor text.
  * @throws {RangeError} om beloppet inte ar ett andligt tal, sa sidan visar ett streck.
