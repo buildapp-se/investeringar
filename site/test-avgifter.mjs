@@ -1,7 +1,7 @@
 // Kontroll av ranta-pa-ranta-rakningen. Kors med: node test-avgifter.mjs
 
 import { strict as assert } from 'node:assert';
-import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal } from './avgifter.js';
+import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal } from './avgifter.js';
 import { startvarden, skrivAdress, startaTema } from './gemensamt.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
 const nb = s => s.replaceAll(' ', ' ');
@@ -199,6 +199,33 @@ provar('manadsbeloppet for 1 miljon ger 1 miljon nar det stoppas tillbaka', () =
   // Engangsbeloppet racker redan: inget att spara, och raden doljs.
   assert.equal(manadsbeloppForMal(1e6, { engangsinsattning: 2e6, ar: 10, raknesats: 0.07 }), 0);
   assert.throws(() => manadsbeloppForMal(1e6, { engangsinsattning: 0, ar: 0, raknesats: 0.07 }), RangeError);
+});
+
+provar('kurvans sista punkt ar slutvardet, forsta ar engangsbeloppet i dag', () => {
+  const s = { engangsinsattning: 10000, manadssparande: 2000, ar: 30, raknesats: 0.07 };
+  const p = vardePerAr(s);
+  assert.equal(p.length, 31);
+  assert.deepEqual(p[0], { ar: 0, varde: 10000 });
+  assert.equal(p.at(-1).ar, 30);
+  assert.equal(p.at(-1).varde, rantaPaRanta(s).slutvarde);
+  assert.equal(p[7].varde, rantaPaRanta({ ...s, ar: 7 }).slutvarde);
+  // Halva ar och orimligt manga ar: sista punkten ar fortfarande slutvardet, och hogst 100 punkter.
+  const halv = vardePerAr({ ...s, ar: 2.5 });
+  assert.equal(halv.length, 4);
+  assert.equal(halv.at(-1).varde, rantaPaRanta({ ...s, ar: 2.5 }).slutvarde);
+  const lang = vardePerAr({ ...s, ar: 1e6 });
+  assert.equal(lang.length, 101);
+  assert.equal(lang.at(-1).ar, 1e6);
+  assert.throws(() => vardePerAr({ ...s, ar: NaN }), RangeError);
+});
+
+provar('standardscenariot passerar 1 miljon efter knappt 20 ar', () => {
+  const p = vardePerAr({ engangsinsattning: 0, manadssparande: 2000, ar: 30, raknesats: 0.07 });
+  const ar = arTillMal(p, 1e6);
+  assert.ok(ar > 19 && ar < 20, `fick ${ar}`);
+  assert.equal(arTillMal([{ ar: 0, varde: 0 }, { ar: 1, varde: 100 }, { ar: 2, varde: 300 }], 200), 1.5);
+  assert.equal(arTillMal(p, 1e9), null, 'malet nas aldrig');
+  assert.equal(arTillMal([{ ar: 0, varde: 2e6 }, { ar: 1, varde: 3e6 }], 1e6), null, 'redan over malet i dag');
 });
 
 console.log(fel === 0 ? '\nAlla kontroller gick igenom.' : `\n${fel} kontroll(er) misslyckades.`);

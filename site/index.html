@@ -29,7 +29,7 @@
 <!-- Firefox stoder inte blocking=render och ritade sidan innan modulen kort: tabellerna hoppade, grinden och sparat tema kom efterat. Dold tills startaGrind() kort, hogst 3 s om en modul inte laddas. -->
 <script>if (!('blocking' in HTMLScriptElement.prototype)) { document.documentElement.classList.add('vantar'); setTimeout(() => document.documentElement.classList.remove('vantar'), 3000); }</script>
 <script type="module" blocking="render">
-import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal } from './avgifter.js';
+import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal } from './avgifter.js';
 import { startaTema, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
 import { FONDER, PLATTFORMAR, ROBOTAR, SENAST_KONTROLLERAD } from './data.js';
@@ -64,6 +64,7 @@ function rakna() {
   } catch {
     for (const id of ['res-ar', 'res-insatt', 'res-ranta', 'res-slut']) document.getElementById(id).textContent = '–';
   }
+  ritaKurva(s);
   // Raderna under rutorna: 5 ar eller kortare har inget att jamfora med, da kastar funktionen och raden doljs.
   rad('vanta', () => { const k = kostnadAttVanta(s); return k > 0 ? ungefar(k) : null; });
   rad('mal', () => {
@@ -71,6 +72,30 @@ function rakna() {
     document.getElementById('res-mal-ar').textContent = v.ar.toLocaleString('sv-SE');
     return m > 0 ? ungefar(m, 10) + '/mån' : null;
   });
+}
+
+/** Kurvan under rutorna. SVG:n stracks till rutans bredd, darfor ligger pricken och texten i HTML. */
+function ritaKurva(s) {
+  const fig = document.getElementById('kurva');
+  try {
+    const p = vardePerAr(s);
+    const max = Math.max(...p.map(q => q.varde));
+    if (!(max > 0)) throw new RangeError('Inget att rita');
+    document.getElementById('kurv-slut').textContent = `${s.ar.toLocaleString('sv-SE')} år: ${kronor(p.at(-1).varde)}`;
+    const x = ar => ar / s.ar * 100, y = v => 100 - v / max * 96;
+    const linje = p.map((q, i) => `${i ? 'L' : 'M'}${x(q.ar).toFixed(2)} ${y(q.varde).toFixed(2)}`).join('');
+    document.getElementById('kurv-linje').setAttribute('d', linje);
+    document.getElementById('kurv-yta').setAttribute('d', `${linje}L100 100L0 100Z`);
+    const ar = arTillMal(p, 1e6), prick = document.getElementById('kurv-miljon');
+    prick.hidden = ar === null;
+    document.getElementById('kurv-miljon-text').hidden = ar === null;
+    if (ar !== null) {
+      prick.style.left = `${x(ar)}%`;
+      prick.style.top = `${y(1e6)}%`;
+      document.getElementById('kurv-miljon-ar').textContent = ar.toLocaleString('sv-SE', { maximumFractionDigits: 1 });
+    }
+    fig.hidden = false;
+  } catch { fig.hidden = true; }
 }
 
 /** "Ungefär X kr": hela tusental fran 10 000 kr. */
@@ -172,6 +197,14 @@ ritaFonder();
       <div class="lanktext">Därför ska du inte handla enskilda aktier <span aria-hidden="true">→</span></div>
     </a>
   </div>
+  <figure class="kurva" id="kurva" hidden>
+    <div class="kurvyta">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path id="kurv-yta"/><path id="kurv-linje"/></svg>
+      <span class="prick" id="kurv-miljon" hidden></span>
+    </div>
+    <div class="kurvaxel minst dampad"><span>I dag</span><span id="kurv-slut"></span></div>
+    <figcaption class="minst dampad">Sparandets värde år för år.<span id="kurv-miljon-text" hidden> Vid pricken passerar det 1 miljon kr, efter <span id="kurv-miljon-ar"></span> år.</span></figcaption>
+  </figure>
   <p class="rad" id="rad-vanta" hidden>Börjar du om 5 år i stället har du ungefär <strong id="res-vanta"></strong> mindre vid samma tidpunkt.</p>
   <p class="rad" id="rad-mal" hidden>För att ha 1 miljon kr efter <span id="res-mal-ar"></span> år behöver du spara ungefär <strong id="res-mal"></strong>.</p>
   <p class="minst dampad" style="margin-top:14px">Samma avkastning varje år, före skatt, avgifter och inflation. Verkligheten går upp och ner.</p>

@@ -127,6 +127,15 @@ nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: va
 .kort .under { font-size: 12px; color: var(--ink-2); margin-top: 8px; }
 .kort.betonad { border-left-color: var(--accent-2); }
 
+/* Kurvan under rutorna. Hojden ar fast, sa inget hoppar nar talen andras. */
+.kurva { margin-top: 18px; background: var(--surface); border: 1px solid var(--divider); padding: 20px 24px 14px; }
+.kurvyta { position: relative; height: 170px; }
+.kurvyta svg { display: block; width: 100%; height: 100%; }
+#kurv-yta { fill: var(--accent-soft); }
+#kurv-linje { fill: none; stroke: var(--accent-2); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.prick { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent-2); border: 2px solid var(--surface); }
+.kurvaxel { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 6px; padding-top: 8px; border-top: 1px solid var(--divider); }
+
 /* Rader under rutorna: en mening med ett belopp. */
 .rad { margin-top: 14px; color: var(--ink-2); max-width: 66ch; }
 .rad strong { color: var(--ink); white-space: nowrap; }

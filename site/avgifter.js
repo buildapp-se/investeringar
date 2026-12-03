@@ -36,6 +36,39 @@ export function rantaPaRanta(scenario) {
 }
 
 /**
+ * Sparandets varde ar for ar, for kurvan under rutorna. Forsta punkten ar i dag,
+ * sista ar spartidens slut och darmed samma tal som rantaPaRanta(scenario).slutvarde.
+ * Egen funktion i stallet for ett falt i Utfall: rantaPaRanta ska svara direkt aven
+ * for miljontals ar, och en punkt per ar gor inte det.
+ * ponytail: hogst 100 punkter, jamnt spridda. Fler syns inte i en kurva pa 600 px.
+ * @param {Scenario} scenario
+ * @returns {{ ar: number, varde: number }[]}
+ * @throws {RangeError} som rantaPaRanta.
+ */
+export function vardePerAr(scenario) {
+  rantaPaRanta(scenario);
+  const n = Math.min(Math.ceil(scenario.ar), 100);
+  const punkter = [{ ar: 0, varde: scenario.engangsinsattning }];
+  for (let i = 1; i <= n; i++) {
+    const ar = scenario.ar * i / n;
+    punkter.push({ ar, varde: rantaPaRanta({ ...scenario, ar }).slutvarde });
+  }
+  return punkter;
+}
+
+/**
+ * Nar kurvan passerar ett mal, rat linje mellan punkterna.
+ * @param {{ ar: number, varde: number }[]} punkter fran vardePerAr.
+ * @returns {number | null} ar, eller null nar malet aldrig nas eller redan ar natt i dag.
+ */
+export function arTillMal(punkter, mal) {
+  const i = punkter.findIndex(p => p.varde >= mal);
+  if (i < 1) return null;
+  const [a, b] = [punkter[i - 1], punkter[i]];
+  return a.ar + (b.ar - a.ar) * (mal - a.varde) / (b.varde - a.varde);
+}
+
+/**
  * Vad det kostar att borja spara senare: slutvardet minus slutvardet med kortare spartid.
  * Samma slutdatum, sa bade manadssparandet och engangsbeloppet kommer in `vantan` ar senare.
  * @param {Scenario} scenario
