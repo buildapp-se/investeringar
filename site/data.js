@@ -39,7 +39,7 @@ const savr = (finns = null) => KOP(0.0006, finns, true);
 export const FONDER = [
   {
     namn: 'Avanza Global', isin: 'SE0011527613', url: 'https://www.avanza.se/fonder/om-fonden.html/878733',
-    arligAvgift: 0.0010, bredd: { innehav: 979, lander: 29 },
+    arligAvgift: 0.0010, bredd: { innehav: 977, lander: 29 },
     kop: { avanza: KOP(0), nordnet: SALJS_EJ, montrose: null, savr: null },
   },
   {
@@ -49,7 +49,7 @@ export const FONDER = [
   },
   {
     namn: 'Länsförsäkringar Global Index', isin: 'SE0005188836', url: 'https://www.avanza.se/fonder/om-fonden.html/417655',
-    arligAvgift: 0.0021, bredd: { innehav: 1168, lander: 31 },
+    arligAvgift: 0.0021, bredd: { innehav: 1130, lander: 31 },
     kop: { avanza: KOP(0), nordnet: KOP(0), montrose: montrose(0.0020), savr: savr(true) },
   },
   {
@@ -59,12 +59,12 @@ export const FONDER = [
   },
   {
     namn: 'Swedbank Robur Access Global', isin: 'SE0007074059', url: 'https://www.avanza.se/fonder/om-fonden.html/600075',
-    arligAvgift: 0.0024, bredd: { innehav: 826, lander: 29 },
+    arligAvgift: 0.0024, bredd: { innehav: 817, lander: 29 },
     kop: { avanza: KOP(0), nordnet: KOP(0), montrose: montrose(0.0020), savr: savr() },
   },
   {
     namn: 'Storebrand Global All Countries', isin: 'SE0000671919', url: 'https://www.avanza.se/fonder/om-fonden.html/2332',
-    arligAvgift: 0.0032, bredd: { innehav: 1748, lander: 49 },
+    arligAvgift: 0.0032, bredd: { innehav: 1559, lander: 49 },
     kop: { avanza: KOP(0), nordnet: KOP(0), montrose: montrose(0.0030), savr: savr() },
   },
 ];
