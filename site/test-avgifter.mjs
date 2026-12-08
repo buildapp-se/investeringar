@@ -4,6 +4,7 @@ import { strict as assert } from 'node:assert';
 import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, iskSkatt, efterSkattOchInflation } from './avgifter.js';
 import { ISK_2026, INFLATION } from './data.js';
 import { startvarden, skrivAdress, startaTema } from './gemensamt.js';
+import { numberOf, cellValue, orderedRows } from './sortera.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
 const nb = s => s.replaceAll(' ', ' ');
 
@@ -261,6 +262,19 @@ provar('efter skatt och inflation: ett ar med 1 miljon kr ger 7 455 kr i skatt',
   assert.ok(efterSkattOchInflation({ ...s, ar: 2 }, ISK_2026, 0) < 1e6 - 2 * 7300);
   assert.throws(() => efterSkattOchInflation({ ...s, ar: 201 }, ISK_2026, 0), RangeError);
   assert.throws(() => efterSkattOchInflation({ ...s, ar: 0 }, ISK_2026, 0), RangeError);
+});
+
+provar('sortering: kronor som tal, streck sist, ETF-gruppernas rubrikrader star kvar', () => {
+  // Utan "kr" i numberOf jamfordes "55 556 kr" med "3 000 000 kr" som text och 3 miljoner hamnade forst.
+  assert.equal(numberOf(kronor(3000000)), 3000000);
+  assert.equal(numberOf('0,22 %'), 0.22);
+  assert.equal(numberOf('33 länder'), null);
+  assert.equal(cellValue({ dataset: {}, querySelector: () => null, textContent: ' – ' }), '');
+  const rad = (...celler) => ({ cells: celler.map(t => ({ dataset: {}, querySelector: () => null, textContent: t })), hasAttribute: () => false });
+  const grupp = { cells: [], hasAttribute: a => a === 'data-sort-divider' };
+  const [a, b, c, d] = [rad(kronor(55556)), rad(kronor(3000000)), rad('–'), rad(kronor(1))];
+  assert.deepEqual(orderedRows([grupp, a, b, c, grupp, d], 0, 1), [grupp, a, b, c, grupp, d]);
+  assert.deepEqual(orderedRows([grupp, a, b, c, grupp, d], 0, -1), [grupp, b, a, c, grupp, d]);
 });
 
 console.log(fel === 0 ? '\nAlla kontroller gick igenom.' : `\n${fel} kontroll(er) misslyckades.`);

@@ -152,6 +152,12 @@ thead th {
   text-align: right; padding: 15px 12px; border-bottom: 1px solid var(--divider); white-space: nowrap;
 }
 thead th:first-child { text-align: left; }
+/* Sorterbara rubriker (sortera.js). Knappen tacker hela rubrikcellen, sa ytan blir cellens. */
+thead th .sort-head { display: block; width: calc(100% + 24px); margin: -15px -12px; padding: 15px 12px; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+thead th .sort-head:focus-visible { outline-offset: -2px; }
+th[aria-sort="ascending"] .sort-head::after { content: " ▲"; }
+th[aria-sort="descending"] .sort-head::after { content: " ▼"; }
+th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--ink); }
 tbody td { padding: 17px 12px; text-align: right; font-size: 14px; border-top: 1px solid var(--divider-light); vertical-align: top; }
 tbody td:first-child { text-align: left; }
 tbody tr.produkt:hover { background: var(--paper-subtle); }
@@ -204,6 +210,7 @@ footer { border-top: 1px solid var(--divider); padding: 60px 0 44px; background:
   header nav a, .temaval button { white-space: nowrap; }
   .marke .sida { display: none; }
   thead th { padding: 12px 8px; white-space: normal; }
+  thead th .sort-head { width: calc(100% + 16px); margin: -12px -8px; padding: 12px 8px; }
   tbody td { padding: 14px 8px; }
   thead th:first-child, tbody td:first-child { min-width: 150px; }
   .panel { padding: 20px; }

@@ -25,6 +25,7 @@
 <link rel="modulepreload" href="./gemensamt.js">
 <link rel="modulepreload" href="./grind.js">
 <link rel="modulepreload" href="./data.js">
+<link rel="modulepreload" href="./sortera.js">
 <!-- I head med blocking=render: forsta ritningen vantar tills skriptet fyllt tabellerna, satt temat och lagt grinden. Sist i body ritades sidan forst och tabellerna hoppade in efterat (CLS 0,6 pa etf-belaning.html vid 1440 px). Moduler i head kors anda forst nar hela sidan ar tolkad. -->
 <!-- Firefox stoder inte blocking=render och ritade sidan innan modulen kort: tabellerna hoppade, grinden och sparat tema kom efterat. Dold tills startaGrind() kort, hogst 3 s om en modul inte laddas. -->
 <script>if (!('blocking' in HTMLScriptElement.prototype)) { document.documentElement.classList.add('vantar'); setTimeout(() => document.documentElement.classList.remove('vantar'), 3000); }</script>
@@ -32,10 +33,12 @@
 import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, efterSkattOchInflation } from './avgifter.js';
 import { startaTema, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
+import { initSortable, sortable } from './sortera.js';
 import { FONDER, PLATTFORMAR, ROBOTAR, SENAST_KONTROLLERAD, ISK_2026, INFLATION } from './data.js';
 
 startaGrind();
 startaTema();
+initSortable();
 for (const el of document.querySelectorAll('[data-kontrolldatum]')) el.textContent = SENAST_KONTROLLERAD;
 
 const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -116,9 +119,9 @@ function rad(namn, text) {
 /** En plattformscell: fondavgift plus plattformsavgift, "säljs ej" eller "–". */
 function kopcell(f, k) {
   if (k === null) return '<td class="dampad">–</td>';
-  if (k.finns === false) return '<td class="dampad liten">säljs ej</td>';
+  if (k.finns === false) return '<td class="dampad liten" data-sort-value="">säljs ej</td>';
   const total = procent(f.arligAvgift + k.plattform);
-  return `<td>${k.tak ? `<span class="liten dampad">högst</span> ${total}` : total}</td>`;
+  return `<td data-sort-value="${total}">${k.tak ? `<span class="liten dampad">högst</span> ${total}` : total}</td>`;
 }
 
 function ritaFonder() {
@@ -126,12 +129,12 @@ function ritaFonder() {
     + PLATTFORMAR.map(p => `<th scope="col">${p.namn}</th>`).join('') + '</tr>';
   document.getElementById('fondrader').innerHTML = FONDER.map(f => `<tr>
     <td><span class="produktnamn">${lank(f.namn, f.url)}</span>${f.isin ? `<span class="produktmeta">${esc(f.isin)}</span>` : ''}</td>
-    <td>${f.bredd ? `${antal(f.bredd.innehav)} i ${f.bredd.lander} länder` : '<span class="dampad">–</span>'}</td>
+    <td data-sort-value="${f.bredd?.innehav ?? ''}">${f.bredd ? `${antal(f.bredd.innehav)} i ${f.bredd.lander} länder` : '<span class="dampad">–</span>'}</td>
     <td>${procent(f.arligAvgift)}</td>
     ${PLATTFORMAR.map(p => kopcell(f, f.kop[p.id])).join('')}</tr>`).join('');
   document.getElementById('robotrader').innerHTML = ROBOTAR.map(r => `<tr>
     <td><span class="produktnamn">${lank(r.namn, r.url)}</span></td>
-    <td>${esc(r.avgift)}</td><td>${esc(r.aktieandel ?? '–')}</td><td>${esc(r.minsta ?? '–')}</td></tr>`).join('');
+    <td data-sort-value="${esc(r.avgift.match(/\d+(,\d+)?/)?.[0] ?? '')}">${esc(r.avgift)}</td><td>${esc(r.aktieandel ?? '–')}</td><td>${esc(r.minsta ?? '–')}</td></tr>`).join('');
 }
 
 let sparat = null;
@@ -144,6 +147,7 @@ for (const f of falt) {
 }
 rakna();
 ritaFonder();
+for (const t of document.querySelectorAll('table[data-sort-key]')) sortable(t);
 </script>
 </head>
 <body>
@@ -237,7 +241,7 @@ ritaFonder();
 <section class="wrap" id="fonder">
   <h2 class="rubrik2">Globala indexfonder</h2>
   <div class="tabellhalla" tabindex="0" role="region" aria-label="Globala indexfonder">
-    <table>
+    <table data-sort-key="fonder">
       <thead id="fondrubrik"></thead>
       <tbody id="fondrader"></tbody>
     </table>
@@ -246,7 +250,7 @@ ritaFonder();
 
   <h2 class="rubrik2" id="fondrobotar" style="margin-top:56px">Fondrobotar</h2>
   <div class="tabellhalla" tabindex="0" role="region" aria-label="Fondrobotar">
-    <table>
+    <table data-sort-key="robotar">
       <thead><tr><th scope="col">Tjänst</th><th scope="col">Avgift per år</th><th scope="col">Aktieandel</th><th scope="col">Minsta insättning</th></tr></thead>
       <tbody id="robotrader"></tbody>
     </table>
