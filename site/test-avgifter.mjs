@@ -262,6 +262,9 @@ provar('efter skatt och inflation: ett ar med 1 miljon kr ger 7 455 kr i skatt',
   assert.ok(efterSkattOchInflation({ ...s, ar: 2 }, ISK_2026, 0) < 1e6 - 2 * 7300);
   assert.throws(() => efterSkattOchInflation({ ...s, ar: 201 }, ISK_2026, 0), RangeError);
   assert.throws(() => efterSkattOchInflation({ ...s, ar: 0 }, ISK_2026, 0), RangeError);
+  // Under en halv manad ar det noll manader: forut 0 kr fast rutan visade engangsbeloppet.
+  const kort = { engangsinsattning: 100000, manadssparande: 2000, ar: 0.01, raknesats: 0.07 };
+  assert.ok(Math.abs(efterSkattOchInflation(kort, ISK_2026, 0) - rantaPaRanta(kort).slutvarde) < 1e-6);
 });
 
 provar('sortering: kronor som tal, streck sist, ETF-gruppernas rubrikrader star kvar', () => {

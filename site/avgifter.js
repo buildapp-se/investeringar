@@ -96,6 +96,8 @@ export function efterSkattOchInflation(scenario, regler, inflation) {
   rantaPaRanta(scenario);
   if (!(scenario.ar <= 200)) throw new RangeError(`Hogst 200 ar, fick ${scenario.ar}`);
   const manader = Math.round(scenario.ar * 12);
+  // Under en halv manad: inga manader, som i rantaPaRanta. Loopen gav da 0 kr, aven med engangsbelopp.
+  if (manader === 0) return scenario.engangsinsattning / (1 + inflation) ** scenario.ar;
   const tillvaxt = Math.expm1(Math.log1p(scenario.raknesats) / 12);
   let kapital = 0, kvartal = [], insatt = 0;
   for (let m = 0; m < manader; m++) {
