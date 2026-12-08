@@ -70,7 +70,8 @@ function rakna() {
   rad('mal', () => {
     const m = manadsbeloppForMal(1e6, s);
     document.getElementById('res-mal-ar').textContent = v.ar.toLocaleString('sv-SE');
-    return m > 0 ? ungefar(m, 10) + '/mån' : null;
+    // Under 0,5 kr/man avrundas till "0 kr/man": da racker i praktiken det man har.
+    return m >= 0.5 ? ungefar(m, 10) + '/mån' : null;
   });
   rad('netto', () => ungefar(efterSkattOchInflation(s, ISK_2026, INFLATION)));
 }
@@ -93,7 +94,8 @@ function ritaKurva(s) {
     if (ar !== null) {
       prick.style.left = `${x(ar)}%`;
       prick.style.top = `${y(1e6)}%`;
-      document.getElementById('kurv-miljon-ar').textContent = ar.toLocaleString('sv-SE', { maximumFractionDigits: 1 });
+      // Ett engangsbelopp strax under 1 miljon passerar inom dagar: "efter 0 ar" forut.
+      document.getElementById('kurv-miljon-ar').textContent = ar < 1 / 12 ? 'mindre än en månad' : `${ar.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} år`;
     }
     fig.hidden = false;
   } catch { fig.hidden = true; }
@@ -204,7 +206,7 @@ ritaFonder();
       <span class="prick" id="kurv-miljon" hidden></span>
     </div>
     <div class="kurvaxel minst dampad"><span>I dag</span><span id="kurv-slut"></span></div>
-    <figcaption class="minst dampad">Sparandets värde år för år.<span id="kurv-miljon-text" hidden> Vid pricken passerar det 1 miljon kr, efter <span id="kurv-miljon-ar"></span> år.</span></figcaption>
+    <figcaption class="minst dampad">Sparandets värde år för år.<span id="kurv-miljon-text" hidden> Vid pricken passerar det 1 miljon kr, efter <span id="kurv-miljon-ar"></span>.</span></figcaption>
   </figure>
   <p class="rad" id="rad-vanta" hidden>Börjar du om 5 år i stället har du ungefär <strong id="res-vanta"></strong> mindre vid samma tidpunkt.</p>
   <p class="rad" id="rad-mal" hidden>För att ha 1 miljon kr efter <span id="res-mal-ar"></span> år behöver du spara ungefär <strong id="res-mal"></strong>.</p>
