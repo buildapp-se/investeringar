@@ -223,3 +223,12 @@ Worktree `C:\dev\_wt\investeringar-1208n`, gren `natt/2026-12-08`, pushad till `
 - **Räknaren:** "efter 0 år" vid engångsbelopp strax under 1 miljon och "0 kr/mån" i målraden rättade. Skriptet `%TEMP%\aifabriken-lanes\natt-investeringar\jakt.mjs <bas-url>`.
 
 Patriks: inställningen "Allow GitHub Actions to create and approve pull requests" (Settings, Actions, General), PR #4 och PR #5.
+
+## Nattpass 4, 2026-12-08, klar
+
+Worktree `C:\dev\_wt\investeringar-1208p`, gren `natt4/2026-12-08`. Inga agentbara punkter kvar i BACKLOG utom P3:an om under en månad, så passet letade själv. Klart, se BACKLOG under Nattpass 4, 2026-12-08:
+
+- **Sorterbara tabeller** (`607fc1c`): alla tabeller utom räntetrapporna, enligt regeln att tabeller ska sorteras som i Excel. ETF-grupperna behålls.
+- **ISK-raden under en månad** (`0a5fc1d`): visade 0 kr med engångsbelopp.
+
+Val tagna åt Patrik: grupperna i ETF-tabellen står kvar vid sortering (varje grupp sorteras för sig) i stället för en platt lista; storlek sorteras på talet utan valutaomräkning. Patriks: Montroses lägre räntenivåer vid 1 och 5 miljoner kr (BACKLOG).
