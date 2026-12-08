@@ -29,7 +29,7 @@ Patrik och AI arbetar via projektfiler, ingen adminsida. Inkorgen högst upp i B
 
 Varje uppgift har källa och datum i docs/research/. På sajten visas bara ett samlat kontrolldatum.
 
-Veckovisa kontroller och manuell körning via AI är målbilden. Automatisk hämtning används där tillförlitliga källor tillåter och gratis drift räcker. Det är inte tekniskt verifierat ännu. Första steget finns sedan 2026-12-03: `.github/workflows/fi-kontroll.yml` kör `verktyg/fi-fondinnehav.py --uppdatera site/data.js` varje måndag och öppnar en pull request från grenen `fi-kontroll` när antal innehav eller länder skiljer sig; jobbet har inte körts på GitHub än. Alla innehållsändringar, även avgifter, ska inledningsvis godkännas av Patrik före publicering. Samla ändringar i en pull request med vad, varför, källor, påverkan och gärna förhandsvisning. GitHub-mejl med granskningslänk; Patrik gör Merge efter godkända kontroller. Endast ändringar och kontrollfel ska kräva uppmärksamhet.
+Veckovisa kontroller och manuell körning via AI är målbilden. Automatisk hämtning används där tillförlitliga källor tillåter och gratis drift räcker. Det är inte tekniskt verifierat ännu. Första steget finns sedan 2026-12-03: `.github/workflows/fi-kontroll.yml` kör `verktyg/fi-fondinnehav.py --uppdatera site/data.js` varje måndag och öppnar en pull request från grenen `fi-kontroll` när antal innehav eller länder skiljer sig. Första körningen 2026-12-07 hämtade registret och byggde grenen, men pull requesten nekades av repots inställning (Actions får inte öppna pull requests), se BACKLOG. Alla innehållsändringar, även avgifter, ska inledningsvis godkännas av Patrik före publicering. Samla ändringar i en pull request med vad, varför, källor, påverkan och gärna förhandsvisning. GitHub-mejl med granskningslänk; Patrik gör Merge efter godkända kontroller. Endast ändringar och kontrollfel ska kräva uppmärksamhet.
 
 AI och automation ska inte beskrivas publikt. Utåt visas källor, urvalsmetod, kontrolldatum och redaktionellt ansvar.
 
@@ -102,7 +102,7 @@ Read by the cockpit Audits tab. One `- Label: YYYY-MM-DD, result` per check; con
 - UX: 2026-11-24, warn, 7 of 7 script checks pass (--interact, all three pages past the gate, local); review: at 390 px Forskning and the theme buttons sit off-screen in the header's scroll row with no cue (was 2026-09-16 warn, two 13 px checkboxes)
 - npm audit: 2026-10-27, n/a, no package.json
 - Secrets: 2026-09-24, pass, gitleaks 0 findings in 31 commits
-- Actions: 2026-09-24, pass, zizmor 0 high, 0 medium, 0 low
+- Actions: 2026-12-08, pass, zizmor 1.32.0 0 findings after pinning every action to a commit sha and moving Pages permissions to the deploy job (was 2026-12-03, 10 high)
 - WCAG 2.2 AA: 2026-11-25, warn, axe 4.14.0 0 violations live on all three pages past the gate at 390 and 1440 px, and on the gate at 390 px (was 2026-09-24, one page); manual screen reader pass not done
 - Speed: 2026-11-25, pass, live, Playwright: 390 px with 4x CPU and Slow 4G (150 ms, 1,6 Mbit/s) LCP 0,68 to 1,07 s, 1440 px 0,11 to 0,31 s; CLS at most 0,012 on every page at both widths (etf-belaning.html was 0,60 to 0,66 at 1440 px); fonts self-hosted since the second pass (etf-belaning.html LCP at 390 px 1,20 and 1,35 s before, 0,93 to 0,99 s after); transfer 117 KB on index, 108 KB on forskning, 180 KB on etf-belaning; biggest asset the Newsreader font
 - Headers (automated): 2026-10-27, pass, 6 of 6 on buildapp.se/investeringar, Observatory B+ on buildapp.se

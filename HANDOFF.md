@@ -4,7 +4,7 @@ status: active
 currentGoal: Omläggningen 2026-09-24 är byggd och publicerad. Nästa är Patriks genomläsning av sajten.
 nextAction: Patrik läser buildapp.se/investeringar och säger vad som ska bort eller flyttas. Kör lokalt med node server.mjs i site/, port 4173.
 blockers: []
-reviewedAt: 2026-12-03
+reviewedAt: 2026-12-08
 ---
 
 **2026-11-04, förbättringsrunda (gren `claude/forbattringar-2026-11-04`, PR #1, mergad 2026-11-04).** Bara kod och markup, inga siffror eller fondtexter. (1) Mörkt tema: `--ink-3` `#787873` gav 3,67:1 mot korten, nu `#8f8f8a` (lägst 4,61:1). (2) De sex tabellhållarna har `tabindex="0"`, `role="region"` och etikett, så ETF-tabellen går att rulla med tangentbord på 390 px. (3) Grinden är `role="dialog"` med `aria-modal`, sidan bakom `inert` tills ordet är rätt; förut gick Skift+Tab in i den dolda sidan. (4) `site/og.png` från nya `og.source.html` i roten, og- och twitter-taggar på alla tre sidor, `favicon-32.png` som reserv, `server.mjs` serverar `.png` rätt. **Steg 4 återställt vid merge (revert 02c8405)**: delningsbild utan förhandsbild före lansering är ett inspelat beslut (audit-raden OG står kvar som n/a), så det står kvar tills Patrik säger annat. Reverten tar också bort `favicon-32.png` och png-typen i `server.mjs`, som låg i samma commit. Ångra med `git revert 02c8405`. **2026-11-05: återinfört på Patriks ja** (`git revert 02c8405`), eftersom sajten kan öppnas för fler senare; grinden och `noindex` är orörda. Verifierat lokalt: testerna (6 + 6 + självtest) gröna, axe 0 överträdelser på alla tre sidor vid 390 och 1280 px, ljust och mörkt, grind och sida. Inte mätt live.
@@ -212,3 +212,14 @@ Val tagna åt Patrik:
 - FI-jobbet ändrar bara antal innehav och länder i `FONDER`. `SENAST_KONTROLLERAD` och `docs/research/fi-fondinnehav.md` rörs inte, och grenen `fi-kontroll` byggs om från `master` vid varje körning.
 
 Öppet: FI-jobbet är inte kört på GitHub (se BACKLOG). Registret för 2026Q3 skiljer sig redan från `data.js`, så första lyckade körningen öppnar en pull request. Arbetsmetod: gh stod på kontot `fackligastudier-ui`, som bara har läsrätt här; `git push` gick ändå, via Git Credential Manager.
+
+## Nattpass 2026-12-08, klar
+
+Worktree `C:\dev\_wt\investeringar-1208n`, gren `natt/2026-12-08`, pushad till `master`. Klart, se BACKLOG (punkterna om FI-jobbet, zizmor och Stryker, och avsnittet Nattpass 2026-12-08):
+
+- **FI-jobbet:** första körningen 2026-12-07 föll på pull request-steget, som väntat. Jobbets gren `fi-kontroll` öppnad för hand som PR #5 (fyra nya antal innehav), Merge är Patriks.
+- **Arbetsflödena:** actions på commit-sha, Pages-rättigheterna bara på jobbet `deploy`, `configure-pages` borttagen (utdata användes inte). zizmor 1.32.0 0 fynd.
+- **Stryker:** `gemensamt.js` med i `mutate`.
+- **Räknaren:** "efter 0 år" vid engångsbelopp strax under 1 miljon och "0 kr/mån" i målraden rättade. Skriptet `%TEMP%\aifabriken-lanes\natt-investeringar\jakt.mjs <bas-url>`.
+
+Patriks: inställningen "Allow GitHub Actions to create and approve pull requests" (Settings, Actions, General), PR #4 och PR #5.
