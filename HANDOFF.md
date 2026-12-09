@@ -4,7 +4,7 @@ status: active
 currentGoal: Omläggningen 2026-09-24 är byggd och publicerad. Nästa är Patriks genomläsning av sajten.
 nextAction: Patrik läser buildapp.se/investeringar och säger vad som ska bort eller flyttas. Kör lokalt med node server.mjs i site/, port 4173.
 blockers: []
-reviewedAt: 2026-12-08
+reviewedAt: 2026-12-09
 ---
 
 **2026-11-04, förbättringsrunda (gren `claude/forbattringar-2026-11-04`, PR #1, mergad 2026-11-04).** Bara kod och markup, inga siffror eller fondtexter. (1) Mörkt tema: `--ink-3` `#787873` gav 3,67:1 mot korten, nu `#8f8f8a` (lägst 4,61:1). (2) De sex tabellhållarna har `tabindex="0"`, `role="region"` och etikett, så ETF-tabellen går att rulla med tangentbord på 390 px. (3) Grinden är `role="dialog"` med `aria-modal`, sidan bakom `inert` tills ordet är rätt; förut gick Skift+Tab in i den dolda sidan. (4) `site/og.png` från nya `og.source.html` i roten, og- och twitter-taggar på alla tre sidor, `favicon-32.png` som reserv, `server.mjs` serverar `.png` rätt. **Steg 4 återställt vid merge (revert 02c8405)**: delningsbild utan förhandsbild före lansering är ett inspelat beslut (audit-raden OG står kvar som n/a), så det står kvar tills Patrik säger annat. Reverten tar också bort `favicon-32.png` och png-typen i `server.mjs`, som låg i samma commit. Ångra med `git revert 02c8405`. **2026-11-05: återinfört på Patriks ja** (`git revert 02c8405`), eftersom sajten kan öppnas för fler senare; grinden och `noindex` är orörda. Verifierat lokalt: testerna (6 + 6 + självtest) gröna, axe 0 överträdelser på alla tre sidor vid 390 och 1280 px, ljust och mörkt, grind och sida. Inte mätt live.
@@ -232,3 +232,7 @@ Worktree `C:\dev\_wt\investeringar-1208p`, gren `natt4/2026-12-08`. Inga agentba
 - **ISK-raden under en månad** (`0a5fc1d`): visade 0 kr med engångsbelopp.
 
 Val tagna åt Patrik: grupperna i ETF-tabellen står kvar vid sortering (varje grupp sorteras för sig) i stället för en platt lista; storlek sorteras på talet utan valutaomräkning. Patriks: Montroses lägre räntenivåer vid 1 och 5 miljoner kr (BACKLOG).
+
+## Nattpass 7, 2026-12-09, klar
+
+Worktree `C:\dev\_wt\investeringar-1209a`, gren `natt7/2026-12-09`. Inga agentbara punkter i BACKLOG (resten är Patriks beslut, inloggning, research eller zoninställningar), så passet letade själv i Chromium och WebKit vid 360, 390 och 1440 px. Ett fynd rättat: startsidans sifferfält klippte värden som 1 500 000 kr och 12,5 % (se BACKLOG under Nattpass 7). Bara `site/index.html` och `site/stil.css`. `npm test` och `fi-fondinnehav.py --test` gröna. Skripten i `%TEMP%\aifabriken-lanes\natt7-investeringar\` (`falt.mjs <bas-url>`).
