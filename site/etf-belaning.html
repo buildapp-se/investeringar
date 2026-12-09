@@ -28,8 +28,24 @@
 <link rel="modulepreload" href="./data.js">
 <link rel="modulepreload" href="./sortera.js">
 <!-- I head med blocking=render: forsta ritningen vantar tills skriptet fyllt tabellerna, satt temat och lagt grinden. Sist i body ritades sidan forst och tabellerna hoppade in efterat (CLS 0,6 pa etf-belaning.html vid 1440 px). Moduler i head kors anda forst nar hela sidan ar tolkad. -->
-<!-- Firefox stoder inte blocking=render och ritade sidan innan modulen kort: tabellerna hoppade, grinden och sparat tema kom efterat. Dold tills startaGrind() kort, hogst 3 s om en modul inte laddas. -->
-<script>if (!('blocking' in HTMLScriptElement.prototype)) { document.documentElement.classList.add('vantar'); setTimeout(() => document.documentElement.classList.remove('vantar'), 3000); }</script>
+<!-- Firefox stoder inte blocking=render och ritade sidan innan modulen kort: tabellerna hoppade, grinden och sparat tema kom efterat. Dold tills startaGrind() kort. -->
+<!-- Kom en modul inte fram stod rutorna pa streck och tabellerna tomma utan besked, och hangde en fil var sidan helt tom. Har modulen inte kort klart efter 3 s, eller nar laddningen gett upp, visas sidan med ett meddelande; sidanKlar() i modulen tar bort det. -->
+<script>(() => {
+  const h = document.documentElement;
+  let klar = false;
+  if (!('blocking' in HTMLScriptElement.prototype)) h.classList.add('vantar');
+  const fel = () => {
+    if (klar) return;
+    h.classList.remove('vantar');
+    document.querySelector('script[blocking]')?.removeAttribute('blocking');
+    const main = document.querySelector('main');
+    if (!main || document.querySelector('.laddfel')) return;
+    main.insertAdjacentHTML('afterbegin', '<div class="wrap laddfel"><p class="inforuta" role="alert"><strong>Sidan laddades inte klart.</strong> Kontrollera anslutningen och ladda om sidan.</p></div>');
+  };
+  setTimeout(fel, 3000);
+  addEventListener('load', fel);
+  window.sidanKlar = () => { klar = true; document.querySelector('.laddfel')?.remove(); };
+})();</script>
 <script type="module" blocking="render">
 import { maxLan, talBorsfall } from './belaning.js';
 import { kronor, procent } from './avgifter.js';
@@ -110,6 +126,7 @@ document.getElementById('kapital').value = startvarden({ kapital: 500000 }, loca
 document.getElementById('kapital').addEventListener('input', ritaBasta);
 ritaBasta();
 for (const t of document.querySelectorAll('table[data-sort-key]')) sortable(t);
+sidanKlar();
 </script>
 </head>
 <body>
