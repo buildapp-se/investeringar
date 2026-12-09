@@ -58,10 +58,10 @@ provar('negativ raknesats over -100 % raknas: 1 000 x 0,5^2', () => {
 provar('formatering foljer svenska konventioner', () => {
   assert.equal(kronor(18400), nb('18 400 kr'));
   assert.equal(kronor(531664), nb('531 664 kr'));
-  assert.equal(procent(0.002), '0,20 %');
+  assert.equal(procent(0.002), nb('0,20 %'));
   assert.equal(kronor(1234567), nb('1 234 567 kr'));
   assert.equal(kronor(999.6), nb('1 000 kr'));
-  assert.equal(procent(0.07, 0), '7 %');
+  assert.equal(procent(0.07, 0), nb('7 %'));
 });
 
 provar('orimligt manga ar raknas direkt, utan att lasa sidan', () => {

@@ -42,7 +42,7 @@ initSortable();
 for (const el of document.querySelectorAll('[data-kontrolldatum]')) el.textContent = SENAST_KONTROLLERAD;
 
 const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const antal = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const antal = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const lank = (text, url) => url ? `<a href="${esc(url)}" rel="noopener">${esc(text)}</a>` : esc(text);
 
 const falt = ['manad', 'engang', 'ar', 'sats'];
@@ -86,7 +86,7 @@ function ritaKurva(s) {
     const p = vardePerAr(s);
     const max = Math.max(...p.map(q => q.varde));
     if (!(max > 0)) throw new RangeError('Inget att rita');
-    document.getElementById('kurv-slut').textContent = `${s.ar.toLocaleString('sv-SE')} år: ${kronor(p.at(-1).varde)}`;
+    document.getElementById('kurv-slut').textContent = `${s.ar.toLocaleString('sv-SE')} år: ${kronor(p.at(-1).varde)}`;
     const x = ar => ar / s.ar * 100, y = v => 100 - v / max * 96;
     const linje = p.map((q, i) => `${i ? 'L' : 'M'}${x(q.ar).toFixed(2)} ${y(q.varde).toFixed(2)}`).join('');
     document.getElementById('kurv-linje').setAttribute('d', linje);
@@ -98,7 +98,7 @@ function ritaKurva(s) {
       prick.style.left = `${x(ar)}%`;
       prick.style.top = `${y(1e6)}%`;
       // Ett engangsbelopp strax under 1 miljon passerar inom dagar: "efter 0 ar" forut.
-      document.getElementById('kurv-miljon-ar').textContent = ar < 1 / 12 ? 'mindre än en månad' : `${ar.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} år`;
+      document.getElementById('kurv-miljon-ar').textContent = ar < 1 / 12 ? 'mindre än en månad' : `${ar.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} år`;
     }
     fig.hidden = false;
   } catch { fig.hidden = true; }
@@ -129,7 +129,7 @@ function ritaFonder() {
     + PLATTFORMAR.map(p => `<th scope="col">${p.namn}</th>`).join('') + '</tr>';
   document.getElementById('fondrader').innerHTML = FONDER.map(f => `<tr>
     <td><span class="produktnamn">${lank(f.namn, f.url)}</span>${f.isin ? `<span class="produktmeta">${esc(f.isin)}</span>` : ''}</td>
-    <td data-sort-value="${f.bredd?.innehav ?? ''}">${f.bredd ? `${antal(f.bredd.innehav)} i ${f.bredd.lander} länder` : '<span class="dampad">–</span>'}</td>
+    <td data-sort-value="${f.bredd?.innehav ?? ''}">${f.bredd ? `${antal(f.bredd.innehav)} i ${f.bredd.lander} länder` : '<span class="dampad">–</span>'}</td>
     <td>${procent(f.arligAvgift)}</td>
     ${PLATTFORMAR.map(p => kopcell(f, f.kop[p.id])).join('')}</tr>`).join('');
   document.getElementById('robotrader').innerHTML = ROBOTAR.map(r => `<tr>
@@ -196,7 +196,7 @@ for (const t of document.querySelectorAll('table[data-sort-key]')) sortable(t);
       <div class="tal" id="res-ranta">–</div>
     </div>
     <div class="kort">
-      <div class="rubrik">Du har efter <span id="res-ar">30</span> år</div>
+      <div class="rubrik">Du har efter <span id="res-ar">30</span>&nbsp;år</div>
       <div class="tal" id="res-slut">–</div>
     </div>
     <a class="kort lank" href="forskning.html#enskilda-aktier">
@@ -210,12 +210,12 @@ for (const t of document.querySelectorAll('table[data-sort-key]')) sortable(t);
       <span class="prick" id="kurv-miljon" hidden></span>
     </div>
     <div class="kurvaxel minst dampad"><span>I dag</span><span id="kurv-slut"></span></div>
-    <figcaption class="minst dampad">Sparandets värde år för år.<span id="kurv-miljon-text" hidden> Vid pricken passerar det 1 miljon kr, efter <span id="kurv-miljon-ar"></span>.</span></figcaption>
+    <figcaption class="minst dampad">Sparandets värde år för år.<span id="kurv-miljon-text" hidden> Vid pricken passerar det 1&nbsp;miljon kr, efter <span id="kurv-miljon-ar"></span>.</span></figcaption>
   </figure>
-  <p class="rad" id="rad-vanta" hidden>Börjar du om 5 år i stället har du ungefär <strong id="res-vanta"></strong> mindre vid samma tidpunkt.</p>
-  <p class="rad" id="rad-mal" hidden>För att ha 1 miljon kr efter <span id="res-mal-ar"></span> år behöver du spara ungefär <strong id="res-mal"></strong>.</p>
-  <p class="rad" id="rad-netto" hidden>Efter ISK-skatt och 2 % inflation är det ungefär <strong id="res-netto"></strong> i dagens pengar.</p>
-  <p class="minst dampad" style="margin-top:14px">Samma avkastning varje år, efter fondavgift. Skatten är räknad med 2026 års regler alla år: 1,065 % på det som överstiger 300 000 kr. Verkligheten går upp och ner.</p>
+  <p class="rad" id="rad-vanta" hidden>Börjar du om 5&nbsp;år i stället har du ungefär <strong id="res-vanta"></strong> mindre vid samma tidpunkt.</p>
+  <p class="rad" id="rad-mal" hidden>För att ha 1&nbsp;miljon kr efter <span id="res-mal-ar"></span>&nbsp;år behöver du spara ungefär <strong id="res-mal"></strong>.</p>
+  <p class="rad" id="rad-netto" hidden>Efter ISK-skatt och 2&nbsp;% inflation är det ungefär <strong id="res-netto"></strong> i dagens pengar.</p>
+  <p class="minst dampad" style="margin-top:14px">Samma avkastning varje år, efter fondavgift. Skatten är räknad med 2026 års regler alla år: 1,065&nbsp;% på det som överstiger 300&nbsp;000&nbsp;kr. Verkligheten går upp och ner.</p>
 </section>
 
 <section class="wrap tat">

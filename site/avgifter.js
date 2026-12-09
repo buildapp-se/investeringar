@@ -152,5 +152,5 @@ export function kronor(varde) {
 
 /** Formaterar procent med decimalkomma. */
 export function procent(andel, decimaler = 2) {
-  return (andel * 100).toFixed(decimaler).replace('.', ',') + ' %';
+  return (andel * 100).toFixed(decimaler).replace('.', ',') + ' %';
 }

@@ -44,7 +44,7 @@ initSortable();
 for (const el of document.querySelectorAll('[data-kontrolldatum]')) el.textContent = SENAST_KONTROLLERAD;
 
 const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const antal = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const antal = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const streck = '<span class="dampad">–</span>';
 
 let grupp = null;
@@ -159,7 +159,7 @@ for (const t of document.querySelectorAll('table[data-sort-key]')) sortable(t);
       <tbody id="havstangrader"></tbody>
     </table>
   </div>
-  <p class="minst dampad" style="margin-top:12px">Fonden lånar åt dig och håller 125 % exponering, så uppgång och nedgång blir ungefär 1,25 gånger större. Du kan inte bli överbelånad.</p>
+  <p class="minst dampad" style="margin-top:12px">Fonden lånar åt dig och håller 125&nbsp;% exponering, så uppgång och nedgång blir ungefär 1,25&nbsp;gånger större. Du kan inte bli överbelånad.</p>
 </section>
 
 <div class="band">

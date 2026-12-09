@@ -71,10 +71,10 @@ export const FONDER = [
 
 /** Fondrobotar och fardiga portfoljer. Avgift ar total arlig kostnad enligt bolaget. */
 export const ROBOTAR = [
-  { namn: 'Nordnet One', url: 'https://www.nordnet.se/faq/handel-vardepapper/fonder-etfer/nordnet-one/vad-ar-nordnet-one-och-hur-fungerar-det', avgift: '0,35 %', aktieandel: '30, 60 eller 100 %', minsta: null },
-  { namn: 'Lysa', url: 'https://www.lysa.se/avgifter', avgift: '0,36 %', aktieandel: '0–100 %', minsta: '100 kr' },
-  { namn: 'Avanza Auto', url: null, avgift: '0,39–0,40 %', aktieandel: '20, 40, 60, 80 eller 100 %. Auto 6: 85–120 %', minsta: null },
-  { namn: 'Opti', url: 'https://www.opti.se/faq', avgift: 'ca 0,70 %', aktieandel: 'Nivå 1–9 eller 100 %', minsta: '200 kr' },
+  { namn: 'Nordnet One', url: 'https://www.nordnet.se/faq/handel-vardepapper/fonder-etfer/nordnet-one/vad-ar-nordnet-one-och-hur-fungerar-det', avgift: '0,35 %', aktieandel: '30, 60 eller 100 %', minsta: null },
+  { namn: 'Lysa', url: 'https://www.lysa.se/avgifter', avgift: '0,36 %', aktieandel: '0–100 %', minsta: '100 kr' },
+  { namn: 'Avanza Auto', url: null, avgift: '0,39–0,40 %', aktieandel: '20, 40, 60, 80 eller 100 %. Auto 6: 85–120 %', minsta: null },
+  { namn: 'Opti', url: 'https://www.opti.se/faq', avgift: 'ca 0,70 %', aktieandel: 'Nivå 1–9 eller 100 %', minsta: '200 kr' },
 ];
 
 /**
@@ -109,8 +109,8 @@ export const ETFER = [
 
 /** Fonder med inbyggd belaning (1,25x), lasta pa bolagens egna sidor 2026-09-24. */
 export const HAVSTANG = [
-  { namn: 'Nordnet Global Index 125', url: 'https://www.nordnet.se/academy/nordnet-global-index-125', avgift: '0,40 %', lan: null, index: 'MSCI World Climate Change', finns: 'Nordnet' },
-  { namn: 'Montrose Global Leverage 125', url: 'https://www.montrose.io/montrose-global-leverage-125-etf', avgift: '0,41 %', lan: 'Stibor 3 mån + 0,60 % på lånade delen', index: 'MSCI World', finns: 'ETF, Stockholmsbörsen i SEK. Courtagefri hos Montrose' },
+  { namn: 'Nordnet Global Index 125', url: 'https://www.nordnet.se/academy/nordnet-global-index-125', avgift: '0,40 %', lan: null, index: 'MSCI World Climate Change', finns: 'Nordnet' },
+  { namn: 'Montrose Global Leverage 125', url: 'https://www.montrose.io/montrose-global-leverage-125-etf', avgift: '0,41 %', lan: 'Stibor 3 mån + 0,60 % på lånade delen', index: 'MSCI World', finns: 'ETF, Stockholmsbörsen i SEK. Courtagefri hos Montrose' },
 ];
 
 /**
@@ -123,34 +123,34 @@ export const BELANING = [
   {
     id: 'avanza', namn: 'Avanza', url: 'https://www.avanza.se/konton-lan-prislista/prislista/rantor.html', datum: '2026-09-24',
     basta: { ranta: 0.0129, grans: 0.10, motTotal: true, tak: 3000000 },
-    recept: 'En enda global indexfond eller ETF räcker. Låna högst 10 % av kontots värde.',
+    recept: 'En enda global indexfond eller ETF räcker. Låna högst 10 % av kontots värde.',
     krav: [
       'Minst en godkänd fond eller ETF, eller tre godkända aktier. Alla fonder och de stora ETF:erna här är godkända.',
-      'Ingen enskild aktie eller ETC över 49 % av det godkända.',
+      'Ingen enskild aktie eller ETC över 49 % av det godkända.',
       'Inga optioner, terminer eller blankning på kontot.',
-      'Högst 3 miljoner kr i lån på bästa nivån.',
+      'Högst 3 miljoner kr i lån på bästa nivån.',
     ],
     nivaer: [
-      ['Lån upp till 10 %', 0.0129],
-      ['Upp till 25 %', 0.0234],
-      ['Upp till 50 %', 0.0359],
-      ['Över 50 %, hela lånet', 0.0689],
+      ['Lån upp till 10 %', 0.0129],
+      ['Upp till 25 %', 0.0234],
+      ['Upp till 50 %', 0.0359],
+      ['Över 50 %, hela lånet', 0.0689],
     ],
   },
   {
     id: 'nordnet', namn: 'Nordnet', url: 'https://www.nordnet.se/tjanster/lan/portfoljbelaning', datum: '2025-10-06',
     // 40 % av belaningsvardet vid 85 % belaningsgrad (fonderna och WEBN) = 34 % av depan.
     basta: { ranta: 0.0224, grans: 0.34, motTotal: true },
-    recept: 'Minst två fonder, ingen över 60 %, till exempel två globala indexfonder hälften var. Eller minst fem ETF:er, ingen över 20 %.',
+    recept: 'Minst två fonder, ingen över 60 %, till exempel två globala indexfonder hälften var. Eller minst fem ETF:er, ingen över 20 %.',
     krav: [
       'Ansök om Portföljbelåning Plus.',
-      'Ingen fond över 60 % och ingen aktie eller ETF över 20 % av det belåningsbara.',
-      'Bara värdepapper med minst 70 % belåningsgrad räknas.',
-      'Använd högst 40 % av belåningsvärdet. Med 85 % belåningsgrad blir det 34 % av depån.',
+      'Ingen fond över 60 % och ingen aktie eller ETF över 20 % av det belåningsbara.',
+      'Bara värdepapper med minst 70 % belåningsgrad räknas.',
+      'Använd högst 40 % av belåningsvärdet. Med 85 % belåningsgrad blir det 34 % av depån.',
     ],
     nivaer: [
-      ['Plus nivå 1, högst 40 % av belåningsvärdet', 0.0224],
-      ['Plus nivå 2, högst 60 %, fond max 75 %, aktie/ETF max 25 %', 0.0464],
+      ['Plus nivå 1, högst 40 % av belåningsvärdet', 0.0224],
+      ['Plus nivå 2, högst 60 %, fond max 75 %, aktie/ETF max 25 %', 0.0464],
       ['Bas', 0.0713],
     ],
   },
@@ -158,15 +158,15 @@ export const BELANING = [
     id: 'montrose', namn: 'Montrose', url: 'https://www.montrose.io/vardepapperskredit', datum: '2026-09-24',
     // Montrose skriver inte ut om lanet raknas in i kapitalet. Mot eget kapital ger lagre, sakrare tak.
     basta: { ranta: 0.0079, grans: 0.05, motTotal: false },
-    recept: 'Inget krav på spridning. Håll lånet under 5 % av ditt kapital hos Montrose.',
+    recept: 'Inget krav på spridning. Håll lånet under 5 % av ditt kapital hos Montrose.',
     krav: [
       'Räntan följer lånets andel av allt ditt kapital hos Montrose, kontanter inräknade.',
-      'Med 1 miljon kr (Premium) är lägsta räntan 0,54 %, med 5 miljoner (Platinum) 0,29 %.',
+      'Med 1 miljon kr (Premium) är lägsta räntan 0,54 %, med 5 miljoner (Platinum) 0,29 %.',
     ],
     nivaer: [
-      ['Upp till 5 %', 0.0079], ['5–10 %', 0.0124], ['10–15 %', 0.0168], ['15–20 %', 0.0214],
-      ['20–25 %', 0.0258], ['25–30 %', 0.0303], ['30–35 %', 0.0348], ['35–40 %', 0.0393],
-      ['40–50 %', 0.0439], ['50–60 %', 0.0483], ['Över 60 %', 0.0528],
+      ['Upp till 5 %', 0.0079], ['5–10 %', 0.0124], ['10–15 %', 0.0168], ['15–20 %', 0.0214],
+      ['20–25 %', 0.0258], ['25–30 %', 0.0303], ['30–35 %', 0.0348], ['35–40 %', 0.0393],
+      ['40–50 %', 0.0439], ['50–60 %', 0.0483], ['Över 60 %', 0.0528],
     ],
   },
 ];
