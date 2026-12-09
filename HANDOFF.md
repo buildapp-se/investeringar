@@ -236,3 +236,7 @@ Val tagna åt Patrik: grupperna i ETF-tabellen står kvar vid sortering (varje g
 ## Nattpass 7, 2026-12-09, klar
 
 Worktree `C:\dev\_wt\investeringar-1209a`, gren `natt7/2026-12-09`. Inga agentbara punkter i BACKLOG (resten är Patriks beslut, inloggning, research eller zoninställningar), så passet letade själv i Chromium och WebKit vid 360, 390 och 1440 px. Ett fynd rättat: startsidans sifferfält klippte värden som 1 500 000 kr och 12,5 % (se BACKLOG under Nattpass 7). Bara `site/index.html` och `site/stil.css`. `npm test` och `fi-fondinnehav.py --test` gröna. Skripten i `%TEMP%\aifabriken-lanes\natt7-investeringar\` (`falt.mjs <bas-url>`).
+
+## Nattpass 10, 2026-12-09, klar
+
+Worktree `C:\dev\_wt\investeringar-1209d`, gren `natt10/2026-12-09`. Inga agentbara punkter i BACKLOG, så passet letade i flöden tidigare pass inte täckt: Firefox i tre bredder, kurvan i tvingade färger, 200 % text på de nya raderna, sortering med tangentbord, Slow 3G. Ett fynd rättat: tal och enhet bröts över två rader ("300 | 000 kr", "1 | miljon"), se BACKLOG under Nattpass 10. Ändringen i `data.js` byter bara vanligt mellanslag mot hårt i visade texter, inga siffror. `npm test` och `fi-fondinnehav.py --test` gröna. Skripten i `%TEMP%\aifabriken-lanes\natt10-investeringar\` (`brott.mjs <bas-url> <facit> [motor]`).
