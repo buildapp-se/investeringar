@@ -240,3 +240,7 @@ Worktree `C:\dev\_wt\investeringar-1209a`, gren `natt7/2026-12-09`. Inga agentba
 ## Nattpass 10, 2026-12-09, klar
 
 Worktree `C:\dev\_wt\investeringar-1209d`, gren `natt10/2026-12-09`. Inga agentbara punkter i BACKLOG, så passet letade i flöden tidigare pass inte täckt: Firefox i tre bredder, kurvan i tvingade färger, 200 % text på de nya raderna, sortering med tangentbord, Slow 3G. Ett fynd rättat: tal och enhet bröts över två rader ("300 | 000 kr", "1 | miljon"), se BACKLOG under Nattpass 10. Ändringen i `data.js` byter bara vanligt mellanslag mot hårt i visade texter, inga siffror. `npm test` och `fi-fondinnehav.py --test` gröna. Skripten i `%TEMP%\aifabriken-lanes\natt10-investeringar\` (`brott.mjs <bas-url> <facit> [motor]`).
+
+## Nattpass 13, 2026-12-09, klar
+
+Worktree `C:\dev\_wt\investeringar-1209g`, gren `natt13/2026-12-09`. Inga agentbara punkter i BACKLOG, så passet provade tomma lägen och fellägen: moduler som inte kommer fram, hänger eller är långsamma, i tre motorer. Ett fynd rättat: en modul som inte laddades gav döda rutor utan besked, och en hängande fil en helt tom sida; nu en ruta "Sidan laddades inte klart" efter 3 s, se BACKLOG under Nattpass 13. Bara de tre sidornas head-skript och ett `sidanKlar()` sist i modulerna. `npm test` och `fi-fondinnehav.py --test` gröna. Skripten i `%TEMP%\aifabriken-lanes\natt13-investeringar\` (`fel.mjs <bas-url> <facit> [motor] [abort|hang|slow]`).
