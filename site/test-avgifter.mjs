@@ -2,7 +2,7 @@
 
 import { strict as assert } from 'node:assert';
 import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, iskSkatt, efterSkattOchInflation } from './avgifter.js';
-import { ISK_2026, INFLATION } from './data.js';
+import { ISK_2027, INFLATION } from './data.js';
 import { startvarden, skrivAdress, startaTema } from './gemensamt.js';
 import { numberOf, cellValue, orderedRows } from './sortera.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
@@ -233,11 +233,11 @@ provar('standardscenariot passerar 1 miljon efter knappt 20 ar', () => {
 provar('ISK-skatt: Handelsbankens rakneexempel for 2026', () => {
   // handelsbanken.se, "Sa beraknas skatt pa ett investeringssparkonto", last 2026-12-03:
   // kvartalsvarden 100 000, 150 000, 200 000, 250 000 och insattningar 50 000 ger kapitalunderlag 187 500 kr och 0 kr i skatt.
-  assert.equal(iskSkatt([100000, 150000, 200000, 250000], 50000, ISK_2026), 0);
-  // Samma sida: 1,065 % pa kapital over 300 000 kr. Underlag 500 000 kr ger 200 000 x 1,065 % = 2 130 kr.
-  assert.ok(Math.abs(iskSkatt([500000, 500000, 500000, 500000], 0, ISK_2026) - 2130) < 1e-6);
-  assert.ok(Math.abs(iskSkatt([400000, 400000, 400000, 400000], 400000, ISK_2026) - 2130) < 1e-6, 'insattningar raknas in');
-  assert.equal(iskSkatt([300000, 300000, 300000, 300000], 0, ISK_2026), 0, 'exakt pa gransen');
+  assert.equal(iskSkatt([100000, 150000, 200000, 250000], 50000, ISK_2027), 0);
+  // Samma sida: 1,164 % pa kapital over 300 000 kr. Underlag 500 000 kr ger 200 000 x 1,164 % = 2 328 kr.
+  assert.ok(Math.abs(iskSkatt([500000, 500000, 500000, 500000], 0, ISK_2027) - 2328) < 1e-6);
+  assert.ok(Math.abs(iskSkatt([400000, 400000, 400000, 400000], 400000, ISK_2027) - 2328) < 1e-6, 'insattningar raknas in');
+  assert.equal(iskSkatt([300000, 300000, 300000, 300000], 0, ISK_2027), 0, 'exakt pa gransen');
 });
 
 provar('efter skatt och inflation: utan skatt och inflation ar det slutvardet', () => {
@@ -249,22 +249,22 @@ provar('efter skatt och inflation: utan skatt och inflation ar det slutvardet', 
   assert.ok(Math.abs(efterSkattOchInflation({ ...s, ar: 2.5 }, utan, 0) - rantaPaRanta({ ...s, ar: 2.5 }).slutvarde) < 1e-6, 'halva ar');
   // Under 300 000 kr hela tiden: ingen skatt.
   const liten = { engangsinsattning: 0, manadssparande: 500, ar: 10, raknesats: 0.07 };
-  assert.ok(Math.abs(efterSkattOchInflation(liten, ISK_2026, 0) - rantaPaRanta(liten).slutvarde) < 1e-6);
+  assert.ok(Math.abs(efterSkattOchInflation(liten, ISK_2027, 0) - rantaPaRanta(liten).slutvarde) < 1e-6);
 });
 
 provar('efter skatt och inflation: ett ar med 1 miljon kr ger 7 455 kr i skatt', () => {
   // Engangsbelopp 1 000 000 kr, 0 % avkastning, 1 ar: kvartal 0 + 3 x 1 000 000, insattning 1 000 000,
-  // underlag 1 000 000, skatt (1 000 000 - 300 000) x 1,065 % = 7 455 kr.
+  // underlag 1 000 000, skatt (1 000 000 - 300 000) x 1,164 % = 8 148 kr.
   const s = { engangsinsattning: 1e6, manadssparande: 0, ar: 1, raknesats: 0 };
-  assert.ok(Math.abs(efterSkattOchInflation(s, ISK_2026, 0) - (1e6 - 7455)) < 1e-6);
-  assert.ok(Math.abs(efterSkattOchInflation(s, ISK_2026, INFLATION) - (1e6 - 7455) / 1.02) < 1e-6);
+  assert.ok(Math.abs(efterSkattOchInflation(s, ISK_2027, 0) - (1e6 - 8148)) < 1e-6);
+  assert.ok(Math.abs(efterSkattOchInflation(s, ISK_2027, INFLATION) - (1e6 - 8148) / 1.02) < 1e-6);
   // Skatten dras varje ar, inte bara det sista.
-  assert.ok(efterSkattOchInflation({ ...s, ar: 2 }, ISK_2026, 0) < 1e6 - 2 * 7300);
-  assert.throws(() => efterSkattOchInflation({ ...s, ar: 201 }, ISK_2026, 0), RangeError);
-  assert.throws(() => efterSkattOchInflation({ ...s, ar: 0 }, ISK_2026, 0), RangeError);
+  assert.ok(efterSkattOchInflation({ ...s, ar: 2 }, ISK_2027, 0) < 1e6 - 2 * 8000);
+  assert.throws(() => efterSkattOchInflation({ ...s, ar: 201 }, ISK_2027, 0), RangeError);
+  assert.throws(() => efterSkattOchInflation({ ...s, ar: 0 }, ISK_2027, 0), RangeError);
   // Under en halv manad ar det noll manader: forut 0 kr fast rutan visade engangsbeloppet.
   const kort = { engangsinsattning: 100000, manadssparande: 2000, ar: 0.01, raknesats: 0.07 };
-  assert.ok(Math.abs(efterSkattOchInflation(kort, ISK_2026, 0) - rantaPaRanta(kort).slutvarde) < 1e-6);
+  assert.ok(Math.abs(efterSkattOchInflation(kort, ISK_2027, 0) - rantaPaRanta(kort).slutvarde) < 1e-6);
 });
 
 provar('sortering: kronor som tal, streck sist, ETF-gruppernas rubrikrader star kvar', () => {

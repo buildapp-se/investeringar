@@ -50,7 +50,7 @@ import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, var
 import { startaTema, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
 import { initSortable, sortable } from './sortera.js';
-import { FONDER, PLATTFORMAR, ROBOTAR, SENAST_KONTROLLERAD, ISK_2026, INFLATION } from './data.js';
+import { FONDER, PLATTFORMAR, ROBOTAR, SENAST_KONTROLLERAD, ISK_2027, INFLATION } from './data.js';
 
 startaGrind();
 startaTema();
@@ -92,7 +92,7 @@ function rakna() {
     // Under 0,5 kr/man avrundas till "0 kr/man": da racker i praktiken det man har.
     return m >= 0.5 ? ungefar(m, 10) + '/mån' : null;
   });
-  rad('netto', () => ungefar(efterSkattOchInflation(s, ISK_2026, INFLATION)));
+  rad('netto', () => ungefar(efterSkattOchInflation(s, ISK_2027, INFLATION)));
 }
 
 /** Kurvan under rutorna. SVG:n stracks till rutans bredd, darfor ligger pricken och texten i HTML. */
@@ -232,7 +232,7 @@ sidanKlar();
   <p class="rad" id="rad-vanta" hidden>Börjar du om 5&nbsp;år i stället har du ungefär <strong id="res-vanta"></strong> mindre vid samma tidpunkt.</p>
   <p class="rad" id="rad-mal" hidden>För att ha 1&nbsp;miljon kr efter <span id="res-mal-ar"></span>&nbsp;år behöver du spara ungefär <strong id="res-mal"></strong>.</p>
   <p class="rad" id="rad-netto" hidden>Efter ISK-skatt och 2&nbsp;% inflation är det ungefär <strong id="res-netto"></strong> i dagens pengar.</p>
-  <p class="minst dampad" style="margin-top:14px">Samma avkastning varje år, efter fondavgift. Skatten är räknad med 2026 års regler alla år: 1,065&nbsp;% på det som överstiger 300&nbsp;000&nbsp;kr. Verkligheten går upp och ner.</p>
+  <p class="minst dampad" style="margin-top:14px">Samma avkastning varje år, efter fondavgift. Skatten är räknad med 2027 års regler alla år: 1,164&nbsp;% på det som överstiger 300&nbsp;000&nbsp;kr. Verkligheten går upp och ner.</p>
 </section>
 
 <section class="wrap tat">
