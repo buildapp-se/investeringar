@@ -2,9 +2,9 @@
 schemaVersion: 1
 status: active
 currentGoal: Omläggningen 2026-09-24 är byggd och publicerad. Nästa är Patriks genomläsning av sajten.
-nextAction: Patrik läser buildapp.se/investeringar och säger vad som ska bort eller flyttas. Kör lokalt med node server.mjs i site/, port 4173.
+nextAction: Patrik mergar kvot/2026-12-23-belaningsrantor (live visar för låga låneräntor) och kvot/2026-12-23-isk-2027 (runt 1 januari). Därefter läser han buildapp.se/investeringar och säger vad som ska bort eller flyttas. Kör lokalt med node server.mjs i site/, port 4173.
 blockers: []
-reviewedAt: 2026-12-09
+reviewedAt: 2026-12-23
 ---
 
 **2026-11-04, förbättringsrunda (gren `claude/forbattringar-2026-11-04`, PR #1, mergad 2026-11-04).** Bara kod och markup, inga siffror eller fondtexter. (1) Mörkt tema: `--ink-3` `#787873` gav 3,67:1 mot korten, nu `#8f8f8a` (lägst 4,61:1). (2) De sex tabellhållarna har `tabindex="0"`, `role="region"` och etikett, så ETF-tabellen går att rulla med tangentbord på 390 px. (3) Grinden är `role="dialog"` med `aria-modal`, sidan bakom `inert` tills ordet är rätt; förut gick Skift+Tab in i den dolda sidan. (4) `site/og.png` från nya `og.source.html` i roten, og- och twitter-taggar på alla tre sidor, `favicon-32.png` som reserv, `server.mjs` serverar `.png` rätt. **Steg 4 återställt vid merge (revert 02c8405)**: delningsbild utan förhandsbild före lansering är ett inspelat beslut (audit-raden OG står kvar som n/a), så det står kvar tills Patrik säger annat. Reverten tar också bort `favicon-32.png` och png-typen i `server.mjs`, som låg i samma commit. Ångra med `git revert 02c8405`. **2026-11-05: återinfört på Patriks ja** (`git revert 02c8405`), eftersom sajten kan öppnas för fler senare; grinden och `noindex` är orörda. Verifierat lokalt: testerna (6 + 6 + självtest) gröna, axe 0 överträdelser på alla tre sidor vid 390 och 1280 px, ljust och mörkt, grind och sida. Inte mätt live.
@@ -244,3 +244,14 @@ Worktree `C:\dev\_wt\investeringar-1209d`, gren `natt10/2026-12-09`. Inga agentb
 ## Nattpass 13, 2026-12-09, klar
 
 Worktree `C:\dev\_wt\investeringar-1209g`, gren `natt13/2026-12-09`. Inga agentbara punkter i BACKLOG, så passet provade tomma lägen och fellägen: moduler som inte kommer fram, hänger eller är långsamma, i tre motorer. Ett fynd rättat: en modul som inte laddades gav döda rutor utan besked, och en hängande fil en helt tom sida; nu en ruta "Sidan laddades inte klart" efter 3 s, se BACKLOG under Nattpass 13. Bara de tre sidornas head-skript och ett `sidanKlar()` sist i modulerna. `npm test` och `fi-fondinnehav.py --test` gröna. Skripten i `%TEMP%\aifabriken-lanes\natt13-investeringar\` (`fel.mjs <bas-url> <facit> [motor] [abort|hang|slow]`).
+
+## Kvotpass 2026-12-23, klar
+
+Worktree `C:\dev\_wt\investeringar-1223a`, gren `kvot/2026-12-23`, pushad till `master`. Uppgifter ur aifabriken, evidens i BACKLOG.
+
+- **Kod:** okänt sparat tema (`01c5644`), lokala servern visar 404-sidan (`afddf6a`).
+- **Research:** faktakontroll av de fyra sista Gemini-dokumenten (`29a830b`), affiliate och informationskrav (`c58d436`), villkor per datakälla (`3553849`).
+- **Väntar på Patriks Merge, siffror:** `kvot/2026-12-23-belaningsrantor` (nya låneräntor, Montrose följer kapitalet) och `kvot/2026-12-23-isk-2027` (1,164 % från 1 januari). Grenarna är pushade men PR:erna är inte öppnade: `gh pr create` svarade "must be a collaborator" för kontot `fackligastudier-ui`. Öppna via `github.com/buildapp-se/investeringar/compare/master...<gren>`.
+- **Överhoppat:** WCAG bakom grinden, som byggs i aifabrikens `tools/audit-suite.ts`, inte här. Allt som kräver inloggning, provmejl, repoinställning eller smak.
+
+**Ändrad arbetsmetod:** Avanzas villkor förbjuder "robotar, spindlar, scrapers och andra automatiska verktyg" och Nordnets förbjuder maskinell inhämtning, så API-anropen under Arbetsmetod ovan ska inte köras förrän Patrik bestämt. Det här passet läste bolagens räntesidor headless innan villkoren var lästa. Montroses räntetabell är en bild vars adress byts vid varje ändring: hämta adressen ur montrose.io/vardepapperskredit.

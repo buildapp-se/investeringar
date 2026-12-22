@@ -4,7 +4,7 @@ Välkommen till researchmappen för projektet. Här finns strukturerade, evidens
 
 ---
 
-> **Varning om de fem breda sammanställningarna.** Dokumenten om RikaTillsammans, Bogleheads, lägsta avgifter, belåning och jämförelsetjänster är obekräftat AI-underlag framtaget av Gemini. De innehåller tvärsäkra formuleringar och siffror som inte är kontrollerade; stickprov mot primärkälla har redan hittat fel index och fel avgifter. Använd dem för att hitta uppslag, aldrig som uppgift att publicera. Kontrollerade uppgifter finns i kandidater-verifierade.md.
+> **Varning om de fem breda sammanställningarna.** Dokumenten om RikaTillsammans, Bogleheads, lägsta avgifter, belåning och jämförelsetjänster är AI-underlag framtaget av Gemini. Varje dokument har överst en faktakontrolltabell (2026-11-24 eller 2026-12-23); det som inte står där är obekräftat. De innehåller tvärsäkra formuleringar och siffror som inte är kontrollerade; stickprov mot primärkälla har redan hittat fel index och fel avgifter. Använd dem för att hitta uppslag, aldrig som uppgift att publicera. Kontrollerade uppgifter finns i kandidater-verifierade.md.
 
 ## Dokumentkatalog
 
@@ -22,6 +22,8 @@ Välkommen till researchmappen för projektet. Här finns strukturerade, evidens
 | [belaning-plattformar.md](belaning-plattformar.md) | **Belåning hos Avanza, Nordnet och Montrose, 2026-09-24.** Räntetrappor, villkor för bästa räntan (spridningskrav, max andel per innehav), tvångsförsäljning och belåningsvärde per fond och ETF. Ersätter belåningsuppgifterna i belaning-havstang-fonder-och-etfer.md, som hade fel räntor. |
 | [avgifter-plattformar-robotar.md](avgifter-plattformar-robotar.md) | **Fondavgift per plattform och fondrobotar, 2026-09-24.** Montrose och SAVR publicerar inte nettoavgift per fond. Montrose Global. Lysa, Opti, Nordnet One och Avanza Auto med avgiftstrappor. |
 | [forskningslankar.md](forskningslankar.md) | **Forskningslänkar med rubrik, 2026-09-24.** 16 källor med kontrollerat fynd per källa. Underlaget för forskningssidan. |
+| [affiliate-och-informationskrav.md](affiliate-och-informationskrav.md) | **Affiliateprogram och krav, 2026-12-23.** Vilka partner som har program, vad lagen kräver av reklam, rekommendationer och avsändare, och textutkast som inte är granskade. |
+| [villkor-datakallor.md](villkor-datakallor.md) | **Får vi hämta automatiskt? 2026-12-23.** Ja, nej eller oklart per datakälla, med citat ur villkoren. |
 | [kandidatgenomgang.md](file:///C:/dev/investeringar/docs/research/kandidatgenomgang.md) | **Kandidatgenomgång för tjänsten.** Sammanställning av handplockade fond- och ETF-kandidater, plattformar (Avanza, Nordnet, SAVR, Fondo, Montrose) och verifieringspunkter inför produktintervju. |
 | [isk-skatt.md](file:///C:/dev/investeringar/docs/research/isk-skatt.md) | **ISK-skatt 2026.** Handelsbankens regler och räkneexempel: 1,065 % på kapitalunderlag över 300 000 kr. Underlag för raden efter skatt och inflation på startsidan, med räknarens antaganden. |
 | [kostnadsmetod.md](file:///C:/dev/investeringar/docs/research/kostnadsmetod.md) | **Metod och principer för kostnadsjämförelser.** Etablerade exempel (FINRA, SEC, FI, Pensionsmyndigheten) och metod för att hantera avkastningsantagande, utebliven tillväxt och dolda handelsavgifter. |

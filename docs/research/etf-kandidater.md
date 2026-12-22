@@ -75,7 +75,7 @@ Availability (all rows): Avanza https://www.avanza.se/_api/search/filtered-searc
 
 ## Data sources for automatic fetching (tested 2026-11-24)
 
-Part of the BACKLOG item "Verifiera datakällor och gratis drift". Each source below answered a plain `curl` without login, API key or cookie on 2026-11-24. Terms of use were not reviewed; DWS's file opens with a disclaimer that it accepts no liability for accuracy, which is a reliability caveat, not a ban on reading it.
+Part of the BACKLOG item "Verifiera datakällor och gratis drift". Each source below answered a plain `curl` without login, API key or cookie on 2026-11-24. Terms of use reviewed 2026-12-23: none of these issuers allows it without permission, see [villkor-datakallor.md](villkor-datakallor.md). DWS's file opens with a disclaimer that it accepts no liability for accuracy, which is a reliability caveat, not a ban on reading it.
 
 | Issuer | ETFs here | What it gives | Request |
 |---|---|---|---|
