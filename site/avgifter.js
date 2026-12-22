@@ -73,7 +73,7 @@ export function arTillMal(punkter, mal) {
  * varje kvartal plus arets insattningar, delat med fyra.
  * @param {number[]} kvartalsvarden vardet 1 januari, 1 april, 1 juli och 1 oktober.
  * @param {number} insattningar arets insattningar i kronor.
- * @param {{ skattefritt: number, skattesats: number }} regler ISK_2026 i data.js.
+ * @param {{ skattefritt: number, skattesats: number }} regler ISK_2027 i data.js.
  * @returns {number} kronor.
  */
 export function iskSkatt(kvartalsvarden, insattningar, regler) {
