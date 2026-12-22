@@ -23,7 +23,9 @@ createServer(async (req, res) => {
   // Trasig kodning (/%ff) kastar: svara 400 i stallet for att servern dor.
   let rel;
   try {
-    rel = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
+    rel = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '')
+      // Som pa GitHub Pages: 404-sidan lankar absolut till /investeringar/.
+      .replace(/^investeringar([/\\]|$)/, '');
   } catch {
     res.writeHead(400).end('Ogiltig adress');
     return;
@@ -35,7 +37,7 @@ createServer(async (req, res) => {
     const data = await readFile(fil);
     res.writeHead(200, { 'Content-Type': TYPER[extname(fil)] ?? 'application/octet-stream' }).end(data);
   } catch {
-    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Hittades inte');
+    res.writeHead(404, { 'Content-Type': TYPER['.html'] }).end(await readFile(join(ROT, '404.html')));
   }
   // Bara loopback: utan vard lyssnar Node pa alla granssnitt, alltsa hela wifi:t.
 }).listen(PORT, '127.0.0.1', () => console.log(`Prototypen kors pa http://localhost:${PORT}`));
