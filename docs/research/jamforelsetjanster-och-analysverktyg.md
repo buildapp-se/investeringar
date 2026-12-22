@@ -4,6 +4,25 @@ Status: Kartläggning av svenska och internationella verktyg för avgiftsjämfö
 
 ---
 
+## Faktakontroll 2026-12-23
+
+Resten av dokumentet är oförändrat Gemini-underlag och ska läsas med den här listan bredvid. Det som inte står i tabellen är inte kontrollerat. Inget här får utse ett billigaste alternativ på sajten.
+
+| Påstående i dokumentet | Utfall | Källa och datum |
+|---|---|---|
+| FeeFighters.se är nedlagt | **Stämmer i dag:** domänen svarar inte (DNS). När och varför är inte belagt. | DNS-uppslag 2026-12-23 |
+| FeeFighters byggde på FI:s innehavsdata och skapades av @RobertK | **Stöds av forumtråden**, som sekundär källa. | rikatillsammans.se/forum/t/66335 via sökutdrag 2026-12-23 |
+| FI publicerar svenska fonders alla innehav per kvartal, "Excel/CSV" | **Innehållet stämmer, formatet inte:** en zip per kvartal. Hämtas med verktyg/fi-fondinnehav.py. | fi-fondinnehav.md, 2026-09-09 |
+| ETF Research Center är "helt gratis" | **Fel:** utan konto visas bara de fem största överlappen, hela listan kräver inloggning (gratis basmedlemskap finns). | etfrc.com/funds/overlap.php, läst 2026-12-23 |
+| Exempel: 84 av 101 bolag, cirka 45 % viktat överlapp mellan S&P 500 och Nasdaq 100 | **Inaktuellt:** 84 gemensamma av QQQ:s 104, 52 % viktat (sidans exempel med SPY, inte VOO). "I samma proportioner" är fel, överlappet räknas på den lägre vikten. | etfrc.com, läst 2026-12-23 |
+| Curvo Backtest: europeiska UCITS-ETF:er, utan konto | **Stämmer.** | curvo.eu/backtest, läst 2026-12-23 |
+| Portfolio Visualizer: simulering från 1972 | **Inte bekräftat.** Standardexemplet börjar januari 1987 på grund av obligationsdata. Prisplaner och konton finns, vad som är gratis är inte kontrollerat. | portfoliovisualizer.com, läst 2026-12-23 |
+| Testfol.io: gratis, stöd för hävstång | **Hävstångsverktyg finns**, men det finns också en prissida, så "gratis" gäller inte säkert allt. Tidsserier till 1920-talet är inte kontrollerade. | testfol.io, läst 2026-12-23 |
+| Fondkollen är "oberoende" | **Missvisande.** Dokumentet säger själv att den drivs av Fondbolagens förening, alltså branschen. Jämförelseverktyget Kolla fonden finns. | fondkollen.se, läst 2026-12-23 |
+| justETF: SPYL 0,03 %, WEBN 0,07 % | **Stämmer.** justETF är sekundär källa och har avvikit från emittenten för antal innehav och en avgift. | etf-kandidater.md; lagsta-avgifter-och-kostnadsoptimering.md |
+| Morningstar, extraETF, VettaFi och Pensionsmyndighetens funktioner | **Okontrollerat.** | – |
+| "Guldstandard", "ohotad ledare", "bästa överlappsverktyget" | **Värderingar utan belägg.** | – |
+
 ## 1. Executive Summary
 
 När det svenska verktyget **FeeFighters.se** (skapat av forummedlemmen @RobertK på RikaTillsammans) lades ned försvann en av de få tjänster i Sverige som automatiserade analysen av **fondöverlapp** och aggregerade avgifter baserat på Finansinspektionens kvartalsvisa fondrapporter.

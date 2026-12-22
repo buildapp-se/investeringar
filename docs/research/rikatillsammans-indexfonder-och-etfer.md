@@ -4,6 +4,32 @@ Status: Sammanställning av konsensus, officiella listor (bl.a. *Bästa fonderna
 
 ---
 
+## Faktakontroll 2026-12-23
+
+Resten av dokumentet är oförändrat Gemini-underlag och ska läsas med den här listan bredvid. Det som inte står i tabellen är inte kontrollerat. Inget här får utse ett billigaste alternativ på sajten.
+
+| Påstående i dokumentet | Utfall | Källa och datum |
+|---|---|---|
+| DNB Global Indeks S 0,22 % (0,11 % på Fondo) | **Fel.** 0,21 % totalt (0,20 % plus 0,01 % transaktion). Fondo säljer inte till privatpersoner. | Fondens faktablad 2026-04-14 i kandidater-verifierade.md punkt 2; kopvagar.md |
+| Länsförsäkringar Global Index 0,22 %, Morningstar Paris Aligned-index | **Fel index och avgift.** MSCI World ex Select Securities Climate Action 75% Custom Index, 0,21 % årlig avgift. | Informationsbroschyr 2026-07-01 och fondlista 2026-09-04 i kandidater-verifierade.md |
+| Avanza Global 0,09 %, Morningstar DM World Index | **Fel.** 0,10 % totalt, och indexet är ett Paris Aligned-index med hållbarhetsurval. | Faktablad 2026-05-26 och informationsbroschyr 2026-03-09 i kandidater-verifierade.md |
+| Avanza Global var matarfond, källskatten sjönk från 30 till 15 % när den flyttades hem | Att den var matarfond till september 2024 **stämmer**. Skattesatserna är inte belagda. | Informationsbroschyr i kandidater-verifierade.md punkt 6 |
+| Storebrand Global All Countries 0,31 %, MSCI ACWI | **Nästan.** 0,32 % totalt (0,31 % plus 0,01 % transaktion). Indexet stämmer. | Faktablad 2026-03-13 i kandidater-verifierade.md punkt 4 |
+| Swedbank Robur Access Global 0,22 %, MSCI World | **Fel avgift:** 0,24 % totalt. Indexet stämmer. | Faktablad 2026-02-20 i kandidater-verifierade.md punkt 4 och 11 |
+| Avanza Zero 0,00 %, OMXS30 | Avgiften **stämmer**, indexet är SIX30RXC. | Faktablad 2026-11-16 i lagsta-avgifter-och-kostnadsoptimering.md |
+| SPYI 0,17 %, MSCI ACWI IMI, stora, medelstora och små bolag | **Stämmer.** Fonden äger 5 998 av indexets 8 043 bolag. | SSGA:s faktablad 2026-08-31 i etf-kandidater.md |
+| WEBN 0,07 %, "Global Markets All Cap" | Avgiften **stämmer**, **indexet är fel:** Large & Mid Cap, inga småbolag. | Amundis månadsrapport 2026-07-31 i kandidater-verifierade.md |
+| VWCE 0,22 % | **Fel:** 0,14 %. | Vanguards faktablad 2026-07-31 i kandidater-verifierade.md |
+| VGLA 0,07 %, lanserad 2026-08-18 | **Stämmer.** Startdatumet är från justETF. | Vanguards faktablad (KID) 2026-08-20 i etf-kandidater.md |
+| SAVR Global by Vanguard 0,15 % totalt, utan courtage och växling | **Stämmer** enligt SAVR. | savr.com/sv/savr-global, läst 2026-09-24, i avgifter-plattformar-robotar.md |
+| ZPRV och ZPRX 0,30 %, AVWS 0,39 % | **Stämmer.** AVWS är aktivt förvaltad, ingen indexfond. | Emittenternas faktablad 2026-08-31 i etf-kandidater.md |
+| JPGL 0,20 % | **Nästan:** 0,19 %. | justETF (sekundär), läst 2026-12-23 |
+| "Metodologiskt överlägsen", "potentiellt ultimat", "ohotad", "kung" | **Värderingar utan belägg.** Får inte användas. Rätt formulering om AVWS: aktiv, regelstyrd global småbolagsfond med värdefokus. | Ingen källa finns |
+| Valutaväxling 0,25 % vid köp och sälj hos Avanza och Nordnet | **Stämmer** för automatisk växling. | kopvagar.md, prislistor lästa 2026-09-09 |
+| Brytpunkt: 0,07–0,17 % mot 0,22 % lönar sig över 15–20 år | **Följer inte av siffrorna.** Växling 0,25 % in mot DNB:s 0,21 %: 1,8 år för WEBN och 6,3 år för SPYI, dubbelt om man räknar växling ut. Courtage och spread tillkommer. | Egen räkning 2026-12-23 på kontrollerade avgifter |
+| "Bästa fonderna 2026" och forumkonsensus | **Okontrollerat.** Artikelns adress gick inte att öppna, så rangordningen är obelagd. Att forumets trådar finns säger inget om konsensus. | kit.rikatillsammans.se, försök 2026-12-23 |
+| PLUS Allabolag, SEB, Spiltan, tillväxt- och småbolagsfondernas avgifter, XACT | **Okontrollerat.** Produkterna finns inte på sajten. | – |
+
 ## 1. Bakgrund och investeringsfilosofi
 
 Investeringsfilosofin på RikaTillsammans och dess forum vilar på en **evidensbaserad, passiv indexstrategi** inspirerad av finansiell forskning (bl.a. Markowitz portföljteori, Fama & French faktormodeller, Bogle, Malkiel och William Sharpe). 

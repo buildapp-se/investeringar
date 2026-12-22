@@ -4,6 +4,31 @@ Status: Djupgående sammanställning av principer, modellportföljer och de mest
 
 ---
 
+## Faktakontroll 2026-12-23
+
+Resten av dokumentet är oförändrat Gemini-underlag och ska läsas med den här listan bredvid. Det som inte står i tabellen är inte kontrollerat. Inget här får utse ett billigaste alternativ på sajten.
+
+| Påstående i dokumentet | Utfall | Källa och datum |
+|---|---|---|
+| VTI 0,03 % och BND 0,03 % | **Stämmer.** | Vanguard US, avgifter per 2026-04-28, läst 2026-12-23 |
+| VXUS 0,07 % | **Fel:** 0,05 %. | Vanguard US, per 2026-02-27, läst 2026-12-23 |
+| VT 0,07 % | **Fel:** 0,06 %. | Vanguard US, per 2026-02-27, läst 2026-12-23 |
+| VWCE 0,22 %, cirka 3 700 bolag | **Fel avgift:** 0,14 %. 3 782 innehav. | Vanguards faktablad 2026-07-31 i kandidater-verifierade.md |
+| SPYI 0,17 %, cirka 9 000 bolag i index, cirka 3 500 ägda | Avgiften **stämmer**, **antalen är fel:** 8 043 i index, 5 998 ägda. | SSGA:s faktablad 2026-08-31 i etf-kandidater.md |
+| WEBN 0,07 %, All Cap med småbolag | Avgiften **stämmer**, **indexet är fel:** Large & Mid Cap, inga småbolag. | Amundis månadsrapport 2026-07-31 i kandidater-verifierade.md |
+| FWRA 0,15 %, samma index som VWCE | **Stämmer.** På Xetra heter den FWIA, FWRA är Londontickern. | Invescos faktablad 2026-08-31 i etf-kandidater.md |
+| IWDA 0,20 %, EMIM 0,18 % | **Stämmer.** På Xetra EUNL och IS3N. | iShares faktablad 2026-08-31 i etf-kandidater.md |
+| AVWS 0,39 %, ISIN IE0003R87OG3 | **Stämmer** (ISIN rättat 2026-09-24). Noterad på Xetra 2024-10-01. | Avantis faktablad 2026-08-31 i etf-kandidater.md |
+| ZPRV och ZPRX 0,30 % | **Stämmer.** | SSGA:s faktablad 2026-08-31 i etf-kandidater.md |
+| JPGL 0,20 %, AGGH 0,10 % | JPGL **0,19 %**. AGGH **stämmer** (Xetra-ticker EUNA). | justETF (sekundär), läst 2026-12-23 |
+| Amerikansk arvsskatt för utländska ägare över 60 000 USD | **Gränsen stämmer** för deklarationsplikten: tillgångar i USA över 60 000 USD. Skattesatsen "upp till 40 %" är inte kontrollerad. | irs.gov, Some nonresidents with U.S. assets must file estate tax returns, läst 2026-12-23 |
+| Avanza Global 0,09 %, DNB Global Indeks 0,22 %, Storebrand 0,31 % | **Fel:** 0,10 %, 0,21 % och 0,32 % totalt. | Faktablad i kandidater-verifierade.md punkt 2 och 4 |
+| Lysa kostar totalt cirka 0,35–0,40 % | **Stämmer** för små belopp: 0,356 % (100 % aktier) till 0,393 % (0 % aktier) under 200 000 kr. | Lysas avgiftskalkylator 2026-09-24 i avgifter-plattformar-robotar.md |
+| 0 kr i valutaväxling på fonder, 0,25 % på utländska ETF:er | **Stämmer** för Avanza och Nordnet med automatisk växling. Montrose tar 0,3 % på utländska fonder. | kopvagar.md, lästa 2026-09-09 |
+| "Portföljen kostar cirka 0,15–0,22 %" | **Oprecist.** Fonden DNB Global Indeks S är 0,21 %. PLUS Allabolag är inte kontrollerad. | kandidater-verifierade.md punkt 2 |
+| "99 % av alla investerare" förlorar på tajming, "alltid överlägset" | **Obelagt.** Styrkt formulering om tajming finns i forskningslankar.md. | – |
+| Skatteavtal (15 % på irländska fonder), PRIIPs-hindret, Fidelity- och Schwabavgifter, VAGF, XEON, AVUV, AVDV, AVES, AVWC, forumkonsensus | **Okontrollerat.** | – |
+
 ## 1. Executive Summary
 
 Internationellt domineras det evidensbaserade småspararlandskapet av **Bogleheads** (uppkallat efter Vanguards grundare John C. Bogle) och **Rational Reminder**-communityn (lett av Ben Felix och Cameron Passmore vid PWL Capital).

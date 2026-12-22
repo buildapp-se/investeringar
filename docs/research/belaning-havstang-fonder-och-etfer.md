@@ -1,5 +1,34 @@
 > **Inaktuellt om plattformar.** Räntor och villkor för Avanza och Nordnet i det här dokumentet är fel. Kontrollerade uppgifter finns i [belaning-plattformar.md](belaning-plattformar.md), 2026-09-24.
 
+## Faktakontroll 2026-12-23
+
+Resten av dokumentet är oförändrat Gemini-underlag och ska läsas med den här listan bredvid. Det som inte står i tabellen är inte kontrollerat. Inget här får utse ett billigaste alternativ på sajten.
+
+| Påstående i dokumentet | Utfall | Källa och datum |
+|---|---|---|
+| Avanzas lägsta ränta 2,5–3,5 % | **Fel:** 1,49 % effektiv vid lån upp till 10 %, 2,49 % upp till 25 %. | Avanzas prislista, läst 2026-12-23 |
+| Nordnets "Knockout-lån", låg ränta upp till 15–20 % belåning | **Inaktuellt.** Heter Portföljbelåning Plus: 2,39 % vid högst 40 % av belåningsvärdet och krav på spridning, 4,79 % vid högst 60 %. | Nordnets sida, räntor daterade 2026-12-14, läst 2026-12-23 |
+| Montrose nämns inte som långivare | **Saknas.** Från 0,49 % (5 miljoner kr i kapital) till 5,53 %. | montrose.io/vardepapperskredit, tabell 2026-11-19, läst 2026-12-23 |
+| Tvångsförsäljning först vid börsfall på 80–85 % vid 10 % lån | **Räkningen stämmer ungefär:** 87,5 % med Avanzas belåningsvärde 80 %, 81 % vid 15 % lån. Men banken kan sänka belåningsvärdet när som helst och sälja utan att meddela i förväg, så talet är ingen säker gräns. | Egen räkning; villkoren i belaning-plattformar.md |
+| Räkneexempel: +10 % och −10 % ger 0,99, 2x ger 0,96, 3x ger 0,91 | **Stämmer.** | Egen räkning 2026-12-23 |
+| Optimal hävstång L* = 0,05/0,16² ≈ 1,95 | **Räkningen stämmer**, men svaret är känsligt: 1,54 vid 18 % volatilitet, i dokumentets eget spann. Riskpremien 5 % är ett antagande. | Egen räkning 2026-12-23 |
+| Forskningen visar att 1,2–1,5 gånger är optimalt (Fama & French, Asness) | **Obelagt.** Ingen av källorna i listan anger det spannet, så vitt gick att se utan fulltext. Får inte användas. | – |
+| Ayres och Nalebuff: 2:1 tidigt i livet, cirka 20 % lägre risk | **Stämmer med författarnas egna uppgifter:** 2:1 är deras strategi, och Ayres anger cirka 20 % lägre standardavvikelse. Historisk simulering på amerikanska aktier 1871–2007, ingen garanti. | NBER w14094 (abstract) och Time 2010, via sökutdrag 2026-12-23, fulltext inte läst |
+| AP7 Aktiefond 0,05 % | **Stämmer.** | ap7.se, läst 2026-12-23 |
+| AP7: hävstång 115–150 %, nu 115–125 % | **Nivån nu är rimlig:** derivatexponeringen (brutto) var 17,2–23,4 % under 2025, 18,2 % vid årsskiftet. Taket 150 % hittades inte. | AP7:s årsredovisning 2025, läst 2026-12-23 |
+| "Sveriges tveklöst bästa fond", "mest förmånliga finansiella produkt" | **Värderingar utan belägg.** Styrkt: 0,05 % i avgift och 1,8 procentenheter över index 2025, där AP7 tillskriver hävstången den stora delen. | AP7:s årsredovisning 2025 |
+| Nordnet Global 125: 0,40 %, MSCI World ESG Leaders | Avgiften **stämmer**, **indexet är fel:** MSCI World Climate Change. | `HAVSTANG` i site/data.js, läst 2026-09-24 |
+| Montrose Global Leverage 125 cirka 0,40 % | **Nästan:** 0,41 % plus Stibor 3 mån + 0,60 % på lånade delen. MSCI World. | `HAVSTANG` i site/data.js, läst 2026-09-24 |
+| Carnegie Global Plus 1,20–1,40 % | **Troligen fel:** Nordnet uppges visa 0,80 %. Fondens eget faktablad är inte läst, och hävstången 140 % är inte bekräftad. | Sökutdrag från Nordnets fondsida 2026-12-23, sekundärt |
+| Avanza Auto 6: 114 %, 0,35–0,40 % | Avgiften **stämmer** (0,40 %). **114 % är obelagt:** tillåtet spann är 85–120 %, normalvärde anges inte. | Faktablad 2026-05-26 i avgifter-plattformar-robotar.md |
+| CL2 0,50 %, 2x, syntetisk | **Stämmer.** | justETF (sekundär), läst 2026-12-23 |
+| XS2L / DBPG (Xetra) 0,60 %, 2x | **Stämmer**, men bara DBPG är Xetratickern. XS2L är Milano, XS2D London. | justETF (sekundär), läst 2026-12-23 |
+| 3USL 0,75 %, 3x (LSE/Xetra) | **Avgiften stämmer** och det är en ETN, ingen fond. På Xetra heter den US9L. | justETF (sekundär), läst 2026-12-23 |
+| 2022: TMF föll över 80 %, UPRO över 50 % | UPRO **stämmer** (cirka −57 %). **TMF är överdriven:** cirka −70 till −71 %. | averageannualreturn.com och chartrow.com via sökutdrag 2026-12-23, sekundärt; emittentens siffror inte lästa |
+| Lån på ISK är "ej tillåtet enligt lag" i tjänstepension | **Okontrollerat**, inget lagrum anges. | – |
+| "Egen belåning på 10–12 % slår hävstångsfonder", "gyllene regel" | **Obelagt som råd.** Belåning på 10 % ger lägst ränta hos Avanza, men förluster förstoras och lånet står kvar vid fall. Får inte beskrivas som säkert. | Villkoren i belaning-plattformar.md |
+| QQQ3, XACT Bull, HFEA-historik 2010–2021, forumkonsensus | **Okontrollerat.** | – |
+
 # Research: Belåning och Hävstång i Fonder och ETF:er
 
 Status: Sammanställning av akademisk forskning (*Lifecycle Investing*, Fama-French, Merton), internationella Bogleheads-strategier (*Hedgefundie/HFEA*), samt svenska fonder med inbyggd hävstång och portföljbelåning på RikaTillsammans-forumet.
