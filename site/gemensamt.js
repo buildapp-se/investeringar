@@ -12,7 +12,7 @@ export function startaTema() {
   knappar.forEach(b => b.addEventListener('click', () => satt(b.dataset.temaVal)));
   let sparat = 'system';
   try { sparat = localStorage.getItem('tema') || 'system'; } catch {}
-  satt(sparat);
+  satt(['ljust', 'morkt'].includes(sparat) ? sparat : 'system');
 }
 
 

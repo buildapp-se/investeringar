@@ -168,6 +168,12 @@ provar('sparat tema aterstalls vid nasta besok', () => {
   assert.deepEqual(s.tryckta(), ['false', 'false', 'true']);
 });
 
+provar('okant sparat tema ger systemtema med System markerad', () => {
+  const s = temasida('dark');
+  assert.equal(s.harTema(), false);
+  assert.deepEqual(s.tryckta(), ['true', 'false', 'false']);
+});
+
 provar('sparrat localStorage: systemtema vid start, och knapparna byter anda tema', () => {
   const s = temasida(null, true);
   assert.equal(s.harTema(), false);
