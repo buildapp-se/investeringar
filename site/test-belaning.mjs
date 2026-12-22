@@ -1,7 +1,7 @@
 // Kontroll av belaningstaket. Kors med: node test-belaning.mjs
 
 import { strict as assert } from 'node:assert';
-import { maxLan, talBorsfall } from './belaning.js';
+import { lagstaRanta, maxLan, talBorsfall } from './belaning.js';
 import { BELANING, BELANINGSVARDE } from './data.js';
 
 let fel = 0;
@@ -32,6 +32,15 @@ provar('varje plattform i data.js har en giltig basta niva', () => {
     assert.ok(p.basta.ranta > 0 && p.basta.ranta < 0.2, `${p.namn}: ranta ${p.basta.ranta}`);
     assert.doesNotThrow(() => maxLan(100000, p.basta), `${p.namn}`);
   }
+});
+
+provar('lagsta rantan hos Montrose foljer kapitalet: 0,99, 0,74 och 0,49 %', () => {
+  const { basta } = BELANING.find(p => p.id === 'montrose');
+  const facit = [[NaN, 0.0099], [0, 0.0099], [999999, 0.0099], [1000000, 0.0074], [4999999, 0.0074], [5000000, 0.0049], [30000000, 0.0049]];
+  for (const [kapital, ranta] of facit) assert.equal(lagstaRanta(kapital, basta), ranta, `${kapital} kr`);
+  assert.equal(maxLan(1000000, basta) * lagstaRanta(1000000, basta), 370, 'rantan per ar foljer med');
+  assert.equal(maxLan(100000000, basta), 2000000, 'over 2 miljoner i kredit galler en annan lista');
+  for (const p of BELANING.filter(p => p.id !== 'montrose')) assert.equal(lagstaRanta(5000000, p.basta), p.basta.ranta);
 });
 
 provar('noll kapital och noll grans ger noll i lan, inget fel', () => {

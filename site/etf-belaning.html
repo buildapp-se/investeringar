@@ -47,7 +47,7 @@
   window.sidanKlar = () => { klar = true; document.querySelector('.laddfel')?.remove(); };
 })();</script>
 <script type="module" blocking="render">
-import { maxLan, talBorsfall } from './belaning.js';
+import { lagstaRanta, maxLan, talBorsfall } from './belaning.js';
 import { kronor, procent } from './avgifter.js';
 import { startaTema, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
@@ -87,7 +87,7 @@ document.getElementById('plattformar').innerHTML = BELANING.map(p => `<div class
   <h3>${esc(p.namn)}</h3>
   <table class="nivaer">${p.nivaer.map(([villkor, ranta]) => `<tr><td>${esc(villkor)}</td><td>${procent(ranta)}</td></tr>`).join('')}</table>
   <ul>${p.krav.map(k => `<li>${esc(k)}</li>`).join('')}</ul>
-  <p class="minst dampad"><a href="${esc(p.url)}" rel="noopener">${esc(p.namn)}s villkor</a> · räntor ${p.datum === SENAST_KONTROLLERAD ? `lästa ${esc(p.datum)}` : `daterade ${esc(p.datum)} av ${esc(p.namn)}`}</p>
+  <p class="minst dampad"><a href="${esc(p.url)}" rel="noopener">${esc(p.namn)}s villkor</a> · räntor ${p.daterad ? `daterade ${esc(p.datum)} av ${esc(p.namn)}` : `lästa ${esc(p.datum)}`}</p>
 </div>`).join('');
 
 document.getElementById('vardrader').innerHTML = BELANINGSVARDE.map(v => `<tr>
@@ -104,15 +104,16 @@ function ritaBasta() {
     skrivAdress({ kapital });
   }
   document.getElementById('bastarader').innerHTML = BELANING.map(p => {
+    const lagsta = lagstaRanta(kapital, p.basta);
     let lan = streck, ranta = streck, fall = streck;
     try {
       const l = maxLan(kapital, p.basta);
-      [lan, ranta] = [kronor(l), kronor(l * p.basta.ranta)];
+      [lan, ranta] = [kronor(l), kronor(l * lagsta)];
       // Belaningsvardet for en global indexfond (forsta raden i BELANINGSVARDE). Montrose saknar varde: streck.
       fall = procent(talBorsfall(kapital, l, BELANINGSVARDE[0][p.id]), 1).replace(',0', '');
     } catch {}
     return `<tr><td><span class="produktnamn">${esc(p.namn)}</span></td>
-      <td class="billigast">${procent(p.basta.ranta)}</td>
+      <td class="billigast">${procent(lagsta)}</td>
       <td>${lan}</td>
       <td>${ranta}</td>
       <td>${fall}</td>

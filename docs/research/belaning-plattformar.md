@@ -1,6 +1,6 @@
 # Värdepappersbelåning: Avanza, Nordnet, Montrose (SAVR, Lysa)
 
-Läst 2026-09-24 (Europe/Stockholm), utloggad, från bolagens egna sidor. Allt nedan är verifierat mot primärkälla om inget annat står. Det som inte gick att verifiera är märkt **UNVERIFIED**.
+Läst 2026-09-24 (Europe/Stockholm), utloggad, från bolagens egna sidor. Räntorna och Montroses, Avanzas och Nordnets rabattvillkor omlästa 2026-12-23: alla tre har höjt sedan dess (gamla lägsta räntor: Avanza 1,29 %, Nordnet 2,24 %, Montrose 0,79 %). Allt nedan är verifierat mot primärkälla om inget annat står. Det som inte gick att verifiera är märkt **UNVERIFIED**.
 
 ---
 
@@ -12,16 +12,16 @@ Källor:
 - A3 https://www.avanza.se/kundservice.html/3521/vad-menas-med-att-inget-vardepapper-far-utgora-mer-an-49-av-vardet-i-superrantan (49 %-regeln)
 - A4 Publika instrumentsidor + deras publika JSON (samma data som sidan renderar), se tabell i avsnitt 4.
 
-### Räntenivåer (prislistan A2, läst 2026-09-24)
+### Räntenivåer (prislistan A2, läst 2026-12-23)
 
 | Nivå | Villkor | Nominell | Effektiv |
 |---|---|---|---|
-| Rabattnivå 1 | Max 10 % belåning av innehav godkänt för rabatt, lånebelopp upp till 3 miljoner kr (totalt, alla konton) | 1,28 % | 1,29 % |
-| Rabattnivå 2 | Max 25 % belåning, oavsett lånebelopp | 2,32 % | 2,34 % |
-| Rabattnivå 3 | Max 50 % belåning, oavsett lånebelopp | 3,53 % | 3,59 % |
-| Ordinarie | Upp till 90 % av innehavet (alla belåningsbara värdepapper) | Bas 6,68 %, Pro 4,59 %, Private Banking 5,17 % | Bas 6,89 %, Pro 4,69 %, PB 5,29 % |
+| Rabattnivå 1 | Max 10 % belåning av innehav godkänt för rabatt, lånebelopp upp till 3 miljoner kr (totalt, alla konton) | 1,48 % | 1,49 % |
+| Rabattnivå 2 | Max 25 % belåning, oavsett lånebelopp | 2,46 % | 2,49 % |
+| Rabattnivå 3 | Max 50 % belåning, oavsett lånebelopp | 3,73 % | 3,79 % |
+| Ordinarie | Upp till 90 % av innehavet (alla belåningsbara värdepapper) | Bas 6,82 %, Pro 4,74 %, Private Banking 5,31 % | Bas 7,04 %, Pro 4,84 %, PB 5,44 % |
 
-Rabattnivåerna är lika för Bas, Pro och Private Banking (A2). Produktsidan A1 visar samma effektiva räntor (1,29 / 2,34 / 3,59 / 6,89 %).
+Rabattnivåerna är lika för Bas, Pro och Private Banking (A2). Produktsidan A1 visar samma effektiva räntor (1,49 / 2,49 / 3,79 / 7,04 %).
 
 ### Villkor för rabatt (A1, ordagrant)
 - "Du behöver ha minst tre aktier som är godkända för rabatt, eller minst en av de godkända fonderna eller ETF:erna."
@@ -44,7 +44,7 @@ Rabattnivåerna är lika för Bas, Pro och Private Banking (A2). Produktsidan A1
 - Överbelånad = lån över belåningsvärdet (belåningsvärde = marknadsvärde x instrumentets belåningsvärde-%, A1) eller över kreditlimit.
 
 ### Avvikelse att notera
-FAQ på A1 säger fortfarande "villkoret att du kan låna upp till 3 miljoner kr till 1,99% ränta", medan tabellen på samma sida och prislistan säger 1,29 % effektiv. FAQ-texten är inaktuell; prislistan A2 är den som gäller.
+FAQ på A1 säger fortfarande "villkoret att du kan låna upp till 3 miljoner kr till 1,99% ränta", medan tabellen på samma sida och prislistan sa 1,29 % effektiv 2026-09-24 (FAQ-svaret är inte omläst). FAQ-texten är inaktuell; prislistan A2 är den som gäller.
 
 ---
 
@@ -56,19 +56,19 @@ Källor:
 - N3 https://cdn.prod.nntech.io/pdf/sv-SE/vardepappersbelaning.pdf (Produkt- och riskinformation, märkt "Knockoutrabatt 2018_1")
 - N4 Publika instrumentsidor + publikt instrument-API (fältet `pawn_percentage`, visas som "Belåningsgrad" på sidan), se avsnitt 4.
 
-### Räntenivåer (N1, läst 2026-09-24)
+### Räntenivåer (N1, läst 2026-12-23)
 
 | Nivå | Villkor | Nominell | Effektiv |
 |---|---|---|---|
-| Plus, Nivå 1 | Se diversifieringskrav nedan, max 40 % av belåningsvärdet utnyttjat | 2,22 % | 2,24 % |
-| Plus, Nivå 2 | Se nedan, max 60 % av belåningsvärdet utnyttjat | 4,54 % | 4,64 % |
-| Bas (ordinarie) | Övriga, t.ex. derivat, korta positioner eller högre hävstång | 6,91 % | 7,13 % |
-| Private Banking Bas / Gold | | 5,11 % | 5,23 % |
-| Private Banking Platinum | | 4,82 % | 4,93 % |
-| Private Banking Black | | 4,54 % | 4,64 % |
-| Active Trading Pro | | 4,54 % | 4,64 % |
+| Plus, Nivå 1 | Se diversifieringskrav nedan, max 40 % av belåningsvärdet utnyttjat | 2,36 % | 2,39 % |
+| Plus, Nivå 2 | Se nedan, max 60 % av belåningsvärdet utnyttjat | 4,69 % | 4,79 % |
+| Bas (ordinarie) | Övriga, t.ex. derivat, korta positioner eller högre hävstång | 7,14 % | 7,38 % |
+| Private Banking Bas / Gold | | 5,25 % | 5,38 % |
+| Private Banking Platinum | | 4,97 % | 5,08 % |
+| Private Banking Black | | 4,69 % | 4,79 % |
+| Active Trading Pro | | 4,69 % | 4,79 % |
 
-OBS: sidan anger själv datumet "(2025-10-06)" för spannet 2,22–6,91 %. Siffrorna är vad sidan visar 2026-09-24, men Nordnet har inte uppdaterat datumstämpeln på snart ett år. Aktuella räntor för inloggad kund: **UNVERIFIED**. Den publika prislistan (https://www.nordnet.se/kundservice/prislista) visar inga belåningsräntor.
+Sidan daterar själv spannet 2,36–7,14 % till "26-12-14". Aktuella räntor för inloggad kund: **UNVERIFIED**. Den publika prislistan (https://www.nordnet.se/kundservice/prislista) visar inga belåningsräntor.
 
 ### Villkor Portföljbelåning Plus (N1, ordagrant)
 Allmänt: "Din rabatt bestäms av två faktorer: Din riskspridning i portföljen och hur stor del av ditt totala belåningsvärde du utnyttjar. Vid beräkning av din diversifiering räknas enbart värdepapper som är godkända, det vill säga har en belåningsgrad. För att nyttja rabatten behöver du äga värdepapper med minst 70 procent belåningsgrad."
@@ -102,7 +102,7 @@ Härledd konsekvens (min räkning, inte Nordnets text): 100 % i en enda fond nå
 
 Källor:
 - M1 https://www.montrose.io/vardepapperskredit
-- M2 Räntetabell (bild på M1): https://cdn.prod.website-files.com/665d843245a09dc69c336e03/68c138f232c88c7f4e96fcc1_web-rantenivaer-sep10-min.png
+- M2 Räntetabell (bild på M1): https://cdn.prod.website-files.com/665d843245a09dc69c336e03/6af5be6d2ed5539bc265facd_rantenivaer-20261119.png (adressen byts när tabellen ändras, hämta den ur M1)
 - M3 Produkt- och riskinformation, "Gäller från 2026-07-03": https://cdn.prod.website-files.com/665d843245a09dc69c336e03/6a3e7861941c0982ae05ea39_Vardepappersbelaning-produktochriskinformation_FINAL.pdf
 - M4 https://www.montrose.io/priser (förmånsnivåer)
 
@@ -115,23 +115,23 @@ Källor:
 ### Förmånsnivåer (M4)
 Access: inget kapitalkrav. Premium: 1 MSEK samlat kapital. Platinum: 5 MSEK. Titan: enligt överenskommelse.
 
-### Räntetabell, effektiv ränta (M2, bilden på M1, läst 2026-09-24; filnamnet antyder "sep10")
+### Räntetabell, effektiv ränta (M2, bilden på M1, läst 2026-12-23; filnamnet säger 2026-11-19)
 
 | Belåningsgrad | Access | Premium | Platinum |
 |---|---|---|---|
-| ≤ 5 % | 0,79 % | 0,54 % | 0,29 % |
-| 5–10 % | 1,24 % | 0,98 % | 0,74 % |
-| 10–15 % | 1,68 % | 1,44 % | 1,19 % |
-| 15–20 % | 2,14 % | 1,89 % | 1,63 % |
-| 20–25 % | 2,58 % | 2,33 % | 2,09 % |
-| 25–30 % | 3,03 % | 2,78 % | 2,54 % |
-| 30–35 % | 3,48 % | 3,24 % | 2,98 % |
-| 35–40 % | 3,93 % | 3,68 % | 3,43 % |
-| 40–50 % | 4,39 % | 4,14 % | 3,89 % |
-| 50–60 % | 4,83 % | 4,58 % | 4,33 % |
-| > 60 % | 5,28 % | 5,03 % | 4,78 % |
+| ≤ 5 % | 0,99 % | 0,74 % | 0,49 % |
+| 5–10 % | 1,44 % | 1,18 % | 0,94 % |
+| 10–15 % | 1,93 % | 1,69 % | 1,44 % |
+| 15–20 % | 2,39 % | 2,14 % | 1,88 % |
+| 20–25 % | 2,83 % | 2,58 % | 2,34 % |
+| 25–30 % | 3,28 % | 3,03 % | 2,79 % |
+| 30–35 % | 3,73 % | 3,49 % | 3,23 % |
+| 35–40 % | 4,18 % | 3,93 % | 3,68 % |
+| 40–50 % | 4,64 % | 4,39 % | 4,14 % |
+| 50–60 % | 5,08 % | 4,83 % | 4,58 % |
+| > 60 % | 5,53 % | 5,28 % | 5,03 % |
 
-"Vid kreditlimit över 2 miljoner SEK gäller separat lista. Kontakta support om du vill veta mer." (M2). Räkneexemplet på M1 stämmer med tabellen: Premium, 7 % belåning = 0,98 %.
+"Vid kreditlimit över 2 miljoner SEK gäller separat lista. Kontakta support om du vill veta mer." (M2). Räkneexemplet på M1 stämmer med tabellen: Premium, 7 % belåning = 1,18 % effektiv.
 
 Oklart: om bandgränserna är inklusiva uppåt (t.ex. exakt 10 %) och om hela lånet får bandets ränta eller om räntan "justeras gradvis" inom bandet (M1 säger "justeras gradvis, istället för i yxiga trappsteg"). **UNVERIFIED.**
 
@@ -180,12 +180,12 @@ Obs: Avanzas fondsidor visar inte belåningsvärdet i utloggad sidtext; siffran 
 
 ## 6. Vad ger lägst ränta, per plattform (sammanfattning för sajttext)
 
-- **Avanza:** lägst 1,29 % effektiv. Krav: minst en godkänd fond/ETF (alla nio ovan är godkända) eller minst tre godkända aktier, ingen aktie/ETC över 49 % av det rabattgodkända, inga derivat/blankning på kontot, lån max 10 % av rabattgodkänt innehav och max 3 mkr totalt. En enda global indexfond räcker.
-- **Nordnet:** lägst 2,22 % nominell / 2,24 % effektiv (datumstämpel 2025-10-06 på sidan). Krav: ansök om Plus, värdepapper med minst 70 % belåningsgrad, ingen fond över 60 %, ingen aktie/ETF över 20 %, max 40 % av belåningsvärdet utnyttjat. Minst två fonder, eller fem ETF:er.
-- **Montrose:** 0,29–5,28 % effektiv beroende på förmånsnivå (samlat kapital 0 / 1 / 5 MSEK) och belåningsgrad mot hela kapitalet. Inget diversifieringskrav publicerat. Lägst för Access-kund: 0,79 % vid ≤ 5 % belåning, 1,24 % vid 5–10 %.
+- **Avanza:** lägst 1,49 % effektiv. Krav: minst en godkänd fond/ETF (alla nio ovan är godkända) eller minst tre godkända aktier, ingen aktie/ETC över 49 % av det rabattgodkända, inga derivat/blankning på kontot, lån max 10 % av rabattgodkänt innehav och max 3 mkr totalt. En enda global indexfond räcker.
+- **Nordnet:** lägst 2,36 % nominell / 2,39 % effektiv (datumstämpel 2026-12-14 på sidan). Krav: ansök om Plus, värdepapper med minst 70 % belåningsgrad, ingen fond över 60 %, ingen aktie/ETF över 20 %, max 40 % av belåningsvärdet utnyttjat. Minst två fonder, eller fem ETF:er.
+- **Montrose:** 0,49–5,53 % effektiv beroende på förmånsnivå (samlat kapital 0 / 1 / 5 MSEK) och belåningsgrad mot hela kapitalet. Inget diversifieringskrav publicerat. Lägst för Access-kund: 0,99 % vid ≤ 5 % belåning, 1,44 % vid 5–10 %.
 
 ## 7. Rättelser mot docs/research/belaning-havstang-fonder-och-etfer.md
-- "Avanza ... lägsta ränterabatten (ofta styrräntan minus rabatt, t.ex. runt 2,5–3,5 %)": fel. Rabattnivå 1 är 1,29 % effektiv, nivå 2 (10–25 %) 2,34 %.
+- "Avanza ... lägsta ränterabatten (ofta styrräntan minus rabatt, t.ex. runt 2,5–3,5 %)": fel. Rabattnivå 1 är 1,49 % effektiv, nivå 2 (10–25 %) 2,49 % (2026-12-23).
 - "Nordnet Knockout-lånet ... låg ränta vid låg belåningsgrad (upp till 15–20 %)": fel/inaktuellt. Heter Portföljbelåning Plus, trösklarna är andel av belåningsvärdet (40 % / 60 %) plus koncentrationstak (20/60 % resp. 25/75 %).
 - "Superlånet" heter sedan december 2021 värdepapperskredit och ränterabatt (A1).
 - Montrose saknas helt i dokumentet trots att den har lägst publicerad ränta för små lån.

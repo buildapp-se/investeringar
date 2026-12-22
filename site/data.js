@@ -114,15 +114,17 @@ export const HAVSTANG = [
 ];
 
 /**
- * Belaning per plattform, last utloggad 2026-09-24. `basta` ar regeln for
+ * Belaning per plattform, rantor och villkor omlasta utloggad 2026-12-23. `basta` ar regeln for
  * lagsta rantan i den form maxLan() i belaning.js tar: `grans` som andel,
  * `motTotal` om lanet raknas in i portfoljvardet, `tak` som storsta lan i kronor.
+ * Montrose lagsta ranta beror pa kapitalet: `nivaer`, hogsta gransen forst.
+ * `daterad` nar plattformen sjalv satter datum pa rantorna, annars ar `datum` nar de lastes.
  * Rantorna ar effektiva.
  */
 export const BELANING = [
   {
-    id: 'avanza', namn: 'Avanza', url: 'https://www.avanza.se/konton-lan-prislista/prislista/rantor.html', datum: '2026-09-24',
-    basta: { ranta: 0.0129, grans: 0.10, motTotal: true, tak: 3000000 },
+    id: 'avanza', namn: 'Avanza', url: 'https://www.avanza.se/konton-lan-prislista/prislista/rantor.html', datum: '2026-12-23',
+    basta: { ranta: 0.0149, grans: 0.10, motTotal: true, tak: 3000000 },
     recept: 'En enda global indexfond eller ETF räcker. Låna högst 10 % av kontots värde.',
     krav: [
       'Minst en godkänd fond eller ETF, eller tre godkända aktier. Alla fonder och de stora ETF:erna här är godkända.',
@@ -131,16 +133,16 @@ export const BELANING = [
       'Högst 3 miljoner kr i lån på bästa nivån.',
     ],
     nivaer: [
-      ['Lån upp till 10 %', 0.0129],
-      ['Upp till 25 %', 0.0234],
-      ['Upp till 50 %', 0.0359],
-      ['Över 50 %, hela lånet', 0.0689],
+      ['Lån upp till 10 %', 0.0149],
+      ['Upp till 25 %', 0.0249],
+      ['Upp till 50 %', 0.0379],
+      ['Över 50 %, hela lånet', 0.0704],
     ],
   },
   {
-    id: 'nordnet', namn: 'Nordnet', url: 'https://www.nordnet.se/tjanster/lan/portfoljbelaning', datum: '2025-10-06',
+    id: 'nordnet', namn: 'Nordnet', url: 'https://www.nordnet.se/tjanster/lan/portfoljbelaning', datum: '2026-12-14', daterad: true,
     // 40 % av belaningsvardet vid 85 % belaningsgrad (fonderna och WEBN) = 34 % av depan.
-    basta: { ranta: 0.0224, grans: 0.34, motTotal: true },
+    basta: { ranta: 0.0239, grans: 0.34, motTotal: true },
     recept: 'Minst två fonder, ingen över 60 %, till exempel två globala indexfonder hälften var. Eller minst fem ETF:er, ingen över 20 %.',
     krav: [
       'Ansök om Portföljbelåning Plus.',
@@ -149,24 +151,25 @@ export const BELANING = [
       'Använd högst 40 % av belåningsvärdet. Med 85 % belåningsgrad blir det 34 % av depån.',
     ],
     nivaer: [
-      ['Plus nivå 1, högst 40 % av belåningsvärdet', 0.0224],
-      ['Plus nivå 2, högst 60 %, fond max 75 %, aktie/ETF max 25 %', 0.0464],
-      ['Bas', 0.0713],
+      ['Plus nivå 1, högst 40 % av belåningsvärdet', 0.0239],
+      ['Plus nivå 2, högst 60 %, fond max 75 %, aktie/ETF max 25 %', 0.0479],
+      ['Bas', 0.0738],
     ],
   },
   {
-    id: 'montrose', namn: 'Montrose', url: 'https://www.montrose.io/vardepapperskredit', datum: '2026-09-24',
+    id: 'montrose', namn: 'Montrose', url: 'https://www.montrose.io/vardepapperskredit', datum: '2026-12-23',
     // Montrose skriver inte ut om lanet raknas in i kapitalet. Mot eget kapital ger lagre, sakrare tak.
-    basta: { ranta: 0.0079, grans: 0.05, motTotal: false },
+    basta: { ranta: 0.0099, grans: 0.05, motTotal: false, tak: 2000000, nivaer: [{ fran: 5000000, ranta: 0.0049 }, { fran: 1000000, ranta: 0.0074 }] },
     recept: 'Inget krav på spridning. Håll lånet under 5 % av ditt kapital hos Montrose.',
     krav: [
       'Räntan följer lånets andel av allt ditt kapital hos Montrose, kontanter inräknade.',
-      'Med 1 miljon kr (Premium) är lägsta räntan 0,54 %, med 5 miljoner (Platinum) 0,29 %.',
+      'Med 1 miljon kr (Premium) är lägsta räntan 0,74 %, med 5 miljoner (Platinum) 0,49 %.',
+      'Med kreditlimit över 2 miljoner kr gäller en annan räntelista.',
     ],
     nivaer: [
-      ['Upp till 5 %', 0.0079], ['5–10 %', 0.0124], ['10–15 %', 0.0168], ['15–20 %', 0.0214],
-      ['20–25 %', 0.0258], ['25–30 %', 0.0303], ['30–35 %', 0.0348], ['35–40 %', 0.0393],
-      ['40–50 %', 0.0439], ['50–60 %', 0.0483], ['Över 60 %', 0.0528],
+      ['Upp till 5 %', 0.0099], ['5–10 %', 0.0144], ['10–15 %', 0.0193], ['15–20 %', 0.0239],
+      ['20–25 %', 0.0283], ['25–30 %', 0.0328], ['30–35 %', 0.0373], ['35–40 %', 0.0418],
+      ['40–50 %', 0.0464], ['50–60 %', 0.0508], ['Över 60 %', 0.0553],
     ],
   },
 ];
