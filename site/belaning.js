@@ -23,6 +23,16 @@ export function maxLan(eget, { grans, motTotal, tak = Infinity }) {
 }
 
 /**
+ * Lagsta rantan for det egna kapitalet. Montrose sanker den vid 1 och 5 miljoner kr.
+ * @param {number} eget Eget kapital i kronor. NaN (tomt falt) ger grundrantan.
+ * @param {{ ranta: number, nivaer?: { fran: number, ranta: number }[] }} regel nivaer med hogsta gransen forst.
+ * @returns {number} rantan som andel.
+ */
+export function lagstaRanta(eget, { ranta, nivaer = [] }) {
+  return nivaer.find(n => eget >= n.fran)?.ranta ?? ranta;
+}
+
+/**
  * Hur stort borsfall portfoljen tal innan lanet overstiger belaningsvardet och banken
  * kan salja innehav. Overbelanad nar lan > belaningsvarde x (eget + lan) x (1 - fall).
  * @param {number} eget Eget kapital i kronor.
