@@ -2,7 +2,7 @@
 schemaVersion: 1
 status: active
 currentGoal: Omläggningen 2026-09-24 är byggd och publicerad. Nästa är Patriks genomläsning av sajten.
-nextAction: Patrik mergar kvot/2026-12-23-belaningsrantor (live visar för låga låneräntor) och kvot/2026-12-23-isk-2027 (runt 1 januari). Därefter läser han buildapp.se/investeringar och säger vad som ska bort eller flyttas. Kör lokalt med node server.mjs i site/, port 4173.
+nextAction: Patrik mergar kvot/2026-12-23-belaningsrantor (live visar för låga låneräntor) och kvot3/2026-12-23-isk-2027 (runt 1 januari, ersätter kvot/2026-12-23-isk-2027 som krockar) och kvot3/2026-12-23-innehav (i stället för PR #5, som har fel antal för Storebrand). Därefter läser han buildapp.se/investeringar och säger vad som ska bort eller flyttas. Kör lokalt med node server.mjs i site/, port 4173.
 blockers: []
 reviewedAt: 2026-12-23
 ---
@@ -264,3 +264,12 @@ reviewedAt: 2026-12-23. Worktree `C:\dev\_wt\investeringar-1223c`, gren `kvot2/2
 - **Tangentbordsskript** behöver `reducedMotion: 'reduce'`, annars mäts elementen medan sidan rullar och ser dolda ut.
 - **Patriks:** PR #4 och #5, grenarna med låneräntor och ISK 2027, mejladressen i historiken, DNSSEC på zonen.
 - **Inte gjort:** W3C-valideringen (tjänsten nere), skärmläsarpass för hand, ny OWASP-granskning (raden från 2026-11-24 står kvar som warn på CSP-valet).
+
+## Kvotpass omgång 3, 2026-12-23, klar
+
+reviewedAt: 2026-12-23. Worktree `C:\dev\_wt\investeringar-1223f`, gren `kvot3/2026-12-23`, pushad till `master`. Hela källkoden läst: `site/` (utom typsnitt och bilder), testerna, FI-verktyget, arbetsflödena, `og.source.html`. Inte läst: `design/` och större delen av `docs/research/`. Evidens i BACKLOG under Kvotpass omgång 3.
+
+- **Rättat:** temat vid bakåt ur sidcachen, adressen vid bakåt inom sidan, fält och resultat som inte stämde efter bakåt i Chromium, "säljs ej" vid sortering, FI-verktyget räknade Storebrands innehav dubbelt, FI-jobbet uppdaterar texten i en öppen PR (provat med låtsas-gh, inte på GitHub).
+- **Väntar på Patriks Merge, siffror:** `kvot3/2026-12-23-innehav` och `kvot3/2026-12-23-isk-2027`. Alla väntande sifferändringar går att slå ihop med varandra utan krock.
+- **Prova sidcachen (bfcache):** Playwright stänger av den. Starta med `channel: 'chromium'` och `ignoreDefaultArgs: ['--disable-back-forward-cache']`, använd inte `addInitScript`, och gå bakåt med `history.back()` i sidan (`page.goBack()` hänger).
+- **Inte gjort:** granskning av diffen med en ny subagent, verktyget fanns inte i sessionen. Diffen är läst en gång till av samma agent.

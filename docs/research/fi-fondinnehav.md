@@ -50,6 +50,8 @@ fondbolagets egen marknadsföringstext.
 Fondförmögenhet: Länsförsäkringar 150,3 mdkr, Swedbank Robur 69,9 mdkr,
 Avanza Global 55,2 mdkr, Storebrand 55,1 mdkr.
 
+**Rättat 2026-12-23:** Storebrands 1 748 är antal rader, inte innehav. Fonden redovisar samma aktie (samma ISIN) på flera rader: 1 519 olika i 2026Q2 och 1 428 i 2026Q3 (1 559 rader). `fi-fondinnehav.py` räknar sedan dess varje ISIN en gång; länderna och de tre andra fonderna påverkas inte. Terminer räknas med som innehav (Länsförsäkringar 1, Avanza Global 3, Swedbank Robur 2 i 2026Q3).
+
 ### Vad detta stänger
 
 - **Punkt 1, ISIN.** Klar för alla fyra svenska fonder. DNB Global Indeks S är
@@ -72,7 +74,7 @@ Securities Climate Action 75% Custom Index". Två förstahandskällor, två olik
 index, och det är samma fond och samma ISIN. Detta måste avgöras mot fondens
 informationsbroschyr innan indexet publiceras. Tills dess ska raden markeras.
 
-**Bredden matchar inte prisbilden.** Storebrand Global All Countries har 1 748
+**Bredden matchar inte prisbilden.** Storebrand Global All Countries har 1 519
 innehav i 49 länder, med Kina, Indien och Sydkorea bland de fem största
 emittentländerna, alltså verkliga tillväxtmarknader. De tre övriga ligger på 29
 till 31 länder utan dem. Storebrand är dyrast av de fyra på 0,30 %, och registret

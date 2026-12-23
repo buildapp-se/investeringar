@@ -204,3 +204,16 @@ De sex godkända förslagen i listan (0ac61b5753f893e0, cd1969eea03ae939, a61cb7
 - [ ] `[P2]` `[needs-Patrik]` Repot är publikt och Patriks privata mejladress ligger i äldre commits (CONTEXT.md, och som avsändare i 33 commits). Borttagen ur CONTEXT.md i dag, men historiken kräver att publicerad historik skrivs om.
 - [ ] `[P3]` internet.nl: 73 % för webben och 81 % för mejlen på buildapp.se. DNSSEC, längre HSTS och chiffersviter är inställningar på zonen, som delas av alla appar där. Patriks.
 - [ ] `[P3]` W3C-valideringen gick inte att köra: validator.w3.org svarade "System intrusion" och validator.nu 502. html-validate ger 0 fel. Kör om när tjänsten är tillbaka.
+
+## Kvotpass omgång 3, 2026-12-23
+
+Hela källkoden läst efter fel ingen skrivit ned. Headless Playwright mot `node server.mjs` lokalt, skripten i `%TEMP%\aifabriken-lanes\kvot3-investeringar\` (`jakt.mjs`, `bf.mjs`, `form.mjs`, alla med `<bas-url>`).
+
+- [x] `[P2]` (rättad 2026-12-23, `d3f49d2`, test i `test-avgifter.mjs`) Bytte man tema på en sida och gick bakåt visade den förra sidan det gamla temat och fel markerad knapp: webbläsaren tar fram sidan ur sin sidcache utan att köra skriptet. Tidigare pass såg det inte, eftersom Playwright stänger av sidcachen. Kontrollerat i Chromium med sidcachen på, före och efter.
+- [x] `[P2]` (rättad 2026-12-23, `7780a52`, test i `test-avgifter.mjs`) Klick på "Fondrobotar", ändrat fält och sedan bakåt: fältet visade 5000 men adressen `manad=2000`, så en kopierad länk var fel och en omladdning skrev över det sparade scenariot. Lika i Chromium, Firefox och WebKit; nu följer adressen fälten i alla tre.
+- [x] `[P2]` (rättad 2026-12-23, `912c658`, test i `test-avgifter.mjs`) Chromium fyllde i fälten efter att skriptet räknat när man gick bakåt: tomt kapitalfält bredvid lån räknade på 500 000 kr. Nu `autocomplete="off"`, så fält och resultat stämmer.
+- [x] `[P3]` (rättad 2026-12-23, `912c658`) "säljs ej" hamnade överst när belåningsvärdena sorterades fallande på Nordnet. Nu sist åt båda hållen, som i fondtabellen.
+- [ ] `[P1]` `[needs-Patrik]` Storebrand Global All Countries visas med 1 748 innehav, men det är rader i FI:s register: samma aktie står på flera rader. Rätt är 1 519 för 2026Q2 och 1 428 för 2026Q3. PR #5 har samma fel (1 559). Verktyget rättat (`d867ed0`, självtest sett falla). Siffrorna för alla fyra fonderna ligger på grenen `kvot3/2026-12-23-innehav`: Merge den i stället för PR #5. Mergas inget rättar måndagens FI-jobb grenen bakom PR #5 självt.
+- [ ] `[P3]` FI-jobbet skrev inte om texten i en redan öppen pull request, så den visade gamla antal när grenen fått nya. Rättat 2026-12-23 (`8144095`), provat lokalt med låtsas-gh men inte på GitHub; bocka av när jobbet kört (nästa körning måndag 2026-12-28).
+- [ ] `[P1]` `[needs-Patrik]` Grenen `kvot/2026-12-23-isk-2027` krockar med `master` i `test-avgifter.mjs` sedan omgång 2. Samma ändring ombyggd på `kvot3/2026-12-23-isk-2027`, `npm test` grönt: använd den runt 1 januari.
+- [ ] `[P3]` Obekräftat: WebKit (Playwright på Windows) med engelskt språk läser "6,5" som 65 i procentfältet; med svenska, och i Chromium och Firefox med båda språken, blir det 6,5. Inte provat i riktig Safari.
