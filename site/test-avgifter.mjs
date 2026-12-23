@@ -221,18 +221,25 @@ provar('tangentbordsfokus i en scrollrad rullar fram elementet, annat fokus ror 
     value: '0', select: () => handelser.push('markerat'), blur: () => handelser.push('slappt'),
     addEventListener: (typ, fn) => { lyssnare[typ] = fn; },
   };
-  globalThis.document = { querySelectorAll: sel => sel === '.mening input' ? [falt] : [] };
+  globalThis.document = { activeElement: null, querySelectorAll: sel => sel === '.mening input' ? [falt] : [] };
   startaFalt();
-  const vanta = () => new Promise(r => setTimeout(r, 5));
-  lyssnare.focus(); const vidFokus = [...handelser];
-  lyssnare.click(); await vanta(); const vidKlick = [...handelser];
-  lyssnare.click(); falt.value = '5'; await vanta(); const vidSkrift = [...handelser];
+  /** Antal markeringar efter ett klick: fokus fore klicket, var knappen slapptes, vad som hunnit skrivas. */
+  const klick = async (fokus, slappt = 10, skrivet) => {
+    handelser.length = 0;
+    document.activeElement = fokus;
+    lyssnare.mousedown({ clientX: 10 });
+    document.activeElement = falt;
+    lyssnare.focus?.();
+    lyssnare.click({ clientX: slappt });
+    if (skrivet) falt.value = skrivet;
+    await new Promise(r => setTimeout(r, 5));
+    return handelser.length;
+  };
+  const [forsta, inne, dragning, hunnit] = [await klick(null), await klick(falt), await klick(null, 40), await klick(null, 10, '5')];
   lyssnare.wheel();
-  provar('sifferfalten: talet markeras vid fokus och efter klicket, men inte over nagot som hunnit skrivas', () => {
-    assert.deepEqual(vidFokus, ['markerat']);
-    assert.deepEqual(vidKlick, ['markerat', 'markerat']);
-    assert.deepEqual(vidSkrift, vidKlick);
-  });
+  provar('sifferfalten: klicket in i faltet markerar talet, men inte over nagot som hunnit skrivas', () => assert.deepEqual([forsta, hunnit], [1, 0]));
+  provar('sifferfalten: klick i ett falt man redan star i, och en dragning, behaller markoren', () => assert.deepEqual([inne, dragning], [0, 0]));
+  provar('sifferfalten: aterfatt fokus (fonsterbyte) markerar inget', () => assert.equal(lyssnare.focus, undefined));
   provar('sifferfalten: hjulet slapper fokus i stallet for att andra talet', () => assert.equal(handelser.at(-1), 'slappt'));
 }
 

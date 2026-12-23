@@ -32,19 +32,20 @@ export function foljFokus() {
 }
 
 /**
- * Sifferfalten: allt markeras nar faltet far fokus, sa det man skriver ersatter talet. Ett klick
- * till vanster om nollan gjorde "50000" till 500 000. Hjulet slapper fokus: Chromium andrade
- * talet i stallet for att rulla sidan nar pekaren stod kvar over faltet.
+ * Sifferfalten: klicket som gar in i faltet markerar talet, sa det man skriver ersatter det. Ett
+ * klick till vanster om nollan gjorde "50000" till 500 000. Bara det klicket: ett klick i ett falt
+ * man redan star i, eller en dragning, valjer sjalv var man skriver. Tabb markerar webblasaren.
+ * Hjulet slapper fokus: Chromium andrade talet i stallet for att rulla sidan nar pekaren stod kvar.
  */
 export function startaFalt() {
   document.querySelectorAll('.mening input').forEach(el => {
-    el.addEventListener('focus', () => {
-      el.select();
+    let nedX = null;
+    el.addEventListener('mousedown', e => { nedX = document.activeElement === el ? null : e.clientX; });
+    el.addEventListener('click', e => {
+      if (nedX === null || Math.abs(e.clientX - nedX) > 3) return;
       // Safari avmarkerar igen nar klicket ar klart, darfor setTimeout. Har nagot hunnit skrivas ror vi det inte.
-      el.addEventListener('click', () => {
-        const fore = el.value;
-        setTimeout(() => { if (el.value === fore) el.select(); });
-      }, { once: true });
+      const fore = el.value;
+      setTimeout(() => { if (el.value === fore) el.select(); });
     });
     el.addEventListener('wheel', () => el.blur(), { passive: true });
   });
