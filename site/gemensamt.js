@@ -32,6 +32,25 @@ export function foljFokus() {
 }
 
 /**
+ * Sifferfalten: allt markeras nar faltet far fokus, sa det man skriver ersatter talet. Ett klick
+ * till vanster om nollan gjorde "50000" till 500 000. Hjulet slapper fokus: Chromium andrade
+ * talet i stallet for att rulla sidan nar pekaren stod kvar over faltet.
+ */
+export function startaFalt() {
+  document.querySelectorAll('.mening input').forEach(el => {
+    el.addEventListener('focus', () => {
+      el.select();
+      // Safari avmarkerar igen nar klicket ar klart, darfor setTimeout. Har nagot hunnit skrivas ror vi det inte.
+      el.addEventListener('click', () => {
+        const fore = el.value;
+        setTimeout(() => { if (el.value === fore) el.select(); });
+      }, { once: true });
+    });
+    el.addEventListener('wheel', () => el.blur(), { passive: true });
+  });
+}
+
+/**
  * Startvarden for en raknare: standard, sedan sparat, sedan lanken (?manad=5000).
  * Bara nycklar som finns i standard och bara andliga tal tas med, sa en trasig
  * lank eller ett gammalt sparat varde ger standardvardet i stallet for ett tomt falt.

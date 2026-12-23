@@ -47,7 +47,7 @@
 })();</script>
 <script type="module" blocking="render">
 import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, efterSkattOchInflation } from './avgifter.js';
-import { startaTema, foljFokus, startvarden, skrivAdress } from './gemensamt.js';
+import { startaTema, foljFokus, startaFalt, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
 import { initSortable, sortable } from './sortera.js';
 import { FONDER, PLATTFORMAR, ROBOTAR, SENAST_KONTROLLERAD, ISK_2026, INFLATION } from './data.js';
@@ -55,6 +55,7 @@ import { FONDER, PLATTFORMAR, ROBOTAR, SENAST_KONTROLLERAD, ISK_2026, INFLATION 
 startaGrind();
 startaTema();
 foljFokus();
+startaFalt();
 initSortable();
 for (const el of document.querySelectorAll('[data-kontrolldatum]')) el.textContent = SENAST_KONTROLLERAD;
 

@@ -49,7 +49,7 @@
 <script type="module" blocking="render">
 import { maxLan, talBorsfall } from './belaning.js';
 import { kronor, procent } from './avgifter.js';
-import { startaTema, foljFokus, startvarden, skrivAdress } from './gemensamt.js';
+import { startaTema, foljFokus, startaFalt, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
 import { initSortable, sortable } from './sortera.js';
 import { BELANING, BELANINGSVARDE, ETFER, HAVSTANG, SENAST_KONTROLLERAD } from './data.js';
@@ -57,6 +57,7 @@ import { BELANING, BELANINGSVARDE, ETFER, HAVSTANG, SENAST_KONTROLLERAD } from '
 startaGrind();
 startaTema();
 foljFokus();
+startaFalt();
 initSortable();
 for (const el of document.querySelectorAll('[data-kontrolldatum]')) el.textContent = SENAST_KONTROLLERAD;
 

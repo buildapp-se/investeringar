@@ -4,7 +4,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, iskSkatt, efterSkattOchInflation } from './avgifter.js';
 import { ISK_2026, INFLATION } from './data.js';
-import { startvarden, skrivAdress, startaTema, foljFokus } from './gemensamt.js';
+import { startvarden, skrivAdress, startaTema, foljFokus, startaFalt } from './gemensamt.js';
 import { numberOf, cellValue, orderedRows } from './sortera.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
 const nb = s => s.replaceAll(' ', ' ');
@@ -212,6 +212,28 @@ provar('tangentbordsfokus i en scrollrad rullar fram elementet, annat fokus ror 
   lyssnare({ target: mal(true) });
   assert.deepEqual(rullat, [{ block: 'nearest', inline: 'nearest' }]);
 });
+
+// Klick till vanster om "0" i engangsfaltet och "50000" gav 500 000 kr, och hjulet andrade talet i Chromium.
+{
+  const lyssnare = {}, handelser = [];
+  const falt = {
+    value: '0', select: () => handelser.push('markerat'), blur: () => handelser.push('slappt'),
+    addEventListener: (typ, fn) => { lyssnare[typ] = fn; },
+  };
+  globalThis.document = { querySelectorAll: sel => sel === '.mening input' ? [falt] : [] };
+  startaFalt();
+  const vanta = () => new Promise(r => setTimeout(r, 5));
+  lyssnare.focus(); const vidFokus = [...handelser];
+  lyssnare.click(); await vanta(); const vidKlick = [...handelser];
+  lyssnare.click(); falt.value = '5'; await vanta(); const vidSkrift = [...handelser];
+  lyssnare.wheel();
+  provar('sifferfalten: talet markeras vid fokus och efter klicket, men inte over nagot som hunnit skrivas', () => {
+    assert.deepEqual(vidFokus, ['markerat']);
+    assert.deepEqual(vidKlick, ['markerat', 'markerat']);
+    assert.deepEqual(vidSkrift, vidKlick);
+  });
+  provar('sifferfalten: hjulet slapper fokus i stallet for att andra talet', () => assert.equal(handelser.at(-1), 'slappt'));
+}
 
 provar('att vanta 5 ar kostar slutvardet minus slutvardet for 5 ar kortare tid', () => {
   const s = { engangsinsattning: 10000, manadssparande: 2000, ar: 30, raknesats: 0.07 };
