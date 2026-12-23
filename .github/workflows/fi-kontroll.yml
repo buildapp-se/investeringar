@@ -52,7 +52,8 @@ jobs:
           git commit -m "data: antal innehav och lander enligt FI" -- site/data.js
           # Grenen ar jobbets egen och byggs om fran master varje gang, darfor --force.
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" fi-kontroll
-          nr="$(gh pr list --head fi-kontroll --state open --json number --jq '.[0].number // empty')"
+          # --head traffar aven en fork med samma grennamn: bara repots egen pull request mot master far texten.
+          nr="$(gh pr list --head fi-kontroll --base master --state open --json number,isCrossRepository --jq 'map(select(.isCrossRepository == false))[0].number // empty')"
           if [ -z "$nr" ]; then
             gh pr create --base master --head fi-kontroll --title "FI: nya antal innehav och länder" --body-file "$RUNNER_TEMP/pr.md"
           else
