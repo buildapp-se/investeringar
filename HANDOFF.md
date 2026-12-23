@@ -255,3 +255,12 @@ Worktree `C:\dev\_wt\investeringar-1223a`, gren `kvot/2026-12-23`, pushad till `
 - **Överhoppat:** WCAG bakom grinden, som byggs i aifabrikens `tools/audit-suite.ts`, inte här. Allt som kräver inloggning, provmejl, repoinställning eller smak.
 
 **Ändrad arbetsmetod:** Avanzas villkor förbjuder "robotar, spindlar, scrapers och andra automatiska verktyg" och Nordnets förbjuder maskinell inhämtning, så API-anropen under Arbetsmetod ovan ska inte köras förrän Patrik bestämt. Det här passet läste bolagens räntesidor headless innan villkoren var lästa. Montroses räntetabell är en bild vars adress byts vid varje ändring: hämta adressen ur montrose.io/vardepapperskredit.
+
+## Kvotpass omgång 2, 2026-12-23, klar
+
+reviewedAt: 2026-12-23. Worktree `C:\dev\_wt\investeringar-1223c`, gren `kvot2/2026-12-23`, pushad till `master` och deployad (`bd1ddd9` live). Förslagen i listan var redan byggda 2026-12-03. Rättat: tangentbordsfokus i scrollraderna och höjden på sorteringsrubrikerna, plus tester; inga siffror eller texter ändrade på sajten. Auditraderna mätta om, se CONTEXT och BACKLOG under Kvotpass omgång 2.
+
+- **Mäta bakom grinden:** axe, tangentbord och html-validate sätter `grind-oppen` med `addInitScript`. Lighthouse: starta Chrome med chrome-launcher, öppna `ikon.svg` via CDP, sätt nyckeln där och kör med `disableStorageReset: true`.
+- **Tangentbordsskript** behöver `reducedMotion: 'reduce'`, annars mäts elementen medan sidan rullar och ser dolda ut.
+- **Patriks:** PR #4 och #5, grenarna med låneräntor och ISK 2027, mejladressen i historiken, DNSSEC på zonen.
+- **Inte gjort:** W3C-valideringen (tjänsten nere), skärmläsarpass för hand, ny OWASP-granskning (raden från 2026-11-24 står kvar som warn på CSP-valet).

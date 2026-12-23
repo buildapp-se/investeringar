@@ -40,7 +40,7 @@ Patrik står som namngiven avsändare och ansvarig för urvalet. Affiliate får 
 
 Q56 godkänd: redovisa om Patrik själv äger lyfta produkter eller använder leverantörer, utan belopp, tillsammans med affiliatesamarbeten på ”Om jämförelsen”. Faktiska innehav har inte uppgetts och får inte hittas på.
 
-Kontaktadress: `kontakt@buildapp.se`, vidarebefordras till `patz.lofgren@gmail.com` via Cloudflare Email Routing (påslaget 2026-09-25, Strato-MX på apex borttagen; regeln skapad, inget provmejl skickat än).
+Kontaktadress: `kontakt@buildapp.se`, vidarebefordras till Patriks privata adress (står i Cloudflares Email Routing-regel) via Cloudflare Email Routing (påslaget 2026-09-25, Strato-MX på apex borttagen; regeln skapad, inget provmejl skickat än).
 
 En begriplig friskrivning och information om risk, ansvar, reklam och integritet behövs. Juridiskt underlag och slutlig text är inte granskade; en friskrivning får inte antas undanröja tillämpliga krav.
 
@@ -96,24 +96,27 @@ graph LR
 
 ## Audits
 Read by the cockpit Audits tab. One `- Label: YYYY-MM-DD, result` per check; conventions in elwyn-dash `docs/security.md`.
-- Headers: 2026-09-16, pass, 6 of 6 on buildapp.se via a host-scoped Transform Rule on the zone, measured after the change
-- TLS: 2026-09-16, pass, SSL Labs A+ on buildapp.se, TLS 1.2 minimum and HSTS since today
-- Lighthouse: 2026-09-16, pass, a11y 100 after the contrast fix, best practices 100, SEO 60 (noindex by design, meta description added) (mobile, no perf)
-- Markup: 2026-09-16, pass, W3C 0 errors after the fix; 0 broken links
-- UX: 2026-11-24, warn, 7 of 7 script checks pass (--interact, all three pages past the gate, local); review: at 390 px Forskning and the theme buttons sit off-screen in the header's scroll row with no cue (was 2026-09-16 warn, two 13 px checkboxes)
+- Headers: 2026-12-23, pass, 6 of 6 on all three pages of buildapp.se/investeringar (curl)
+- TLS: 2026-12-23, pass, SSL Labs A+ on three of the four Cloudflare endpoints of buildapp.se, the fourth had not finished when read; HSTS present
+- Lighthouse: 2026-12-23, pass, live, Lighthouse 13 mobile, median of three on all three pages past the gate: performance 99, accessibility 100, best practices 100, SEO 63 (only is-crawlable, noindex by design)
+- Markup: 2026-12-23, pass, html-validate 0 errors on the response and the rendered DOM of all three pages and 404; 0 broken internal links and anchors; unknown path answers 404 in Swedish. W3C Nu not run: validator.w3.org answered with its own "System intrusion" page (last W3C pass 2026-09-16). 40 external links fetched: 5 answer 403 to scripts (Bogleheads, spglobal, two DOIs), 10 Avanza and Nordnet links not fetched, their terms forbid it
+- UX: 2026-12-23, warn, 7 of 7 script checks pass (--interact, all three pages past the gate, local) after sort headers went from 41 to 45 px; open: at 390 px Forskning and the theme buttons sit off-screen in the header scroll row with no cue (Patrik's choice)
 - npm audit: 2026-10-27, n/a, no package.json
 - Secrets: 2026-09-24, pass, gitleaks 0 findings in 31 commits
 - Actions: 2026-12-08, pass, zizmor 1.32.0 0 findings after pinning every action to a commit sha and moving Pages permissions to the deploy job (was 2026-12-03, 10 high)
-- WCAG 2.2 AA: 2026-11-25, warn, axe 4.14.0 0 violations live on all three pages past the gate at 390 and 1440 px, and on the gate at 390 px (was 2026-09-24, one page); manual screen reader pass not done
+- WCAG 2.2 AA: 2026-12-23, warn, live: axe 4.14.0 0 violations on the gate and all three pages at 390 and 1280 px, light and dark; scripted keyboard pass with Tab and Shift+Tab at 320, 390 and 1280 px reaches every control with a visible focus ring (fixed today: focus stayed on nav links and table headers scrolled out of sight); no sideways page scroll at 320 px; manual screen reader pass not done
 - Speed: 2026-11-25, pass, live, Playwright: 390 px with 4x CPU and Slow 4G (150 ms, 1,6 Mbit/s) LCP 0,68 to 1,07 s, 1440 px 0,11 to 0,31 s; CLS at most 0,012 on every page at both widths (etf-belaning.html was 0,60 to 0,66 at 1440 px); fonts self-hosted since the second pass (etf-belaning.html LCP at 390 px 1,20 and 1,35 s before, 0,93 to 0,99 s after); transfer 117 KB on index, 108 KB on forskning, 180 KB on etf-belaning; biggest asset the Newsreader font
-- Headers (automated): 2026-10-27, pass, 6 of 6 on buildapp.se/investeringar, Observatory B+ on buildapp.se
+- Headers (automated): 2026-12-23, pass, 6 of 6 on buildapp.se/investeringar, Observatory B+ on buildapp.se
 - Secrets (automated): 2026-10-06, pass, 2 targets; 0 failed, 0 blocked; evidence C:/dev/aifabriken/.runs/audits/2026-10-06-batch-a/investeringar.json
 - Actions (automated): 2026-10-06, pass, zizmor 0 high, 0 medium, 0 low; evidence C:/dev/aifabriken/.runs/audits/2026-10-06-batch-a/investeringar.json
-- Markup (automated): 2026-10-06, blocked, 1 targets; 0 failed, 1 blocked; evidence C:/dev/aifabriken/.runs/audits/2026-10-06-batch-a2/investeringar.json
-- WCAG 2.2 AA (automated): 2026-10-06, blocked, 1 targets; 0 failed, 1 blocked; evidence C:/dev/aifabriken/.runs/audits/2026-10-06-batch-a2/investeringar.json
+- Markup (automated): 2026-12-23, pass, own script with html-validate, same result as the Markup line (the suite only reaches the gate)
+- WCAG 2.2 AA (automated): 2026-12-23, pass, own axe script past the gate, 16 of 16 runs without violations; undecided contrast nodes reviewed: arrows, half-scrolled header buttons and gate text, all with colours that pass elsewhere or were computed on an opaque background
 - OG image: 2026-11-04, pass, 1200x630 PNG, https://buildapp.se/investeringar/og.png, og and twitter tags on all three pages, rendered from og.source.html; checked locally only, verdict reflects the local check until deployed (the page is still behind the gate and noindex)
 - Database: 2026-10-25, none, localStorage
 - OWASP Top 10: 2026-11-24, warn, code review (Gemini 4 Neon High, every finding checked by Claude), no live probe; 0 high, 0 medium open; 1 low: no CSP in repo, zone CSP lacks script-src (BACKLOG, OWASP review 2026-11-24) (earlier: 2026-10-30, warn, Mistral Large, 1 medium, the same CSP gap)
 - ZAP baseline: 2026-10-27, n/a, static site on buildapp.se with a client-side gate only, no server, cookies or forms; headers, TLS and markup are covered by their own columns
 - Dependabot: 2026-10-29, pass, 0 open alerts
-- Mutation: 2026-12-02, Stryker 94,59 % on avgifter.js, belaning.js and gemensamt.js (140 of 148 mutants killed, two runs with --mutate): gemensamt.js 98,15 % (was 51,85 %, never measured before; the theme switcher had no test), avgifter.js and belaning.js 92,55 % (93,62 % on 2026-11-24); 8 survivors: 6 RangeError messages the page never shows (it prints a dash), 2 equivalent (kronor() throws RangeError from BigInt even without its guard; replaceState ignores the title argument)
+- Mutation: 2026-12-23, pass, Stryker 95,22 % on avgifter.js, belaning.js and gemensamt.js (279 of 293 mutants; 92,25 % before today's tests); 14 survivors reviewed: 10 RangeError messages the page never shows, 4 equivalent
+- internet.nl: 2026-12-23, warn, buildapp.se web 73 %, mail 81 %: DNSSEC missing, HSTS and cipher suites below its bar on the web test, STARTTLS/DANE at the mail server; zone settings shared by every app on buildapp.se
+- Git history: 2026-12-23, warn, public repository: Patrik's private email address is in CONTEXT.md in earlier commits and in the author field of 33 commits; no phone numbers, personal numbers, street addresses or household names found by pattern search; gitleaks 0 findings in 121 commits. Removing it means rewriting published history, Patrik's decision
+- Search Console: 2026-12-23, n/a, pages are noindex behind the gate until launch
