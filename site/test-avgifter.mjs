@@ -4,8 +4,9 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, iskSkatt, efterSkattOchInflation } from './avgifter.js';
 import { ISK_2026, INFLATION } from './data.js';
-import { startvarden, skrivAdress, startaTema, foljFokus, startaFalt } from './gemensamt.js';
+import { startvarden, skrivAdress, startaTema, foljFokus } from './gemensamt.js';
 import { numberOf, cellValue, orderedRows } from './sortera.js';
+import { startaFalt } from './gemensamt.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
 const nb = s => s.replaceAll(' ', ' ');
 

@@ -1,0 +1,133 @@
+// Kor sidornas egna skript mot en minimal latsas-DOM: ett bytt id, en trasig import eller en
+// felkopplad ruta gav forut grona tester och en publicerad sida med bara streck.
+// Inga siffror star har: facit raknas ur data.js. Kors med: node test-sidor.mjs
+
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { rantaPaRanta, kronor, procent, efterSkattOchInflation } from './avgifter.js';
+import { maxLan } from './belaning.js';
+import { BELANING, ETFER, FONDER, ROBOTAR, INFLATION } from './data.js';
+import * as data from './data.js';
+import { initSortable, sortable } from './sortera.js';
+
+// Namnet bar arets siffror (ISK_2026) och byts varje ar: testet ska folja med.
+const ISK = Object.entries(data).find(([namn]) => namn.startsWith('ISK_'))[1];
+
+let fel = 0;
+function provar(namn, fn) {
+  try { fn(); console.log(`  ok   ${namn}`); }
+  catch (e) { fel++; console.log(`  FEL  ${namn}\n       ${e.message.split('\n')[0]}`); }
+}
+
+const FACIT = readFileSync(new URL('grind.js', import.meta.url), 'utf8').match(/FACIT = '(\w+)'/)[1];
+
+/** Kor sidans modul. Kastar om skriptet fragar efter ett id som inte finns i sidan. */
+async function oppna(sida, sok = '', sparat = {}) {
+  const html = readFileSync(new URL(sida, import.meta.url), 'utf8');
+  const ider = new Set([...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]));
+  const element = {}, lager = new Map(Object.entries({ 'grind-oppen': FACIT, ...sparat }));
+  const nytt = () => ({ textContent: '', innerHTML: '', value: '', hidden: true, style: {}, lyssnare: {}, setAttribute() {}, addEventListener(typ, fn) { this.lyssnare[typ] = fn; } });
+  const id = i => { assert.ok(ider.has(i), `${sida} saknar id="${i}"`); return element[i] ??= nytt(); };
+  globalThis.localStorage = { getItem: k => lager.get(k) ?? null, setItem: (k, v) => lager.set(k, v) };
+  globalThis.location = { search: sok, hash: '' };
+  globalThis.history = { replaceState() {} };
+  globalThis.addEventListener = () => {};
+  globalThis.document = {
+    documentElement: { dataset: {}, classList: { remove() {} } },
+    getElementById: id, querySelector: () => null, querySelectorAll: () => [], addEventListener() {},
+  };
+  let klar = false;
+  globalThis.sidanKlar = () => { klar = true; };
+  const skript = html.match(/<script type="module"[^>]*>([\s\S]*?)<\/script>/)[1]
+    .replace(/from '\.\/([^']+)'/g, (_, f) => `from '${new URL(f, import.meta.url)}'`);
+  // Texten sist gor varje oppning till en egen modul, annars kors skriptet bara en gang.
+  await import(`data:text/javascript,${encodeURIComponent(`${skript}\n// ${Math.random()}`)}`);
+  assert.ok(klar, `${sida}: sidanKlar() kordes aldrig`);
+  return { text: i => id(i).textContent, html: i => id(i).innerHTML, dold: i => id(i).hidden, lager,
+    skriv: (i, v) => { id(i).value = v; id(i).lyssnare.input(); } };
+}
+const rader = (html, markor = '<tr') => html.split(markor).length - 1;
+
+for (const sida of ['index.html', 'etf-belaning.html', 'forskning.html']) {
+  let kastat = null;
+  try { await oppna(sida); } catch (e) { kastat = e; }
+  provar(`${sida}: skriptet kor klart`, () => { if (kastat) throw kastat; });
+}
+
+try {
+  const s = await oppna('index.html', '?manad=3000&engang=50000&ar=20&sats=6');
+  const scenario = { engangsinsattning: 50000, manadssparande: 3000, ar: 20, raknesats: 0.06 };
+  provar('startsidan: varje ruta visar sitt eget tal', () => {
+    const r = rantaPaRanta(scenario);
+    assert.deepEqual(['res-insatt', 'res-ranta', 'res-slut', 'res-ar'].map(s.text), [kronor(r.insatt), kronor(r.avkastning), kronor(r.slutvarde), '20']);
+    assert.equal(s.text('res-netto'), kronor(Math.round(efterSkattOchInflation(scenario, ISK, INFLATION) / 1000) * 1000));
+    assert.deepEqual(['kurva', 'rad-vanta', 'rad-mal', 'rad-netto'].map(s.dold), [false, false, false, false]);
+  });
+  provar('startsidan: en rad per fond och robot, med plattformens avgift ovanpa fondens', () => {
+    assert.equal(rader(s.html('fondrader')), FONDER.length);
+    assert.equal(rader(s.html('robotrader')), ROBOTAR.length);
+    const f = FONDER.find(f => f.kop.savr?.tak), rad = s.html('fondrader').split('<tr').find(r => r.includes(f.isin));
+    assert.ok(rad.includes(`högst</span> ${procent(f.arligAvgift + f.kop.savr.plattform)}`), rad);
+  });
+  s.skriv('ar', '4');
+  provar('startsidan: 4 ar raknas om, sparas, och raden om att vanta 5 ar doljs', () => {
+    assert.equal(s.text('res-slut'), kronor(rantaPaRanta({ ...scenario, ar: 4 }).slutvarde));
+    assert.equal(s.dold('rad-vanta'), true);
+    assert.equal(JSON.parse(s.lager.get('ranta')).ar, 4);
+  });
+  s.skriv('ar', '');
+  provar('startsidan: tomt falt ger streck, doljer kurvan och skriver inte over det sparade', () => {
+    assert.deepEqual(['res-insatt', 'res-ranta', 'res-slut', 'res-ar'].map(s.text), ['–', '–', '–', '–']);
+    assert.deepEqual(['kurva', 'rad-vanta', 'rad-mal', 'rad-netto'].map(s.dold), [true, true, true, true]);
+    assert.equal(JSON.parse(s.lager.get('ranta')).ar, 4);
+  });
+
+  const e = await oppna('etf-belaning.html', '', { kapital: '300000' });
+  provar('belaningssidan: det sparade kapitalet ger lan och ranta per plattform', () => {
+    assert.equal(rader(e.html('bastarader')), BELANING.length);
+    for (const p of BELANING) {
+      const lan = maxLan(300000, p.basta), rad = e.html('bastarader').split('<tr').find(r => r.includes(p.namn));
+      assert.ok(rad.includes(`<td>${kronor(lan)}</td>`) && rad.includes(`<td>${kronor(lan * p.basta.ranta)}</td>`), rad);
+    }
+  });
+  provar('belaningssidan: alla ETF:er star i tabellen, en rubrik per grupp', () => {
+    assert.equal(rader(e.html('etfrader')), ETFER.length + new Set(ETFER.map(x => x.grupp)).size);
+    assert.ok(ETFER.every(x => e.html('etfrader').includes(x.isin)));
+  });
+  e.skriv('kapital', '');
+  provar('belaningssidan: tomt kapital ger streck och sparas inte', () => {
+    assert.ok(!e.html('bastarader').includes(' kr</td>'));
+    assert.equal(e.lager.get('kapital'), '300000');
+  });
+} catch (e) { provar('sidorna gar att oppna', () => { throw e; }); }
+
+// Ett klick pa rubriken sorterar, ett till vander, och en omritad tabell behaller valet.
+{
+  let klick;
+  const cell = t => ({ dataset: {}, textContent: t, querySelector: () => null });
+  const tabell = varden => {
+    const rubrik = { ...cell('Avgift'), querySelector: () => true, attr: {}, setAttribute(n, v) { this.attr[n] = v; } };
+    const kropp = { rows: varden.map(v => ({ cells: [cell(v)], hasAttribute: () => false })), append(...r) { this.rows = r; } };
+    const t = { dataset: { sortKey: 'prov' }, tHead: { rows: [{ cells: [rubrik] }] }, tBodies: [kropp] };
+    rubrik.closest = () => t;
+    return { t, rubrik, visar: () => kropp.rows.map(r => r.cells[0].textContent), klicka: () => klick({ target: { closest: () => rubrik } }) };
+  };
+  initSortable({ addEventListener: (typ, fn) => { klick = fn; } });
+  const a = tabell(['0,30 %', '–', '0,07 %']);
+  provar('sortering: ett klick sorterar, ett till vander, omritad tabell behaller valet', () => {
+    sortable(a.t);
+    assert.deepEqual(a.visar(), ['0,30 %', '–', '0,07 %']);
+    a.klicka();
+    assert.deepEqual(a.visar(), ['0,07 %', '0,30 %', '–']);
+    assert.equal(a.rubrik.attr['aria-sort'], 'ascending');
+    a.klicka();
+    assert.deepEqual(a.visar(), ['0,30 %', '0,07 %', '–']);
+    assert.equal(a.rubrik.attr['aria-sort'], 'descending');
+    const b = tabell(['0,10 %', '0,20 %']);
+    sortable(b.t);
+    assert.deepEqual(b.visar(), ['0,20 %', '0,10 %']);
+  });
+}
+
+console.log(fel === 0 ? '\nAlla kontroller gick igenom.' : `\n${fel} kontroll(er) misslyckades.`);
+process.exit(fel === 0 ? 0 : 1);

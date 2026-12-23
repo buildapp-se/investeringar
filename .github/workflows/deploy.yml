@@ -28,6 +28,7 @@ jobs:
       # Raknemodellen ar hela tjansten. Gar nagot av detta fel ska sidan inte ut.
       - run: node site/test-avgifter.mjs
       - run: node site/test-belaning.mjs
+      - run: node site/test-sidor.mjs
       - run: python verktyg/fi-fondinnehav.py --test
       # GitHub Pages serverar data.js med max-age=14400, alltsa fyra timmar,
       # medan index.html far tio minuter. En besokare kan darfor se en ny sida
@@ -38,6 +39,12 @@ jobs:
       # varje modul tva ganger.
       - name: Versionsmärk moduler och stilmall
         run: sed -i -E "s|(from '\./[a-z-]+\.js)'|\1?v=${GITHUB_SHA}'|g; s|(href=\"stil\.css)\"|\1?v=${GITHUB_SHA}\"|g; s|(href=\"\./[a-z-]+\.js)\"|\1?v=${GITHUB_SHA}\"|g" site/*.html
+      # En ny modul som regeln ovan inte traffar, eller en modul som importerar en annan,
+      # skulle ge besokare gamla siffror i fyra timmar utan att nagot foll.
+      - name: Kontrollera att allt är versionsmärkt
+        run: |
+          if grep -nE "from '\./[^'?]+'|href=\"(\./[^\"?]+\.js|stil\.css)\"" site/*.html; then echo "Saknar ?v="; exit 1; fi
+          if grep -nE "^(import|export) .*from ['\"]" site/*.js; then echo "Modul importerar modul utan ?v="; exit 1; fi
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
           path: site

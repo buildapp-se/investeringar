@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test-avgifter.mjs && node test-belaning.mjs",
+    "test": "node test-avgifter.mjs && node test-belaning.mjs && node test-sidor.mjs",
     "start": "node server.mjs"
   }
 }
