@@ -1,6 +1,7 @@
 // Kontroll av ranta-pa-ranta-rakningen. Kors med: node test-avgifter.mjs
 
 import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
 import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, iskSkatt, efterSkattOchInflation } from './avgifter.js';
 import { ISK_2026, INFLATION } from './data.js';
 import { startvarden, skrivAdress, startaTema, foljFokus } from './gemensamt.js';
@@ -320,6 +321,17 @@ provar('sortering: kronor som tal, streck sist, ETF-gruppernas rubrikrader star 
   const [a, b, c, d] = [rad(kronor(55556)), rad(kronor(3000000)), rad('–'), rad(kronor(1))];
   assert.deepEqual(orderedRows([grupp, a, b, c, grupp, d], 0, 1), [grupp, a, b, c, grupp, d]);
   assert.deepEqual(orderedRows([grupp, a, b, c, grupp, d], 0, -1), [grupp, b, a, c, grupp, d]);
+});
+
+provar('sidorna: "säljs ej" sorteras som tomt, och webblasaren fyller inte i falten sjalv', () => {
+  for (const [sida, antal] of [['index.html', 4], ['etf-belaning.html', 1]]) {
+    const html = readFileSync(new URL(sida, import.meta.url), 'utf8');
+    const celler = html.match(/<td[^>]*>[^<]*(<span[^>]*>)?säljs ej/g) ?? [];
+    assert.ok(celler.length > 0 && celler.every(c => c.includes('data-sort-value=""')), `${sida}: ${celler}`);
+    const falt = html.match(/<input [^>]*>/g);
+    assert.equal(falt.length, antal);
+    assert.ok(falt.every(f => f.includes('autocomplete="off"')), sida);
+  }
 });
 
 console.log(fel === 0 ? '\nAlla kontroller gick igenom.' : `\n${fel} kontroll(er) misslyckades.`);

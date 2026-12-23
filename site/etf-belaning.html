@@ -92,7 +92,7 @@ document.getElementById('plattformar').innerHTML = BELANING.map(p => `<div class
 </div>`).join('');
 
 document.getElementById('vardrader').innerHTML = BELANINGSVARDE.map(v => `<tr>
-  <td>${esc(v.namn)}</td><td>${procent(v.avanza, 0)}</td><td>${v.nordnet === null ? '<span class="dampad liten">säljs ej</span>' : procent(v.nordnet, 0)}</td></tr>`).join('');
+  <td>${esc(v.namn)}</td><td>${procent(v.avanza, 0)}</td>${v.nordnet === null ? '<td class="dampad liten" data-sort-value="">säljs ej</td>' : `<td>${procent(v.nordnet, 0)}</td>`}</tr>`).join('');
 
 function ritaBasta() {
   // Tomt, negativt eller "1e400" ar en saknad uppgift: streck, och inget sparas.
@@ -185,7 +185,7 @@ sidanKlar();
   <h2 class="rubrik2">Belåning: så får du lägsta räntan</h2>
 
   <div class="panel">
-    <p class="mening">Jag har <input id="kapital" class="lang" type="number" min="0" max="100000000" step="50000" value="500000" aria-label="Eget kapital i kronor"> kr i globala indexfonder.</p>
+    <p class="mening">Jag har <input id="kapital" class="lang" type="number" autocomplete="off" min="0" max="100000000" step="50000" value="500000" aria-label="Eget kapital i kronor"> kr i globala indexfonder.</p>
   </div>
 
   <div class="tabellhalla" tabindex="0" role="region" aria-label="Belåning per plattform" style="margin-top:20px">
