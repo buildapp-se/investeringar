@@ -1,4 +1,4 @@
-// Delat mellan sidorna: temavaljaren.
+// Delat mellan sidorna: temavaljaren, fokus i scrollrader, startvarden och adressen.
 
 /** Kopplar temaknapparna och aterstaller sparat val. Systemtema ar standard. */
 export function startaTema() {
@@ -15,6 +15,16 @@ export function startaTema() {
   satt(['ljust', 'morkt'].includes(sparat) ? sparat : 'system');
 }
 
+/**
+ * Rullar fram hela lanken eller rubrikknappen nar den far tangentbordsfokus i en rad som
+ * scrollar i sidled. Chromium later den ligga kvar nar en strimma redan syns, sa vid 390 px
+ * eller 400 % zoom hamnade fokus pa nagot som stod utanfor skarmen.
+ */
+export function foljFokus() {
+  document.addEventListener('focusin', ({ target }) => {
+    if (target.matches(':is(nav, thead) :focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+}
 
 /**
  * Startvarden for en raknare: standard, sedan sparat, sedan lanken (?manad=5000).

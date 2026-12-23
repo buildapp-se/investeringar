@@ -43,10 +43,11 @@
   window.sidanKlar = () => { klar = true; document.querySelector('.laddfel')?.remove(); };
 })();</script>
 <script type="module" blocking="render">
-import { startaTema } from './gemensamt.js';
+import { startaTema, foljFokus } from './gemensamt.js';
 import { startaGrind } from './grind.js';
 startaGrind();
 startaTema();
+foljFokus();
 sidanKlar();
 </script>
 </head>

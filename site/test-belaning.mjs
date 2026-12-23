@@ -60,6 +60,7 @@ provar('tal borsfall: efter just det fallet ar lanet lika med belaningsvardet', 
   assert.ok(Math.abs((eget + lan) * (1 - fall) * varde - lan) < 1e-6);
   assert.equal(talBorsfall(100000, 0, 0.8), 1, 'utan lan finns inget att bli overbelanad pa');
   assert.equal(talBorsfall(100, 900, 0.8), 0, 'redan over gransen');
+  assert.equal(talBorsfall(500, 500, 1), 0.5, 'belaningsvarde 100 % ar giltigt');
   assert.throws(() => talBorsfall(0, 0, 0.8), RangeError);
   assert.throws(() => talBorsfall(NaN, 100, 0.8), RangeError);
   assert.throws(() => talBorsfall(1000, -1, 0.8), RangeError);

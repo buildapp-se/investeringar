@@ -3,7 +3,7 @@
 import { strict as assert } from 'node:assert';
 import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, iskSkatt, efterSkattOchInflation } from './avgifter.js';
 import { ISK_2026, INFLATION } from './data.js';
-import { startvarden, skrivAdress, startaTema } from './gemensamt.js';
+import { startvarden, skrivAdress, startaTema, foljFokus } from './gemensamt.js';
 import { numberOf, cellValue, orderedRows } from './sortera.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
 const nb = s => s.replaceAll(' ', ' ');
@@ -182,6 +182,18 @@ provar('sparrat localStorage: systemtema vid start, och knapparna byter anda tem
   assert.equal(s.tema(), 'ljust');
 });
 
+provar('tangentbordsfokus i en scrollrad rullar fram elementet, annat fokus ror inget', () => {
+  let lyssnare;
+  globalThis.document = { addEventListener: (typ, f) => { assert.equal(typ, 'focusin'); lyssnare = f; } };
+  foljFokus();
+  const rullat = [];
+  const mal = traff => ({ matches: q => { assert.equal(q, ':is(nav, thead) :focus-visible'); return traff; }, scrollIntoView: o => rullat.push(o) });
+  lyssnare({ target: mal(false) });
+  assert.deepEqual(rullat, []);
+  lyssnare({ target: mal(true) });
+  assert.deepEqual(rullat, [{ block: 'nearest', inline: 'nearest' }]);
+});
+
 provar('att vanta 5 ar kostar slutvardet minus slutvardet for 5 ar kortare tid', () => {
   const s = { engangsinsattning: 10000, manadssparande: 2000, ar: 30, raknesats: 0.07 };
   const facit = rantaPaRanta(s).slutvarde - rantaPaRanta({ ...s, ar: 25 }).slutvarde;
@@ -232,6 +244,7 @@ provar('standardscenariot passerar 1 miljon efter knappt 20 ar', () => {
   const ar = arTillMal(p, 1e6);
   assert.ok(ar > 19 && ar < 20, `fick ${ar}`);
   assert.equal(arTillMal([{ ar: 0, varde: 0 }, { ar: 1, varde: 100 }, { ar: 2, varde: 300 }], 200), 1.5);
+  assert.equal(arTillMal([{ ar: 0, varde: 0 }, { ar: 1, varde: 100 }, { ar: 2, varde: 100 }], 100), 1, 'exakt pa malet');
   assert.equal(arTillMal(p, 1e9), null, 'malet nas aldrig');
   assert.equal(arTillMal([{ ar: 0, varde: 2e6 }, { ar: 1, varde: 3e6 }], 1e6), null, 'redan over malet i dag');
 });
@@ -266,11 +279,16 @@ provar('efter skatt och inflation: ett ar med 1 miljon kr ger 7 455 kr i skatt',
   assert.ok(Math.abs(efterSkattOchInflation(s, ISK_2026, INFLATION) - (1e6 - 7455) / 1.02) < 1e-6);
   // Skatten dras varje ar, inte bara det sista.
   assert.ok(efterSkattOchInflation({ ...s, ar: 2 }, ISK_2026, 0) < 1e6 - 2 * 7300);
+  // Ett paborjat ar beskattas ocksa: 1,5 ar har tva kvartalsvarden kvar, underlaget blir halva vardet.
+  const efterEttAr = 1e6 - 7455;
+  assert.ok(Math.abs(efterSkattOchInflation({ ...s, ar: 1.5 }, ISK_2026, 0) - (efterEttAr - (efterEttAr / 2 - 300000) * 0.01065)) < 1e-6);
+  assert.ok(efterSkattOchInflation({ ...s, ar: 200 }, ISK_2026, 0) > 0, 'exakt 200 ar raknas');
   assert.throws(() => efterSkattOchInflation({ ...s, ar: 201 }, ISK_2026, 0), RangeError);
   assert.throws(() => efterSkattOchInflation({ ...s, ar: 0 }, ISK_2026, 0), RangeError);
   // Under en halv manad ar det noll manader: forut 0 kr fast rutan visade engangsbeloppet.
   const kort = { engangsinsattning: 100000, manadssparande: 2000, ar: 0.01, raknesats: 0.07 };
   assert.ok(Math.abs(efterSkattOchInflation(kort, ISK_2026, 0) - rantaPaRanta(kort).slutvarde) < 1e-6);
+  assert.ok(Math.abs(efterSkattOchInflation(kort, ISK_2026, 0.02) - 100000 / 1.02 ** 0.01) < 1e-6, 'inflation aven under en manad');
 });
 
 provar('sortering: kronor som tal, streck sist, ETF-gruppernas rubrikrader star kvar', () => {
