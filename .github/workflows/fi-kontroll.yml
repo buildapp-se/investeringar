@@ -52,6 +52,10 @@ jobs:
           git commit -m "data: antal innehav och lander enligt FI" -- site/data.js
           # Grenen ar jobbets egen och byggs om fran master varje gang, darfor --force.
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" fi-kontroll
-          if [ -z "$(gh pr list --head fi-kontroll --state open --json number --jq '.[].number')" ]; then
+          nr="$(gh pr list --head fi-kontroll --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$nr" ]; then
             gh pr create --base master --head fi-kontroll --title "FI: nya antal innehav och länder" --body-file "$RUNNER_TEMP/pr.md"
+          else
+            # Grenen har fatt nya siffror: texten i den oppna pull requesten ska visa samma.
+            gh api --silent -X PATCH "repos/${GITHUB_REPOSITORY}/pulls/$nr" -F "body=@$RUNNER_TEMP/pr.md"
           fi
