@@ -105,6 +105,11 @@ provar('trasiga varden i lank eller sparat hoppas over', () => {
   for (let i = 1; i <= 150; i++) skrivAdress({ manad: 1000 + i });
   await new Promise(r => setTimeout(r, 400));
   provar('adressen skrivs en gang nar inmatningen stannat, med sista vardet', () => assert.deepEqual(anrop, ['?manad=1150#x']));
+  // Lank inom sidan, andrat falt, bakat: adressen gick tillbaka till de gamla vardena och en omladdning aterstallde dem.
+  anrop.length = 0;
+  globalThis.onpopstate();
+  await new Promise(r => setTimeout(r, 400));
+  provar('bakat inom sidan skriver tillbaka de varden som visas', () => assert.deepEqual(anrop, ['?manad=1150#x']));
   provar('en vagrad replaceState kastar inte vidare', () => { skrivAdress({ manad: 1 }); });
 }
 

@@ -52,6 +52,8 @@ let adressVantar;
  * @param {Record<string, string | number>} varden
  */
 export function skrivAdress(varden) {
+  // Bakat fran en lank inom sidan tar fram en aldre adress medan falten star kvar: skriv dit det som visas.
+  globalThis.onpopstate = () => skrivAdress(varden);
   clearTimeout(adressVantar);
   adressVantar = setTimeout(() => {
     try { history.replaceState(null, '', '?' + new URLSearchParams(varden) + location.hash); } catch {}
