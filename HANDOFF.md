@@ -283,3 +283,12 @@ reviewedAt: 2026-12-23. Worktree `C:\dev\_wt\investeringar-1223i`, gren `kvot4/2
 - **WebKit avmarkerar efter `click`:** `select()` vid fokus, mouseup eller click räcker inte där, det krävs `setTimeout`.
 - **Väntar på Patrik:** samma grenar som efter omgång 3 (`kvot/2026-12-23-belaningsrantor`, `kvot3/2026-12-23-innehav`, `kvot3/2026-12-23-isk-2027`) och PR #4.
 - **Inte gjort:** granskning av diffen med en ny subagent, verktyget fanns inte i sessionen; diffen är läst en gång till av samma agent.
+
+## Kvotpass omgång 5, 2026-12-23, klar
+
+reviewedAt: 2026-12-23. Worktree `C:\dev\_wt\investeringar-1223m`, gren `kvot5/2026-12-23`, pushad till `master`. Granskning av dagens kodändringar, evidens i BACKLOG under Kvotpass omgång 5. Inga siffror eller texter ändrade på sajten.
+
+- **Rättat:** sifferfälten markerar talet bara vid klicket som går in i fältet, inte vid varje fokus.
+- **Jämföra med en äldre version:** `git archive <commit> site | tar x -C <mapp>` och kör dess `server.mjs` med egen `PORT` bredvid den nya.
+- **Väntar på Patrik:** samma grenar som efter omgång 4.
+- **Inte granskat:** researchdokumenten från i dag och siffrorna på de väntande grenarna mot källorna.
