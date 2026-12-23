@@ -115,6 +115,7 @@ provar('ett falt med bara mellanslag i lanken ger standard, inte 0', () => {
 
 // Temavaljaren mot en minimal sida: tre knappar, <html> och localStorage.
 function temasida(sparat, trasigtLager = false) {
+  let visad;
   const lager = new Map(sparat ? [['tema', sparat]] : []);
   const knappar = ['system', 'ljust', 'morkt'].map(val => ({
     dataset: { temaVal: val }, attr: {}, lyssnare: {},
@@ -128,9 +129,11 @@ function temasida(sparat, trasigtLager = false) {
   globalThis.localStorage = trasigtLager
     ? { getItem() { throw new Error('SecurityError'); }, setItem() { throw new Error('SecurityError'); } }
     : { getItem: k => lager.get(k) ?? null, setItem: (k, v) => lager.set(k, v) };
+  globalThis.addEventListener = (typ, fn) => { if (typ === 'pageshow') visad = fn; };
   startaTema();
   return {
     lager,
+    visa: persisted => visad({ persisted }),
     tema: () => document.documentElement.dataset.tema,
     harTema: () => 'tema' in document.documentElement.dataset,
     tryckta: () => knappar.map(b => b.attr['aria-pressed']),
@@ -172,6 +175,16 @@ provar('okant sparat tema ger systemtema med System markerad', () => {
   const s = temasida('dark');
   assert.equal(s.harTema(), false);
   assert.deepEqual(s.tryckta(), ['true', 'false', 'false']);
+});
+
+provar('tillbaka ur webblasarens sidcache: temat som valts pa en annan sida galler', () => {
+  const s = temasida(null);
+  s.lager.set('tema', 'morkt');
+  s.visa(false);
+  assert.equal(s.harTema(), false, 'en vanlig laddning har redan last valet');
+  s.visa(true);
+  assert.equal(s.tema(), 'morkt');
+  assert.deepEqual(s.tryckta(), ['false', 'false', 'true']);
 });
 
 provar('sparrat localStorage: systemtema vid start, och knapparna byter anda tema', () => {

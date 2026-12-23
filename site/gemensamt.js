@@ -10,9 +10,14 @@ export function startaTema() {
     knappar.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.temaVal === val)));
   };
   knappar.forEach(b => b.addEventListener('click', () => satt(b.dataset.temaVal)));
-  let sparat = 'system';
-  try { sparat = localStorage.getItem('tema') || 'system'; } catch {}
-  satt(['ljust', 'morkt'].includes(sparat) ? sparat : 'system');
+  const las = () => {
+    let sparat = 'system';
+    try { sparat = localStorage.getItem('tema') || 'system'; } catch {}
+    satt(['ljust', 'morkt'].includes(sparat) ? sparat : 'system');
+  };
+  las();
+  // Bakat visar sidan ur webblasarens sidcache utan att skriptet kors om: temat kan ha bytts pa en annan sida.
+  addEventListener('pageshow', e => { if (e.persisted) las(); });
 }
 
 /**
