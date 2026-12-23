@@ -273,3 +273,13 @@ reviewedAt: 2026-12-23. Worktree `C:\dev\_wt\investeringar-1223f`, gren `kvot3/2
 - **Väntar på Patriks Merge, siffror:** `kvot3/2026-12-23-innehav` och `kvot3/2026-12-23-isk-2027`. Alla väntande sifferändringar går att slå ihop med varandra utan krock.
 - **Prova sidcachen (bfcache):** Playwright stänger av den. Starta med `channel: 'chromium'` och `ignoreDefaultArgs: ['--disable-back-forward-cache']`, använd inte `addInitScript`, och gå bakåt med `history.back()` i sidan (`page.goBack()` hänger).
 - **Inte gjort:** granskning av diffen med en ny subagent, verktyget fanns inte i sessionen. Diffen är läst en gång till av samma agent.
+
+## Kvotpass omgång 4, 2026-12-23, klar
+
+reviewedAt: 2026-12-23. Worktree `C:\dev\_wt\investeringar-1223i`, gren `kvot4/2026-12-23`, pushad till `master`. Inga siffror eller texter ändrade på sajten. Evidens i BACKLOG under Kvotpass omgång 4.
+
+- **Rättat:** talet i sifferfälten ersätts när man klickar och skriver, mushjulet ändrar det inte, FI-jobbet väljer bara repots egen pull request.
+- **Nya skydd:** `site/test-sidor.mjs` kör sidornas skript i `npm test` och före publicering; `deploy.yml` stoppar omärkta moduler. En modul i `site/` får därför inte importera en annan modul utan att versionsmärkningen byggs ut.
+- **WebKit avmarkerar efter `click`:** `select()` vid fokus, mouseup eller click räcker inte där, det krävs `setTimeout`.
+- **Väntar på Patrik:** samma grenar som efter omgång 3 (`kvot/2026-12-23-belaningsrantor`, `kvot3/2026-12-23-innehav`, `kvot3/2026-12-23-isk-2027`) och PR #4.
+- **Inte gjort:** granskning av diffen med en ny subagent, verktyget fanns inte i sessionen; diffen är läst en gång till av samma agent.

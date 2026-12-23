@@ -90,7 +90,7 @@ graph LR
 - Frontend: statisk HTML, CSS och ES-moduler utan ramverk eller byggsteg
 - Data: `site/data.js`, handskrivna siffror med källor i `docs/research/`
 - Verktyg: `verktyg/fi-fondinnehav.py`, Python med bara standardbiblioteket; `--uppdatera site/data.js` skriver registrets antal till `FONDER`
-- Tester: `site/test-avgifter.mjs`, `site/test-belaning.mjs` och `fi-fondinnehav.py --test`, körs i CI före publicering
+- Tester: `site/test-avgifter.mjs`, `site/test-belaning.mjs`, `site/test-sidor.mjs` (sidornas egna skript mot en låtsas-DOM) och `fi-fondinnehav.py --test`, körs i CI före publicering
 - Lokalt: `node site/server.mjs` på port 4173
 - Hosting: GitHub Pages via GitHub Actions vid push till `master`
 
@@ -103,7 +103,7 @@ Read by the cockpit Audits tab. One `- Label: YYYY-MM-DD, result` per check; con
 - UX: 2026-12-23, warn, 7 of 7 script checks pass (--interact, all three pages past the gate, local) after sort headers went from 41 to 45 px; open: at 390 px Forskning and the theme buttons sit off-screen in the header scroll row with no cue (Patrik's choice)
 - npm audit: 2026-10-27, n/a, no package.json
 - Secrets: 2026-09-24, pass, gitleaks 0 findings in 31 commits
-- Actions: 2026-12-08, pass, zizmor 1.32.0 0 findings after pinning every action to a commit sha and moving Pages permissions to the deploy job (was 2026-12-03, 10 high)
+- Actions: 2026-12-23, pass, zizmor 0 findings; the FI job now only picks this repository's own pull request (was 2026-12-08, 0 findings after pinning every action to a commit sha and moving Pages permissions to the deploy job; 2026-12-03, 10 high)
 - WCAG 2.2 AA: 2026-12-23, warn, live: axe 4.14.0 0 violations on the gate and all three pages at 390 and 1280 px, light and dark; scripted keyboard pass with Tab and Shift+Tab at 320, 390 and 1280 px reaches every control with a visible focus ring (fixed today: focus stayed on nav links and table headers scrolled out of sight); no sideways page scroll at 320 px; manual screen reader pass not done
 - Speed: 2026-11-25, pass, live, Playwright: 390 px with 4x CPU and Slow 4G (150 ms, 1,6 Mbit/s) LCP 0,68 to 1,07 s, 1440 px 0,11 to 0,31 s; CLS at most 0,012 on every page at both widths (etf-belaning.html was 0,60 to 0,66 at 1440 px); fonts self-hosted since the second pass (etf-belaning.html LCP at 390 px 1,20 and 1,35 s before, 0,93 to 0,99 s after); transfer 117 KB on index, 108 KB on forskning, 180 KB on etf-belaning; biggest asset the Newsreader font
 - Headers (automated): 2026-12-23, pass, 6 of 6 on buildapp.se/investeringar, Observatory B+ on buildapp.se
