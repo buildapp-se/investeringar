@@ -94,7 +94,10 @@ def las_fond(xml_bytes):
         if namn and fast:
             avgifter[namn.strip()] = float(fast)
 
-    innehav = list(fond.iter(NS + "FinansielltInstrument"))
+    # Storebrand delar upp samma aktie pa flera rader (131 av 1 559 i 2026Q3): rakna varje
+    # ISIN en gang. Rader utan ISIN (terminer) raknas var for sig.
+    rader = list(fond.iter(NS + "FinansielltInstrument"))
+    innehav = list({(e.findtext(NS + "ISIN-kod_instrument") or "").strip() or i: e for i, e in enumerate(rader)}.values())
     lander = Counter((e.findtext(NS + "Landkod_Emittent") or "?") for e in innehav)
 
     return {
@@ -190,7 +193,8 @@ def sjalvtest():
     <FinansiellaInstrument>
       <FinansielltInstrument><Landkod_Emittent>US</Landkod_Emittent></FinansielltInstrument>
       <FinansielltInstrument><Landkod_Emittent>US</Landkod_Emittent></FinansielltInstrument>
-      <FinansielltInstrument><Landkod_Emittent>JP</Landkod_Emittent></FinansielltInstrument>
+      <FinansielltInstrument><ISIN-kod_instrument>JP3198900007</ISIN-kod_instrument><Landkod_Emittent>JP</Landkod_Emittent></FinansielltInstrument>
+      <FinansielltInstrument><ISIN-kod_instrument>JP3198900007</ISIN-kod_instrument><Landkod_Emittent>JP</Landkod_Emittent></FinansielltInstrument>
     </FinansiellaInstrument>
   </Fondinformation>
 </Värdepappersfondinnehav>"""
