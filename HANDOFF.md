@@ -293,11 +293,11 @@ reviewedAt: 2026-12-23. Worktree `C:\dev\_wt\investeringar-1223m`, gren `kvot5/2
 - **Väntar på Patrik:** samma grenar som efter omgång 4.
 - **Inte granskat:** researchdokumenten från i dag och siffrorna på de väntande grenarna mot källorna.
 
-## Kvotpass 2026-12-26 (Claude), pågår
+## Kvotpass 2026-12-26 (Claude), klar
 
-reviewedAt: 2026-12-26. Worktree `C:\dev\_wt\investeringar-1226c`, gren `kvot/2026-12-26`, pushas till `master`. Avsiktliga fel i FI-jobbet och i siffrorna, evidens i BACKLOG under Kvotpass 2026-12-26. Inga siffror eller texter ändrade på sajten.
+reviewedAt: 2026-12-26. Worktree `C:\dev\_wt\investeringar-1226c`, gren `kvot/2026-12-26`, pushad till `master`. Avsiktliga fel i FI-jobbet och i siffrorna, evidens i BACKLOG under Kvotpass 2026-12-26. Inga siffror eller texter ändrade på sajten.
 
-- **Rättat:** FI-jobbet sa "Inga ändringar" och blev grönt fast en fond aldrig jämförts. `test-sidor.mjs` stoppar decimalfel i `data.js` och satser som skiljer mellan text och räkning.
+- **Rättat:** FI-jobbet sa "Inga ändringar" och blev grönt fast en fond aldrig jämförts. `test-sidor.mjs` stoppar decimalfel i `data.js` och satser som skiljer mellan text och räkning. Belåningstabellens höga tomma rader på mobil är borta.
 - **Tas en fond bort från sajten** måste den också bort ur `URVAL` i `fi-fondinnehav.py`, annars blir måndagsjobbet rött.
 - **Väntar på Patrik:** `kvot/2026-12-23-belaningsrantor`, `kvot3/2026-12-23-innehav`, `kvot3/2026-12-23-isk-2027` och PR #4. Alla fyra går ihop med `master` och varandra, testerna gröna på resultatet. PR #5 ska stängas, inte mergas.
 - **Inte gjort:** Avanzas och Nordnets räntor är inte omlästa (villkoren förbjuder automatisk läsning), inte heller WEBN:s 46 länder. FI-jobbets nya steg är inte kört på GitHub.
