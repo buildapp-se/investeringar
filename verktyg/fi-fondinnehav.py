@@ -69,7 +69,11 @@ def hamta(url, mal):
         # skickar sjalvmant (provat 2026-12-03). Med "*" kommer zipfilen okomprimerad.
         fraga = urllib.request.Request(url, headers={"Accept-Encoding": "*"})
         with urllib.request.urlopen(fraga) as svar:
-            mal.write_bytes(svar.read())
+            data = svar.read()
+        # En felsida med status 200 far inte ligga kvar i cachen som om den vore registret.
+        if not data.startswith(b"PK"):
+            raise FatalError(f"Svaret fran {url} ar ingen zipfil")
+        mal.write_bytes(data)
     return mal
 
 
@@ -98,6 +102,8 @@ def las_fond(xml_bytes):
     # ISIN en gang. Rader utan ISIN (terminer) raknas var for sig.
     rader = list(fond.iter(NS + "FinansielltInstrument"))
     innehav = list({(e.findtext(NS + "ISIN-kod_instrument") or "").strip() or i: e for i, e in enumerate(rader)}.values())
+    if not innehav:
+        raise FatalError("Rapporten saknar innehav")
     lander = Counter((e.findtext(NS + "Landkod_Emittent") or "?") for e in innehav)
 
     return {
@@ -114,6 +120,19 @@ def las_fond(xml_bytes):
     }
 
 
+def bredd_monster(isin):
+    """Hittar `bredd: { innehav: N, lander: M }` i fondens post i data.js."""
+    # [^}]*? haller sokningen inom fondens egen post: en fond med bredd: null
+    # har kop: {...} fore nasta fonds bredd.
+    return re.compile(r"(isin: '%s'[^}]*?bredd: \{ innehav: )(\d+)(, lander: )(\d+)" % re.escape(isin))
+
+
+def ej_jamforda(js, fonder):
+    """Fonder i urvalet som saknas i registret eller i data.js. "Inga andringar" galler inte dem."""
+    lasta = {f["isin"] for f in fonder}
+    return [f"{namn} ({isin})" for isin, namn in URVAL.items() if isin not in lasta or not bredd_monster(isin).search(js)]
+
+
 def uppdatera_data(js, fonder):
     """Skriver antal innehav och lander fran registret till FONDER i data.js.
 
@@ -122,9 +141,7 @@ def uppdatera_data(js, fonder):
     """
     andringar = []
     for f in fonder:
-        # [^}]*? haller sokningen inom fondens egen post: en fond med bredd: null
-        # har kop: {...} fore nasta fonds bredd.
-        monster = re.compile(r"(isin: '%s'[^}]*?bredd: \{ innehav: )(\d+)(, lander: )(\d+)" % re.escape(f["isin"]))
+        monster = bredd_monster(f["isin"])
         traff = monster.search(js)
         if not traff:
             continue
@@ -206,12 +223,14 @@ def sjalvtest():
     assert f["topplander"][0] == ("US", 2), f["topplander"]
 
     tom = '<?xml version="1.0"?><Tom xmlns="%s"/>' % NS[1:-1]
-    try:
-        las_fond(tom.encode("utf-8"))
-    except FatalError:
-        pass
-    else:
-        raise AssertionError("Rapport utan Fondinformation skulle ha kastat FatalError")
+    utan_innehav = re.sub("<FinansiellaInstrument>.*</FinansiellaInstrument>", "", prov, flags=re.S)
+    for rapport, saknar in ((tom, "Fondinformation"), (utan_innehav, "innehav")):
+        try:
+            las_fond(rapport.encode("utf-8"))
+        except FatalError:
+            pass
+        else:
+            raise AssertionError(f"Rapport utan {saknar} skulle ha kastat FatalError")
 
     js = """
     namn: 'Utan bredd', isin: 'SE0000000001', url: 'x',
@@ -228,6 +247,12 @@ def sjalvtest():
     assert andringar == ["Testfond (SE0000671919), kvartalsslut 2026-06-30: innehav 1748 -> 3, lander 49 -> 2"], andringar
     assert uppdatera_data(ny, [f]) == (ny, []), "samma antal ska inte ge nagon andring"
     assert uppdatera_data(js, []) == (js, [])
+    # En fond ar jamford bara nar den finns bade i registret och i data.js.
+    alla = [{"isin": isin} for isin in URVAL]
+    hel = "".join(f"isin: '{isin}', bredd: {{ innehav: 1, lander: 1 }}, }}" for isin in URVAL)
+    assert ej_jamforda(hel, alla) == []
+    assert ej_jamforda(hel, alla[1:]) == ["Länsförsäkringar Global Index (SE0005188836)"]
+    assert ej_jamforda(js, alla) == [f"{namn} ({isin})" for isin, namn in URVAL.items() if isin != f["isin"]]
 
     print("sjalvtest ok")
 
@@ -251,3 +276,7 @@ if __name__ == "__main__":
             print(f"\nAndringar mot {datafil.name}:" if andringar else f"\nInga andringar mot {datafil.name}.")
             for rad in andringar:
                 print("  " + rad)
+            # Sist, sa de andra fondernas siffror anda ar skrivna.
+            saknas = ej_jamforda(js, fonder)
+            if saknas:
+                raise FatalError("Inte jamforda med registret: " + ", ".join(saknas))

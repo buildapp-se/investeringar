@@ -30,9 +30,12 @@ jobs:
           python-version: "3.12"
       - name: Jämför registret med data.js
         run: |
-          python verktyg/fi-fondinnehav.py --uppdatera site/data.js > "$RUNNER_TEMP/fi.txt"
+          python verktyg/fi-fondinnehav.py --uppdatera site/data.js > "$RUNNER_TEMP/fi.txt" || fel=$?
           cat "$RUNNER_TEMP/fi.txt"
+          exit "${fel:-0}"
+      # Aven nar en fond saknas i registret: jobbet blir rott, men de andra fondernas siffror ska fram.
       - name: Öppna pull request om något skiljer sig
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
