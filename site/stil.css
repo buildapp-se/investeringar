@@ -164,6 +164,8 @@ tbody tr.produkt:hover { background: var(--paper-subtle); }
 thead th:first-child, tbody td:first-child { min-width: 232px; }
 tbody td:not(:first-child) { white-space: nowrap; }
 tbody td.text { white-space: normal; text-align: left; }
+/* Spalten ligger utanfor skarmen pa mobil: hoptryckt gjorde den raderna 290 px hoga och tomma. */
+#bastarader td.text { min-width: 300px; }
 .produktnamn { font-family: Newsreader, Georgia, serif; font-size: 17px; }
 .produktmeta { display: block; font-size: 12px; color: var(--ink-3); margin-top: 3px; }
 .billigast { color: var(--accent-2); font-weight: 700; }
