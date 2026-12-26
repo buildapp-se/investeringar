@@ -6,12 +6,12 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { rantaPaRanta, kronor, procent, efterSkattOchInflation } from './avgifter.js';
 import { maxLan } from './belaning.js';
-import { BELANING, ETFER, FONDER, ROBOTAR, INFLATION } from './data.js';
+import { BELANING, BELANINGSVARDE, ETFER, FONDER, ROBOTAR, INFLATION } from './data.js';
 import * as data from './data.js';
 import { initSortable, sortable } from './sortera.js';
 
 // Namnet bar arets siffror (ISK_2026) och byts varje ar: testet ska folja med.
-const ISK = Object.entries(data).find(([namn]) => namn.startsWith('ISK_'))[1];
+const [ISK_NAMN, ISK] = Object.entries(data).find(([namn]) => namn.startsWith('ISK_'));
 
 let fel = 0;
 function provar(namn, fn) {
@@ -100,6 +100,28 @@ try {
     assert.equal(e.lager.get('kapital'), '300000');
   });
 } catch (e) { provar('sidorna gar att oppna', () => { throw e; }); }
+
+// Siffrorna skrivs for hand. Ett decimalfel, eller en ny sats som bara andrats pa ett av tva stallen, gav grona tester.
+provar('data.js: avgifter, antal och belaningsvarden ar rimliga', () => {
+  for (const f of [...FONDER.map(f => ({ namn: f.namn, avgift: f.arligAvgift, ...f.bredd })), ...ETFER]) {
+    assert.ok(f.avgift >= 0.0001 && f.avgift < 0.01, `${f.namn}: avgift ${f.avgift}`);
+    for (const n of [f.innehav, f.lander]) assert.ok(n == null || n > 0, `${f.namn}: innehav eller lander ${n}`);
+  }
+  for (const v of BELANINGSVARDE) for (const n of [v.avanza, v.nordnet]) assert.ok(n === null || (n > 0 && n <= 1), `${v.namn}: belaningsvarde ${n}`);
+});
+provar('data.js: lagsta rantan och lanetaket ar samma i tabellen som i villkoren', () => {
+  for (const p of BELANING) {
+    const rantor = p.nivaer.map(([, ranta]) => ranta);
+    assert.equal(rantor[0], p.basta.ranta, `${p.namn}: lagsta rantan`);
+    assert.deepEqual(rantor, rantor.toSorted((a, b) => a - b), `${p.namn}: rantetrappan stiger inte`);
+    if (p.basta.tak) assert.ok(p.krav.some(k => new RegExp(`\\s${p.basta.tak / 1e6}\\smiljoner\\skr`).test(k)), `${p.namn}: taket ${p.basta.tak} star inte i villkoren`);
+  }
+});
+provar('startsidans text om skatten sager samma ar, sats och grans som raknaren', () => {
+  const text = readFileSync(new URL('index.html', import.meta.url), 'utf8').replaceAll('&nbsp;', '\u00a0');
+  for (const bit of [`${ISK_NAMN.slice(4)} års regler`, `${procent(ISK.skattesats, 3)} på`, `överstiger ${kronor(ISK.skattefritt)}`, `ISK-skatt och ${procent(INFLATION, 0)} inflation`])
+    assert.ok(text.includes(bit), `saknas: ${bit}`);
+});
 
 // Ett klick pa rubriken sorterar, ett till vander, och en omritad tabell behaller valet.
 {
