@@ -259,3 +259,12 @@ Vald efter jämförelse med åtta andra räknare. Headless Playwright mot `node 
 - [ ] `[P3]` `[needs-triage]` Två scenarier ovanpå varandra i kurvan. Kräver en andra uppsättning fält och mer text, tvärt emot förenklingen 2026-09-24.
 - [ ] `[P3]` `[needs-triage]` Tabell med en rad per år. Samma uppgifter som kurvan nu ger, men lång på mobil.
 - [ ] `[P3]` `[needs-triage]` Växla hela kurvan till dagens pengar efter ISK-skatt. Slutvärdet finns redan som egen rad; tidigast efter ISK-bytet den 1 januari 2027.
+
+## Kurvan provad 2026-12-29
+
+En annan agent använde kurvan som besökare i Chromium och WebKit, 393 och 1280 px: mus, tryck, tangenter, omladdning, gamla och trasiga sparade värden, udda tal. Alla 31 åren i standardscenariot stämmer med en egen uträkning månad för månad. Skriptet `%TEMP%\aifabriken-lanes\forska-prov-investeringar\prov.mjs <bas-url>`.
+
+- [x] `[P2]` (rättad 2026-12-29, `239734e`, test i `test-sidor.mjs` sett falla) Rullade man sidan med tummen på kurvan bytte den år, från 30 till 12, och beloppen ovanför hoppade. Nu står valt år kvar. Provat i Chromium med fingersvep, inte i WebKit.
+- [x] `[P2]` (rättad 2026-12-29, `239734e`, samma test) Drog man snabbt med musen förbi kanten stannade kurvan på till exempel år 17 i stället för slutåret eller "I dag". Lika i Chromium och WebKit, nu rätt i båda.
+- [x] `[P3]` (rättad 2026-12-29, `239734e`) Det gick inte att zooma sidan med två fingrar på kurvan. Provat i Chromium före och efter.
+- [ ] `[P3]` Skriver man ett antal år med decimaler, eller över 100, visar kurvan inte hela år: 2,5 år ger 0,8, 1,7 och 2,5. Beloppen stämmer med åren som står. Inte rättat, fältet stegar i hela år.

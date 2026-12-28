@@ -309,3 +309,10 @@ reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229a`, gren `forska/
 - **Val:** reglaget (`#kurv-val`) tar bara tangenter och skärmläsare, mus och finger läses av på ytan runt det. Skäl: Safari på iPhone ska enligt känt beteende bara låta en dra i själva knoppen (inte provat). Bildtexten säger "passerar sparandet 1 miljon kr" i stället för "det", eftersom meningen före byttes.
 - **ISK 2027:** `kvot3/2026-12-23-isk-2027` går fortfarande ihop utan krock (`git merge-tree`).
 - **Väntar på Patrik (smak):** färgerna och meningen om när räntan gett mer.
+
+## Kurvan provad 2026-12-29 (Claude), klar
+
+reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229ar`, gren `forska-prov/2026-12-29`, pushad till `master`. Granskning av `f6a121c` av en annan agent än den som byggde: hela diffen läst, inget utanför funktionen. Tre fel i dragandet rättade (`239734e`), se BACKLOG under Kurvan provad 2026-12-29.
+
+- **Prova fingrar:** `Input.dispatchTouchEvent` via CDP i Chromium. `Input.synthesizePinchGesture` zoomade inte ens på rubriken, så den säger inget.
+- **Inte provat:** fingerdrag i WebKit och på en riktig iPhone.
