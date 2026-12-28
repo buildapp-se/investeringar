@@ -26,7 +26,8 @@ async function oppna(sida, sok = '', sparat = {}) {
   const html = readFileSync(new URL(sida, import.meta.url), 'utf8');
   const ider = new Set([...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]));
   const element = {}, lager = new Map(Object.entries({ 'grind-oppen': FACIT, ...sparat }));
-  const nytt = () => ({ textContent: '', innerHTML: '', value: '', hidden: true, style: {}, lyssnare: {}, attr: {}, setAttribute(n, v) { this.attr[n] = v; }, addEventListener(typ, fn) { this.lyssnare[typ] = fn; } });
+  const nytt = () => ({ textContent: '', innerHTML: '', value: '', hidden: true, style: {}, lyssnare: {}, attr: {}, setAttribute(n, v) { this.attr[n] = v; }, addEventListener(typ, fn) { this.lyssnare[typ] = fn; },
+    getBoundingClientRect: () => ({ left: 0, width: 300 }), setPointerCapture(id) { this.fangad = id; }, focus() {} });
   const id = i => { assert.ok(ider.has(i), `${sida} saknar id="${i}"`); return element[i] ??= nytt(); };
   globalThis.localStorage = { getItem: k => lager.get(k) ?? null, setItem: (k, v) => lager.set(k, v) };
   globalThis.location = { search: sok, hash: '' };
@@ -43,7 +44,8 @@ async function oppna(sida, sok = '', sparat = {}) {
   // Texten sist gor varje oppning till en egen modul, annars kors skriptet bara en gang.
   await import(`data:text/javascript,${encodeURIComponent(`${skript}\n// ${Math.random()}`)}`);
   assert.ok(klar, `${sida}: sidanKlar() kordes aldrig`);
-  return { text: i => id(i).textContent, html: i => id(i).innerHTML, dold: i => id(i).hidden, attr: (i, n) => id(i).attr[n], lager,
+  return { text: i => id(i).textContent, html: i => id(i).innerHTML, dold: i => id(i).hidden, attr: (i, n) => id(i).attr[n], fangad: i => id(i).fangad, lager,
+    pekare: (i, typ, clientX) => id(i).lyssnare[typ]({ clientX, pointerId: 7 }),
     skriv: (i, v) => { id(i).value = v; id(i).lyssnare.input(); } };
 }
 const rader = (html, markor = '<tr') => html.split(markor).length - 1;
@@ -79,6 +81,17 @@ try {
     assert.ok(avlast(7).every(t => s.attr('kurv-val', 'aria-valuetext').includes(t)));
     s.skriv('kurv-val', '0');
     assert.deepEqual(visat(), ['I dag', kronor(50000), kronor(50000), kronor(0)]);
+  });
+  provar('startsidan: ett svep som rullar sidan andrar inte valt ar, ett drag foljer med utanfor kanten', () => {
+    s.skriv('kurv-val', '7');
+    s.pekare('kurv-ram', 'pointerdown', 150);
+    s.pekare('kurv-ram', 'pointermove', 150);
+    assert.deepEqual(visat(), avlast(10));
+    s.pekare('kurv-ram', 'pointercancel', 0);
+    assert.deepEqual(visat(), avlast(7));
+    assert.equal(s.fangad('kurv-ram'), 7);
+    s.pekare('kurv-ram', 'pointermove', 900);
+    assert.deepEqual(visat(), avlast(20));
   });
   s.skriv('ar', '4');
   provar('startsidan: ett andrat falt gar tillbaka till slutaret i kurvan', () => assert.deepEqual(visat(), avlast(4)));

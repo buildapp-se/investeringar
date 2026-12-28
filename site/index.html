@@ -162,7 +162,12 @@ function startaKurva() {
     const { left, width } = ram.getBoundingClientRect(), sista = kurva.p.length - 1;
     valjAr(Math.max(0, Math.min(sista, Math.round((e.clientX - left) / width * sista))));
   };
+  let fore;
+  // Fangad pekare: ett drag med musen forbi kanten stannar pa slutaret, inte dar pekaren sist var i rutan.
+  ram.addEventListener('pointerdown', e => { fore = Number(val.value); ram.setPointerCapture(e.pointerId); });
   ram.addEventListener('pointermove', folj);
+  // Blev svepet en rullning av sidan (eller en nypning) var det inget val av ar.
+  ram.addEventListener('pointercancel', () => valjAr(fore));
   ram.addEventListener('click', e => { folj(e); val.focus({ preventScroll: true }); });
   val.addEventListener('input', () => valjAr(Number(val.value)));
 }
