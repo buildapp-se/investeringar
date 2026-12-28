@@ -46,7 +46,7 @@
   window.sidanKlar = () => { klar = true; document.querySelector('.laddfel')?.remove(); };
 })();</script>
 <script type="module" blocking="render">
-import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, efterSkattOchInflation } from './avgifter.js';
+import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, arTillRantanStorst, efterSkattOchInflation } from './avgifter.js';
 import { startaTema, foljFokus, startaFalt, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
 import { initSortable, sortable } from './sortera.js';
@@ -97,18 +97,28 @@ function rakna() {
   rad('netto', () => ungefar(efterSkattOchInflation(s, ISK_2026, INFLATION)));
 }
 
-/** Kurvan under rutorna. SVG:n stracks till rutans bredd, darfor ligger pricken och texten i HTML. */
+/** Punkterna som kurvan ritar, och deras lage i procent av ytan. */
+let kurva;
+
+const arText = ar => ar < 1 / 12 ? 'mindre än en månad' : `${ar.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} år`;
+
+/** Kurvan under rutorna. SVG:n stracks till rutans bredd, darfor ligger prickar, streck och text i HTML. */
 function ritaKurva(s) {
   const fig = document.getElementById('kurva');
   try {
     const p = vardePerAr(s);
-    const max = Math.max(...p.map(q => q.varde));
-    if (!(max > 0)) throw new RangeError('Inget att rita');
-    document.getElementById('kurv-slut').textContent = `${s.ar.toLocaleString('sv-SE')} år: ${kronor(p.at(-1).varde)}`;
+    // Vid negativ avkastning ar det insatta storre an vardet.
+    const max = Math.max(...p.map(q => Math.max(q.varde, q.insatt)));
+    if (!(max > 0 && max < Infinity)) throw new RangeError('Inget att rita');
+    document.getElementById('kurv-slut').textContent = `${s.ar.toLocaleString('sv-SE')} år`;
     const x = ar => ar / s.ar * 100, y = v => 100 - v / max * 96;
-    const linje = p.map((q, i) => `${i ? 'L' : 'M'}${x(q.ar).toFixed(2)} ${y(q.varde).toFixed(2)}`).join('');
-    document.getElementById('kurv-linje').setAttribute('d', linje);
-    document.getElementById('kurv-yta').setAttribute('d', `${linje}L100 100L0 100Z`);
+    const linje = varde => p.map((q, i) => `${i ? 'L' : 'M'}${x(q.ar).toFixed(2)} ${y(varde(q)).toFixed(2)}`).join('');
+    const rita = (id, d) => document.getElementById(id).setAttribute('d', d);
+    // Rantans yta gar anda ned och tacks av det insatta, sa det som syns ovanfor ar rantan.
+    rita('kurv-ranta', `${linje(q => q.varde)}L100 100L0 100Z`);
+    rita('kurv-insatt', `${linje(q => Math.min(q.varde, q.insatt))}L100 100L0 100Z`);
+    rita('kurv-insattlinje', linje(q => q.insatt));
+    rita('kurv-linje', linje(q => q.varde));
     const ar = arTillMal(p, 1e6), prick = document.getElementById('kurv-miljon');
     prick.hidden = ar === null;
     document.getElementById('kurv-miljon-text').hidden = ar === null;
@@ -116,10 +126,45 @@ function ritaKurva(s) {
       prick.style.left = `${x(ar)}%`;
       prick.style.top = `${y(1e6)}%`;
       // Ett engangsbelopp strax under 1 miljon passerar inom dagar: "efter 0 ar" forut.
-      document.getElementById('kurv-miljon-ar').textContent = ar < 1 / 12 ? 'mindre än en månad' : `${ar.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} år`;
+      document.getElementById('kurv-miljon-ar').textContent = arText(ar);
     }
+    const om = arTillRantanStorst(p);
+    document.getElementById('kurv-om-text').hidden = om === null;
+    if (om !== null) document.getElementById('kurv-om-ar').textContent = (om < 1 / 12 ? '' : 'ungefär ') + arText(om);
+    kurva = { p, x, y };
+    document.getElementById('kurv-val').max = p.length - 1;
+    valjAr(p.length - 1);
     fig.hidden = false;
   } catch { fig.hidden = true; }
+}
+
+/** Visar en punkt pa kurvan ovanfor den: ar, varde, insatt och ranta. Sista punkten ar samma tal som rutorna. */
+function valjAr(i) {
+  const { p, x, y } = kurva, q = p[i], val = document.getElementById('kurv-val'), streck = document.getElementById('kurv-streck');
+  const text = {
+    'kurv-ar': i === 0 ? 'I dag' : `Efter ${q.ar.toLocaleString('sv-SE', { maximumFractionDigits: i === p.length - 1 ? 3 : 1 })} år`,
+    'kurv-varde': kronor(q.varde), 'kurv-du': kronor(q.insatt), 'kurv-gav': kronor(q.varde - q.insatt),
+  };
+  for (const id in text) document.getElementById(id).textContent = text[id];
+  val.value = i;
+  val.setAttribute('aria-valuetext', `${text['kurv-ar']}: ${text['kurv-varde']}. Du har satt in ${text['kurv-du']}, ränta på ränta ${text['kurv-gav']}.`);
+  streck.style.left = `${x(q.ar)}%`;
+  streck.style.top = `${y(q.varde)}%`;
+}
+
+/**
+ * Mus och finger valjer punkten narmast i sidled, tangenterna gar via reglaget. Reglaget tar inga
+ * klick sjalvt: Safari pa iPhone later bara dra i sjalva knoppen, inte var som helst pa kurvan.
+ */
+function startaKurva() {
+  const ram = document.getElementById('kurv-ram'), val = document.getElementById('kurv-val');
+  const folj = e => {
+    const { left, width } = ram.getBoundingClientRect(), sista = kurva.p.length - 1;
+    valjAr(Math.max(0, Math.min(sista, Math.round((e.clientX - left) / width * sista))));
+  };
+  ram.addEventListener('pointermove', folj);
+  ram.addEventListener('click', e => { folj(e); val.focus({ preventScroll: true }); });
+  val.addEventListener('input', () => valjAr(Number(val.value)));
 }
 
 /** "Ungefär X kr": hela tusental fran 10 000 kr. */
@@ -163,6 +208,7 @@ for (const f of falt) {
   el.value = start[f];
   el.addEventListener('input', rakna);
 }
+startaKurva();
 rakna();
 ritaFonder();
 for (const t of document.querySelectorAll('table[data-sort-key]')) sortable(t);
@@ -224,12 +270,19 @@ sidanKlar();
     </a>
   </div>
   <figure class="kurva" id="kurva" hidden>
-    <div class="kurvyta">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path id="kurv-yta"/><path id="kurv-linje"/></svg>
+    <dl class="avlasning">
+      <div class="valt"><dt id="kurv-ar"></dt><dd id="kurv-varde"></dd></div>
+      <div class="insatt"><dt>Du har satt in</dt><dd id="kurv-du"></dd></div>
+      <div class="ranta"><dt>Ränta på ränta</dt><dd id="kurv-gav"></dd></div>
+    </dl>
+    <div class="kurvyta" id="kurv-ram">
+      <input type="range" id="kurv-val" autocomplete="off" min="0" step="1" aria-label="Välj år i kurvan">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path id="kurv-ranta"/><path id="kurv-insatt"/><path id="kurv-insattlinje"/><path id="kurv-linje"/></svg>
       <span class="prick" id="kurv-miljon" hidden></span>
+      <span class="streck" id="kurv-streck"></span>
     </div>
     <div class="kurvaxel minst dampad"><span>I dag</span><span id="kurv-slut"></span></div>
-    <figcaption class="minst dampad">Sparandets värde år för år.<span id="kurv-miljon-text" hidden> Vid pricken passerar det 1&nbsp;miljon kr, efter <span id="kurv-miljon-ar"></span>.</span></figcaption>
+    <figcaption class="minst dampad">Dra i kurvan för att se varje år.<span id="kurv-miljon-text" hidden> Vid pricken passerar sparandet 1&nbsp;miljon kr, efter <span id="kurv-miljon-ar"></span>.</span><span id="kurv-om-text" hidden> Efter <span id="kurv-om-ar"></span> har räntan gett mer än du själv satt in.</span></figcaption>
   </figure>
   <p class="rad" id="rad-vanta" hidden>Börjar du om 5&nbsp;år i stället har du ungefär <strong id="res-vanta"></strong> mindre vid samma tidpunkt.</p>
   <p class="rad" id="rad-mal" hidden>För att ha 1&nbsp;miljon kr efter <span id="res-mal-ar"></span>&nbsp;år behöver du spara ungefär <strong id="res-mal"></strong>.</p>

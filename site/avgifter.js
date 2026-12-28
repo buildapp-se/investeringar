@@ -36,22 +36,23 @@ export function rantaPaRanta(scenario) {
 }
 
 /**
- * Sparandets varde ar for ar, for kurvan under rutorna. Forsta punkten ar i dag,
+ * Sparandets varde och det du satt in sjalv, ar for ar, for kurvan under rutorna. Forsta punkten ar i dag,
  * sista ar spartidens slut och darmed samma tal som rantaPaRanta(scenario).slutvarde.
  * Egen funktion i stallet for ett falt i Utfall: rantaPaRanta ska svara direkt aven
  * for miljontals ar, och en punkt per ar gor inte det.
  * ponytail: hogst 100 punkter, jamnt spridda. Fler syns inte i en kurva pa 600 px.
  * @param {Scenario} scenario
- * @returns {{ ar: number, varde: number }[]}
+ * @returns {{ ar: number, varde: number, insatt: number }[]} rantan ar varde minus insatt.
  * @throws {RangeError} som rantaPaRanta.
  */
 export function vardePerAr(scenario) {
   rantaPaRanta(scenario);
   const n = Math.min(Math.ceil(scenario.ar), 100);
-  const punkter = [{ ar: 0, varde: scenario.engangsinsattning }];
+  const punkter = [{ ar: 0, varde: scenario.engangsinsattning, insatt: scenario.engangsinsattning }];
   for (let i = 1; i <= n; i++) {
     const ar = scenario.ar * i / n;
-    punkter.push({ ar, varde: rantaPaRanta({ ...scenario, ar }).slutvarde });
+    const { slutvarde, insatt } = rantaPaRanta({ ...scenario, ar });
+    punkter.push({ ar, varde: slutvarde, insatt });
   }
   return punkter;
 }
@@ -66,6 +67,16 @@ export function arTillMal(punkter, mal) {
   if (i < 1) return null;
   const [a, b] = [punkter[i - 1], punkter[i]];
   return a.ar + (b.ar - a.ar) * (mal - a.varde) / (b.varde - a.varde);
+}
+
+/**
+ * Nar rantan sammanlagt gett mer an du sjalv satt in: vardet ar dubbelt sa stort som det insatta.
+ * Kvoten, inte varde - 2 x insatt: skillnaden ar noll redan i dag nar inget engangsbelopp finns.
+ * @param {{ ar: number, varde: number, insatt: number }[]} punkter fran vardePerAr.
+ * @returns {number | null} ar, eller null nar det inte sker under spartiden.
+ */
+export function arTillRantanStorst(punkter) {
+  return arTillMal(punkter.map(p => ({ ar: p.ar, varde: p.insatt ? p.varde / p.insatt : 1 })), 2);
 }
 
 /**

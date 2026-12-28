@@ -128,11 +128,30 @@ nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: va
 .kort.betonad { border-left-color: var(--accent-2); }
 
 /* Kurvan under rutorna. Hojden ar fast, sa inget hoppar nar talen andras. */
-.kurva { margin-top: 18px; background: var(--surface); border: 1px solid var(--divider); padding: 20px 24px 14px; }
-.kurvyta { position: relative; height: 170px; }
+.kurva { --insatt: color-mix(in srgb, var(--ink-3) 28%, var(--surface)); margin-top: 18px; background: var(--surface); border: 1px solid var(--divider); padding: 20px 24px 14px; }
+/* Beloppet star alltid under sin etikett och spalterna ar lika breda, sa inget flyttar sig medan man drar. */
+.avlasning { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); gap: 10px 16px; margin-bottom: 18px; font-size: 13px; line-height: 1.4; }
+@media (min-width: 701px) { .avlasning { grid-template-columns: 14em 14em; } }
+.avlasning .valt { grid-column: 1 / -1; }
+.avlasning dt { color: var(--ink-2); }
+.avlasning dd { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.avlasning .valt dd { font-family: Newsreader, Georgia, serif; font-size: 26px; font-weight: 400; line-height: 1.2; }
+.insatt dt::before, .ranta dt::before { content: ""; display: inline-block; box-sizing: border-box; width: 12px; height: 12px; margin-right: 7px; border: 1px solid var(--ink-3); background: var(--insatt); }
+.ranta dt::before { border-color: var(--accent-2); background: var(--accent-2); }
+/* pan-y: fingret drar i sidled langs kurvan, men uppat och nedat rullar sidan som vanligt. */
+.kurvyta { position: relative; height: 170px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; }
 .kurvyta svg { display: block; width: 100%; height: 100%; }
-#kurv-yta { fill: var(--accent-soft); }
-#kurv-linje { fill: none; stroke: var(--accent-2); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+/* Reglaget ar for tangentbord och skarmlasare, ringen ritas runt kurvan. */
+#kurv-val { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+#kurv-val:focus-visible + svg { outline: 2px solid var(--accent-2); outline-offset: 5px; border-radius: 3px; }
+/* Gratt och gront som kanten pa rutorna "Du sätter in" och "Ränta på ränta ger". */
+#kurv-ranta { fill: var(--accent-2); }
+#kurv-insatt { fill: var(--insatt); }
+#kurv-linje, #kurv-insattlinje { fill: none; stroke: var(--accent-2); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#kurv-insattlinje { stroke: var(--ink-3); }
+/* Det valda aret: ett streck fran kurvan ned genom bada ytorna, med en knopp att dra i. */
+.streck { position: absolute; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 0 1px var(--surface); }
+.streck::before { content: ""; position: absolute; top: -8px; left: -7px; box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 3px solid var(--ink); }
 .prick { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent-2); border: 2px solid var(--surface); }
 .kurvaxel { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 6px; padding-top: 8px; border-top: 1px solid var(--divider); }
 
@@ -279,4 +298,13 @@ section.wrap.tat { padding-top: 0; }
 @media (forced-colors: active) {
   .temaval button { border: 1px solid ButtonText; }
   .temaval button[aria-pressed="true"], nav a[aria-current="page"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  /* SVG-fyllningar byts inte av webblasaren, och bakgrunder tas bort. */
+  #kurv-insatt { fill: GrayText; }
+  #kurv-ranta { fill: Highlight; }
+  #kurv-linje, #kurv-insattlinje { stroke: CanvasText; }
+  .insatt dt::before, .ranta dt::before, .streck, .streck::before { forced-color-adjust: none; border-color: CanvasText; }
+  .insatt dt::before { background: GrayText; }
+  .ranta dt::before { background: Highlight; }
+  .streck { background: CanvasText; box-shadow: 0 0 0 1px Canvas; }
+  .streck::before { background: Canvas; }
 }

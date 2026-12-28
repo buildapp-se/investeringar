@@ -7,6 +7,7 @@ import { ISK_2026, INFLATION } from './data.js';
 import { startvarden, skrivAdress, startaTema, foljFokus } from './gemensamt.js';
 import { numberOf, cellValue, orderedRows } from './sortera.js';
 import { startaFalt } from './gemensamt.js';
+import { arTillRantanStorst } from './avgifter.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
 const nb = s => s.replaceAll(' ', ' ');
 
@@ -274,7 +275,12 @@ provar('kurvans sista punkt ar slutvardet, forsta ar engangsbeloppet i dag', () 
   const s = { engangsinsattning: 10000, manadssparande: 2000, ar: 30, raknesats: 0.07 };
   const p = vardePerAr(s);
   assert.equal(p.length, 31);
-  assert.deepEqual(p[0], { ar: 0, varde: 10000 });
+  assert.deepEqual(p[0], { ar: 0, varde: 10000, insatt: 10000 });
+  for (const i of [7, 30]) {
+    const r = rantaPaRanta({ ...s, ar: i });
+    assert.equal(p[i].insatt, 10000 + 2000 * 12 * i);
+    assert.equal(p[i].varde - p[i].insatt, r.avkastning);
+  }
   assert.equal(p.at(-1).ar, 30);
   assert.equal(p.at(-1).varde, rantaPaRanta(s).slutvarde);
   assert.equal(p[7].varde, rantaPaRanta({ ...s, ar: 7 }).slutvarde);
@@ -296,6 +302,14 @@ provar('standardscenariot passerar 1 miljon efter knappt 20 ar', () => {
   assert.equal(arTillMal([{ ar: 0, varde: 0 }, { ar: 1, varde: 100 }, { ar: 2, varde: 100 }], 100), 1, 'exakt pa malet');
   assert.equal(arTillMal(p, 1e9), null, 'malet nas aldrig');
   assert.equal(arTillMal([{ ar: 0, varde: 2e6 }, { ar: 1, varde: 3e6 }], 1e6), null, 'redan over malet i dag');
+});
+
+provar('nar rantan gett mer an det insatta, och null nar det inte sker', () => {
+  const efter = (engangsinsattning, manadssparande, ar, raknesats) => arTillRantanStorst(vardePerAr({ engangsinsattning, manadssparande, ar, raknesats }));
+  assert.equal(efter(0, 2000, 30, 0.07).toFixed(2), '18.49');
+  assert.equal(efter(100000, 0, 30, 0.07).toFixed(2), '10.24');
+  assert.equal(efter(0, 2000, 30, 0.15).toFixed(2), '8.92');
+  for (const s of [[0, 2000, 15, 0.07], [0, 2000, 30, 0], [0, 2000, 30, -0.05], [0, 0, 30, 0.07]]) assert.equal(efter(...s), null, String(s));
 });
 
 provar('ISK-skatt: Handelsbankens rakneexempel for 2026', () => {
@@ -354,7 +368,7 @@ provar('sortering: kronor som tal, streck sist, ETF-gruppernas rubrikrader star 
 });
 
 provar('sidorna: "säljs ej" sorteras som tomt, och webblasaren fyller inte i falten sjalv', () => {
-  for (const [sida, antal] of [['index.html', 4], ['etf-belaning.html', 1]]) {
+  for (const [sida, antal] of [['index.html', 5], ['etf-belaning.html', 1]]) {
     const html = readFileSync(new URL(sida, import.meta.url), 'utf8');
     const celler = html.match(/<td[^>]*>[^<]*(<span[^>]*>)?säljs ej/g) ?? [];
     assert.ok(celler.length > 0 && celler.every(c => c.includes('data-sort-value=""')), `${sida}: ${celler}`);
