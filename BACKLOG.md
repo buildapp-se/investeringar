@@ -249,3 +249,13 @@ Avsiktliga fel i kopior av repot: 14 fel i siffror och texter (alla tester körd
 - De väntande siffrorna mot källa 2026-12-26: ISK 1,164 % och 300 000 kr för 2027 stämmer (Skatteverket, statslåneräntan 2,88 % hos Riksgälden). Antal innehav 977, 1 130, 817 och 1 428 stämmer (FI:s register 2026Q3). VFEA 23 länder stämmer (FTSE Russell 2026-11-30, Grekland ligger i Developed). Montrose 0,49 till 5,53 %, samma räntetabell som när grenen byggdes. Avanza, Nordnet och WEBN är inte omlästa.
 
 - [ ] `[P2]` **Den 1 januari 2027, inte före:** slå ihop `kvot3/2026-12-23-isk-2027` till `master` (Patriks ja 2026-12-26) och kontrollera att ISK-siffrorna för 2027 är live.
+
+## Kurvan 2026-12-29
+
+Vald efter jämförelse med åtta andra räknare. Headless Playwright mot `node server.mjs` lokalt, skriptet `%TEMP%\aifabriken-lanes\forska-investeringar\prov.mjs <bas-url>`.
+
+- [x] `[P2]` (byggt 2026-12-29, `f6a121c`, test i `test-avgifter.mjs` och `test-sidor.mjs`) Kurvan visade bara summan, och fördelningen mellan eget sparande och ränta stod bara för slutåret. Nu två färger, avläsning per år och meningen "Efter ungefär 18,5 år har räntan gett mer än du själv satt in." Standard: år 10 ger 344 038 kr (240 000 + 104 038), år 20 ger 1 020 812 kr (480 000 + 540 812). Mus och tangenter provade i Chromium, Firefox och WebKit, tryck i Chromium och WebKit, fingerdrag och lodrätt svep som rullar sidan bara i Chromium. Negativ avkastning, 0 %, 2,5, 1, 60 och 150 år, bara engångsbelopp: rätt slutvärde, ingen sidled-scroll vid 320, 393 och 1280 px. axe 0 i ljust och mörkt, tvingade färger och 200 % text sedda.
+- [ ] `[P3]` Dra i kurvan är inte provat på en riktig iPhone. Vid 320 px hoppar kurvan en rad när beloppet passerar cirka 1 miljard kr.
+- [ ] `[P3]` `[needs-triage]` Två scenarier ovanpå varandra i kurvan. Kräver en andra uppsättning fält och mer text, tvärt emot förenklingen 2026-09-24.
+- [ ] `[P3]` `[needs-triage]` Tabell med en rad per år. Samma uppgifter som kurvan nu ger, men lång på mobil.
+- [ ] `[P3]` `[needs-triage]` Växla hela kurvan till dagens pengar efter ISK-skatt. Slutvärdet finns redan som egen rad; tidigast efter ISK-bytet den 1 januari 2027.

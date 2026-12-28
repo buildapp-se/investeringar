@@ -4,7 +4,7 @@ status: active
 currentGoal: Omläggningen 2026-09-24 är byggd och publicerad. Nästa är Patriks genomläsning av sajten.
 nextAction: "Den 1 januari 2027, inte före: slå ihop kvot3/2026-12-23-isk-2027 (Patriks ja 2026-12-26) och kontrollera live. Därefter läser Patrik buildapp.se/investeringar och säger vad som ska bort eller flyttas."
 blockers: []
-reviewedAt: 2026-12-28
+reviewedAt: 2026-12-29
 ---
 
 **2026-11-04, förbättringsrunda (gren `claude/forbattringar-2026-11-04`, PR #1, mergad 2026-11-04).** Bara kod och markup, inga siffror eller fondtexter. (1) Mörkt tema: `--ink-3` `#787873` gav 3,67:1 mot korten, nu `#8f8f8a` (lägst 4,61:1). (2) De sex tabellhållarna har `tabindex="0"`, `role="region"` och etikett, så ETF-tabellen går att rulla med tangentbord på 390 px. (3) Grinden är `role="dialog"` med `aria-modal`, sidan bakom `inert` tills ordet är rätt; förut gick Skift+Tab in i den dolda sidan. (4) `site/og.png` från nya `og.source.html` i roten, og- och twitter-taggar på alla tre sidor, `favicon-32.png` som reserv, `server.mjs` serverar `.png` rätt. **Steg 4 återställt vid merge (revert 02c8405)**: delningsbild utan förhandsbild före lansering är ett inspelat beslut (audit-raden OG står kvar som n/a), så det står kvar tills Patrik säger annat. Reverten tar också bort `favicon-32.png` och png-typen i `server.mjs`, som låg i samma commit. Ångra med `git revert 02c8405`. **2026-11-05: återinfört på Patriks ja** (`git revert 02c8405`), eftersom sajten kan öppnas för fler senare; grinden och `noindex` är orörda. Verifierat lokalt: testerna (6 + 6 + självtest) gröna, axe 0 överträdelser på alla tre sidor vid 390 och 1280 px, ljust och mörkt, grind och sida. Inte mätt live.
@@ -301,3 +301,11 @@ reviewedAt: 2026-12-26. Worktree `C:\dev\_wt\investeringar-1226c`, gren `kvot/20
 - **Tas en fond bort från sajten** måste den också bort ur `URVAL` i `fi-fondinnehav.py`, annars blir måndagsjobbet rött.
 - **Väntar på Patrik:** `kvot/2026-12-23-belaningsrantor`, `kvot3/2026-12-23-innehav`, `kvot3/2026-12-23-isk-2027` och PR #4. Alla fyra går ihop med `master` och varandra, testerna gröna på resultatet. PR #5 ska stängas, inte mergas.
 - **Inte gjort:** Avanzas och Nordnets räntor är inte omlästa (villkoren förbjuder automatisk läsning), inte heller WEBN:s 46 länder. FI-jobbets nya steg är inte kört på GitHub.
+
+## Kurvan 2026-12-29 (Claude), klar
+
+reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229a`, gren `forska/2026-12-29`, pushad till `master`. Kurvan på startsidan i två färger med avläsning per år (`f6a121c`), se BACKLOG under Kurvan 2026-12-29 och CONTEXT avsnitt Sidorna.
+
+- **Val:** reglaget (`#kurv-val`) tar bara tangenter och skärmläsare, mus och finger läses av på ytan runt det. Skäl: Safari på iPhone ska enligt känt beteende bara låta en dra i själva knoppen (inte provat). Bildtexten säger "passerar sparandet 1 miljon kr" i stället för "det", eftersom meningen före byttes.
+- **ISK 2027:** `kvot3/2026-12-23-isk-2027` går fortfarande ihop utan krock (`git merge-tree`).
+- **Väntar på Patrik (smak):** färgerna och meningen om när räntan gett mer.
