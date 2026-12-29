@@ -7,7 +7,7 @@ import { ISK_2026, INFLATION } from './data.js';
 import { startvarden, skrivAdress, startaTema, foljFokus } from './gemensamt.js';
 import { numberOf, cellValue, orderedRows } from './sortera.js';
 import { startaFalt } from './gemensamt.js';
-import { arTillRantanStorst, etapper, skillnader } from './avgifter.js';
+import { arTillRantanStorst, etapper, skillnader, arTillBelopp } from './avgifter.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
 const nb = s => s.replaceAll(' ', ' ');
 
@@ -349,6 +349,34 @@ provar('skillnader: tva scenarier i hela kronor, i fast ordning, och eget plus r
   assert.throws(() => tal(2000, 0, NaN, 0.07), RangeError);
 });
 
+provar('eget mal: tiden till beloppet, 0 nar det redan finns och null nar det aldrig nas', () => {
+  const efter = (mal, manadssparande, engangsinsattning, raknesats) => arTillBelopp(mal, { engangsinsattning, manadssparande, ar: 30, raknesats });
+  for (const [facit, ...tal] of [
+    ['19.7748', 1e6, 2000, 0, 0.07], ['12.9739', 5e5, 2000, 0, 0.07], ['40.0802', 5e6, 2000, 0, 0.07],
+    ['6.4162', 1e6, 5000, 400000, 0.05], ['41.6667', 1e6, 2000, 0, 0], ['4.6990', 1e5, 2000, 0, -0.05],
+  ]) assert.equal(efter(...tal).toFixed(4), facit, String(tal));
+  assert.equal(efter(4e5, 2000, 400000, 0.07), 0, 'exakt engangsbeloppet');
+  assert.equal(efter(1e5, 0, 400000, -0.05), 0, 'mer an malet redan i dag');
+  for (const tal of [[1e6, 2000, 0, -0.05], [1e6, 0, 0, 0.07], [1e6, 0, 500000, -0.05], [1e6, 0, 500000, 0], [1e6, 1000, 500000, -0.05]]) assert.equal(efter(...tal), null, String(tal));
+  for (const mal of [0, -1, NaN, Infinity]) assert.throws(() => efter(mal, 2000, 0, 0.07), RangeError, String(mal));
+  assert.throws(() => arTillBelopp(1e6, { engangsinsattning: 0, manadssparande: 2000, ar: NaN, raknesats: 0.07 }), RangeError);
+});
+
+provar('eget mal: rantaPaRanta ar under malet manaden fore och over det manaden efter, eller aldrig dar', () => {
+  let nadda = 0;
+  for (const engangsinsattning of [0, 50000, 1234567]) for (const manadssparande of [0, 500, 2000, 100000]) for (const raknesats of [-0.05, 0, 0.005, 0.07, 0.15]) for (const mal of [1000, 1e5, 1e6, 1e8]) {
+    const s = { engangsinsattning, manadssparande, ar: 30, raknesats }, ar = arTillBelopp(mal, s), vid = `${mal} ${JSON.stringify(s)}`;
+    const varde = manad => manad < 1 ? engangsinsattning : rantaPaRanta({ ...s, ar: manad / 12 }).slutvarde;
+    if (ar === 0) assert.ok(engangsinsattning >= mal, vid);
+    else if (ar === null) for (const tid of [1, 30, 1000]) assert.ok(varde(tid * 12) < mal, vid);
+    else {
+      nadda++;
+      assert.ok(varde(Math.floor(ar * 12 - 1e-3)) < mal && varde(Math.ceil(ar * 12 + 1e-3)) > mal, vid);
+    }
+  }
+  assert.ok(nadda > 100, String(nadda));
+});
+
 provar('nar rantan gett mer an det insatta, och null nar det inte sker', () => {
   const efter = (engangsinsattning, manadssparande, ar, raknesats) => arTillRantanStorst(vardePerAr({ engangsinsattning, manadssparande, ar, raknesats }));
   assert.equal(efter(0, 2000, 30, 0.07).toFixed(2), '18.49');
@@ -413,7 +441,7 @@ provar('sortering: kronor som tal, streck sist, ETF-gruppernas rubrikrader star 
 });
 
 provar('sidorna: "säljs ej" sorteras som tomt, och webblasaren fyller inte i falten sjalv', () => {
-  for (const [sida, antal] of [['index.html', 5], ['etf-belaning.html', 1]]) {
+  for (const [sida, antal] of [['index.html', 6], ['etf-belaning.html', 1]]) {
     const html = readFileSync(new URL(sida, import.meta.url), 'utf8');
     const celler = html.match(/<td[^>]*>[^<]*(<span[^>]*>)?säljs ej/g) ?? [];
     assert.ok(celler.length > 0 && celler.every(c => c.includes('data-sort-value=""')), `${sida}: ${celler}`);

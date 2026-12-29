@@ -120,6 +120,13 @@ nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: va
 }
 .mening input.kort { width: 4.4em; }
 .mening input:hover { background: color-mix(in srgb, var(--accent-soft) 70%, var(--accent-2) 12%); }
+/* Svaret pa malet. Manrope: Newsreader i fetstil hade hamtat ett typsnitt till bara for det har. */
+.malsvar { margin-top: 8px; overflow-wrap: anywhere; }
+#mal-svar { font-size: clamp(17px, 2vw, 20px); line-height: 1.45; }
+#mal-svar strong { color: var(--accent-2); }
+#mal-manad { margin-top: 4px; color: var(--ink-2); }
+#mal-manad strong { color: var(--ink); }
+.malsvar .minst { margin-top: 4px; }
 .resultat { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 18px; margin-top: 22px; }
 .kort { background: var(--surface); border: 1px solid var(--divider); border-left: 3px solid var(--divider); padding: 22px 24px; }
 .kort .rubrik { font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-3); font-weight: 600; margin-bottom: 10px; }

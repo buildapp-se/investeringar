@@ -46,8 +46,8 @@
   window.sidanKlar = () => { klar = true; document.querySelector('.laddfel')?.remove(); };
 })();</script>
 <script type="module" blocking="render">
-import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, arTillRantanStorst, etapper, efterSkattOchInflation } from './avgifter.js';
-import { skillnader } from './avgifter.js';
+import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillRantanStorst, etapper, efterSkattOchInflation } from './avgifter.js';
+import { skillnader, arTillBelopp } from './avgifter.js';
 import { startaTema, foljFokus, startaFalt, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
 import { initSortable, sortable } from './sortera.js';
@@ -64,8 +64,8 @@ const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const antal = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const lank = (text, url) => url ? `<a href="${esc(url)}" rel="noopener">${esc(text)}</a>` : esc(text);
 
-const falt = ['manad', 'engang', 'ar', 'sats'];
-const STANDARD = { manad: 2000, engang: 0, ar: 30, sats: 7 };
+const falt = ['manad', 'engang', 'ar', 'sats', 'mal'];
+const STANDARD = { manad: 2000, engang: 0, ar: 30, sats: 7, mal: 1000000 };
 
 function rakna() {
   // Tomt falt ar en saknad uppgift, inte noll: tom procent raknade forut med 0 % och visade "0 kr".
@@ -86,20 +86,44 @@ function rakna() {
   } catch {
     for (const id of ['res-ar', 'res-insatt', 'res-ranta', 'res-slut']) document.getElementById(id).textContent = '–';
   }
-  ritaKurva(s);
+  ritaMal(s, v.mal);
+  ritaKurva(s, v.mal);
   ritaEtapper(s);
   // Raderna under rutorna: 5 ar eller kortare har inget att jamfora med, da kastar funktionen och raden doljs.
-  rad('vanta', () => { const k = kostnadAttVanta(s); return k > 0 ? ungefar(k) : null; });
-  rad('mal', () => {
-    const m = manadsbeloppForMal(1e6, s);
-    document.getElementById('res-mal-ar').textContent = v.ar.toLocaleString('sv-SE');
-    // Under 0,5 kr/man avrundas till "0 kr/man": da racker i praktiken det man har.
-    return m >= 0.5 ? ungefar(m, 10) + '/mån' : null;
+  rad('vanta', () => {
+    const k = kostnadAttVanta(s);
+    return k > 0 ? ungefar(k) : null;
   });
   rad('netto', () => ungefar(efterSkattOchInflation(s, ISK_2026, INFLATION)));
 }
 
-/** Besokarens eget scenario, punkterna som kurvan ritar, deras lage i procent av ytan och den valda andringen i ord. */
+/** Svaret under malet: nar det nas, och vad som racker i manaden. Alltid besokarens eget scenario, aldrig en vald andring. */
+function ritaMal(s, mal) {
+  const ruta = document.getElementById('mal-ruta'), manad = document.getElementById('mal-manad');
+  try {
+    const tid = arTillBelopp(mal, s), belopp = kronor(mal), ar = `${s.ar.toLocaleString('sv-SE')}\u00a0år`;
+    // I hela kronor, som rutan visar: skriver man av slutvardet som mal ska det nas.
+    const inom = tid !== null && (tid <= s.ar || Math.round(rantaPaRanta(s).slutvarde) >= mal);
+    const med = `Med ${(s.raknesats * 100).toLocaleString('sv-SE')}\u00a0% om året `;
+    const [fore, tal, efter] = tid === 0 ? ['Du har redan ', belopp, '.']
+      : tid === null ? ['Med de här talen når du ', `inte ${belopp}`, '.']
+      : !inom && tid > 100 ? [`${med}tar det `, 'mer än 100\u00a0år', ` att nå ${belopp}.`]
+      // "Först efter 30 år" bredvid "på 30 år behöver du" sager emot sig sjalvt nar det bara skiljer dagar.
+      : [`${med}når du ${belopp} ${inom ? '' : arText(tid) === ar ? 'strax ' : 'först '}efter `, arText(tid), '.'];
+    const text = { 'mal-fore': fore, 'mal-tal': tal, 'mal-efter': efter };
+    for (const id in text) document.getElementById(id).textContent = text[id];
+    // Under 0,5 kr/man avrundas till "0 kr/man": da racker i praktiken det man har. Oandligt under en halv manad.
+    const m = manadsbeloppForMal(mal, s);
+    manad.hidden = tid === 0 || !(m >= 0.5 && m < Infinity);
+    if (!manad.hidden) {
+      document.getElementById('mal-manad-text').textContent = inom ? `På ${ar} räcker det med ungefär ` : `För att nå dit på ${ar} behöver du spara ungefär `;
+      document.getElementById('mal-manad-tal').textContent = ungefar(m, 10) + '/mån';
+    }
+    ruta.hidden = false;
+  } catch { ruta.hidden = true; }
+}
+
+/** Besokarens eget scenario och mal, punkterna som kurvan ritar, deras lage i procent av ytan och den valda andringen i ord. */
 let kurva;
 
 /** Andringarna i skillnader(), i ord. Vald andring ritas i kurvan men sparas aldrig: allt annat pa sidan visar scenariot utan den. */
@@ -109,15 +133,15 @@ let vald = null;
 const arText = ar => ar < 1 / 12 ? 'mindre än en månad' : `${ar.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} år`;
 
 /** Kurvan under rutorna. SVG:n stracks till rutans bredd, darfor ligger prickar, streck och text i HTML. */
-function ritaKurva(s) {
+function ritaKurva(s, mal) {
   const fig = document.getElementById('kurva');
   try {
     // Vid negativ avkastning ar det insatta storre an vardet.
     const hogst = punkter => Math.max(...punkter.map(q => Math.max(q.varde, q.insatt)));
     const utan = vardePerAr(s);
     if (!(hogst(utan) > 0)) throw new RangeError('Inget att rita');
-    const andring = ritaSkillnader(s), { ar: slut } = andring?.scenario ?? s;
-    const p = andring ? vardePerAr(andring.scenario) : utan;
+    const andring = ritaSkillnader(s), ritat = andring?.scenario ?? s, slut = ritat.ar;
+    const p = andring ? vardePerAr(ritat) : utan;
     const max = hogst(p); // En andring ger aldrig mindre an scenariot utan den.
     if (!(max < Infinity)) throw new RangeError('Inget att rita');
     document.getElementById('kurv-slut').textContent = `${slut.toLocaleString('sv-SE')} år`;
@@ -132,19 +156,20 @@ function ritaKurva(s) {
     // Tva streck: en ljus kant under den streckade linjen, annars syns den inte pa bade gront och gratt.
     for (const id of ['kurv-utan-kant', 'kurv-utan']) rita(id, andring ? linje(q => q.varde, utan) : '');
     document.getElementById('kurv-utan-text').hidden = !andring;
-    const ar = arTillMal(p, 1e6), prick = document.getElementById('kurv-miljon');
-    prick.hidden = ar === null;
-    document.getElementById('kurv-miljon-text').hidden = ar === null;
-    if (ar !== null) {
-      prick.style.left = `${x(ar)}%`;
-      prick.style.top = `${y(1e6)}%`;
-      // Ett engangsbelopp strax under 1 miljon passerar inom dagar: "efter 0 ar" forut.
-      document.getElementById('kurv-miljon-ar').textContent = arText(ar);
+    // Tomt mal, eller ett som inte nas inom det som ritas, ger ingen prick.
+    const ar = mal > 0 ? arTillBelopp(mal, ritat) : null, prick = document.getElementById('kurv-mal');
+    prick.hidden = !(ar > 0 && Math.round(p.at(-1).varde) >= mal);
+    document.getElementById('kurv-mal-text').hidden = prick.hidden;
+    if (!prick.hidden) {
+      prick.style.left = `${x(Math.min(ar, slut))}%`;
+      prick.style.top = `${y(mal)}%`;
+      document.getElementById('kurv-mal-belopp').textContent = kronor(mal);
+      document.getElementById('kurv-mal-ar').textContent = arText(ar);
     }
     const om = arTillRantanStorst(p);
     document.getElementById('kurv-om-text').hidden = om === null;
     if (om !== null) document.getElementById('kurv-om-ar').textContent = (om < 1 / 12 ? '' : 'ungefär ') + arText(om);
-    kurva = { s, p, x, y, med: andring ? `, med ${ANDRINGAR[andring.id]}` : '' };
+    kurva = { s, mal, p, x, y, med: andring ? `, med ${ANDRINGAR[andring.id]}` : '' };
     document.getElementById('kurv-val').max = p.length - 1;
     valjAr(p.length - 1);
     fig.hidden = false;
@@ -182,7 +207,7 @@ function startaSkillnader() {
       vald = vald === id ? null : id;
       // Ett ar man dragit till star kvar, sa det gar att jamfora med och utan andringen. Slutaret foljer med.
       const i = Number(document.getElementById('kurv-val').value), ar = i < kurva.p.length - 1 ? kurva.p[i].ar : Infinity;
-      ritaKurva(kurva.s);
+      ritaKurva(kurva.s, kurva.mal);
       const senare = kurva.p.findIndex(q => q.ar >= ar);
       if (senare >= 0) valjAr(senare);
       // Bildtexten ovanfor kan fa en rad till: knappen ska ligga kvar under fingret.
@@ -324,6 +349,12 @@ sidanKlar();
       i <input id="ar" class="kort" type="number" autocomplete="off" min="1" max="60" step="1" value="30" aria-label="Antal år"> år,
       med <input id="sats" class="kort" type="number" autocomplete="off" min="0" max="15" step="0.5" value="7" aria-label="Avkastning i procent per år"> % om året.
     </p>
+    <p class="mening">Mitt mål är <input id="mal" class="lang" type="number" autocomplete="off" min="0" max="100000000" step="100000" value="1000000" aria-label="Sparmål i kronor"> kr.</p>
+    <div class="malsvar" id="mal-ruta" hidden>
+      <p id="mal-svar"><span id="mal-fore"></span><strong id="mal-tal"></strong><span id="mal-efter"></span></p>
+      <p id="mal-manad"><span id="mal-manad-text"></span><strong id="mal-manad-tal"></strong>.</p>
+      <p class="minst dampad">Före skatt och inflation.</p>
+    </div>
   </div>
 
   <div class="resultat">
@@ -354,11 +385,11 @@ sidanKlar();
     <div class="kurvyta" id="kurv-ram">
       <input type="range" id="kurv-val" autocomplete="off" min="0" step="1" aria-label="Välj år i kurvan">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path id="kurv-ranta"/><path id="kurv-insatt"/><path id="kurv-insattlinje"/><path id="kurv-linje"/><path id="kurv-utan-kant"/><path id="kurv-utan"/></svg>
-      <span class="prick" id="kurv-miljon" hidden></span>
+      <span class="prick" id="kurv-mal" hidden></span>
       <span class="streck" id="kurv-streck"></span>
     </div>
     <div class="kurvaxel minst dampad"><span>I dag</span><span id="kurv-slut"></span></div>
-    <figcaption class="minst dampad">Dra i kurvan för att se varje år.<span id="kurv-miljon-text" hidden> Vid pricken passerar sparandet 1&nbsp;miljon kr, efter <span id="kurv-miljon-ar"></span>.</span><span id="kurv-om-text" hidden> Efter <span id="kurv-om-ar"></span> har räntan gett mer än du själv satt in.</span><span id="kurv-utan-text" hidden> Den streckade linjen är ditt sparande utan ändringen.</span></figcaption>
+    <figcaption class="minst dampad">Dra i kurvan för att se varje år.<span id="kurv-mal-text" hidden> Vid pricken passerar sparandet <span id="kurv-mal-belopp"></span>, efter <span id="kurv-mal-ar"></span>.</span><span id="kurv-om-text" hidden> Efter <span id="kurv-om-ar"></span> har räntan gett mer än du själv satt in.</span><span id="kurv-utan-text" hidden> Den streckade linjen är ditt sparande utan ändringen.</span></figcaption>
   </figure>
   <div id="skillnad" role="group" aria-labelledby="skillnad-rubrik" hidden>
     <h2 id="skillnad-rubrik">Vad gör skillnad för dig?</h2>
@@ -374,7 +405,6 @@ sidanKlar();
     <ol id="etapp-lista"></ol>
   </div>
   <p class="rad" id="rad-vanta" hidden>Börjar du om 5&nbsp;år i stället har du ungefär <strong id="res-vanta"></strong> mindre vid samma tidpunkt.</p>
-  <p class="rad" id="rad-mal" hidden>För att ha 1&nbsp;miljon kr efter <span id="res-mal-ar"></span>&nbsp;år behöver du spara ungefär <strong id="res-mal"></strong>.</p>
   <p class="rad" id="rad-netto" hidden>Efter ISK-skatt och 2&nbsp;% inflation är det ungefär <strong id="res-netto"></strong> i dagens pengar.</p>
   <p class="minst dampad" style="margin-top:14px">Samma avkastning varje år, efter fondavgift. Skatten är räknad med 2026 års regler alla år: 1,065&nbsp;% på det som överstiger 300&nbsp;000&nbsp;kr. Verkligheten går upp och ner.</p>
 </section>

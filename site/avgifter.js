@@ -70,6 +70,27 @@ export function arTillMal(punkter, mal) {
 }
 
 /**
+ * Hur lang tid det tar att na ett belopp, oberoende av spartiden i scenariot. Samma manadsmodell som rantaPaRanta,
+ * lost for tiden som i etapper, men aven for noll och negativ avkastning. Bara for 12 perioder per ar.
+ * @param {number} mal kronor.
+ * @param {Scenario} scenario
+ * @returns {number | null} ar, 0 nar engangsbeloppet racker, null nar beloppet aldrig nas.
+ * @throws {RangeError} som rantaPaRanta, och nar malet inte ar ett andligt tal over noll.
+ */
+export function arTillBelopp(mal, scenario) {
+  rantaPaRanta(scenario);
+  if (!(mal > 0 && mal < Infinity)) throw new RangeError(`Malet maste vara over noll, fick ${mal}`);
+  const { engangsinsattning, manadssparande, raknesats } = scenario;
+  if (mal <= engangsinsattning) return 0;
+  const lnTillvaxt = Math.log1p(raknesats), tillvaxt = Math.expm1(lnTillvaxt / 12);
+  const motsvarar = manadssparande * (1 + tillvaxt) / tillvaxt; // Se etapper. Negativt vid negativ avkastning: taket som aldrig passeras.
+  const ar = tillvaxt === 0
+    ? (mal - engangsinsattning) / (12 * manadssparande)
+    : Math.log1p((mal - engangsinsattning) / (engangsinsattning + motsvarar)) / lnTillvaxt;
+  return ar > 0 && ar < Infinity ? ar : null;
+}
+
+/**
  * Nar rantan sammanlagt gett mer an du sjalv satt in: vardet ar dubbelt sa stort som det insatta.
  * Kvoten, inte varde - 2 x insatt: skillnaden ar noll redan i dag nar inget engangsbelopp finns.
  * @param {{ ar: number, varde: number, insatt: number }[]} punkter fran vardePerAr.

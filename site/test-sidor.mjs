@@ -65,7 +65,7 @@ try {
     const r = rantaPaRanta(scenario);
     assert.deepEqual(['res-insatt', 'res-ranta', 'res-slut', 'res-ar'].map(s.text), [kronor(r.insatt), kronor(r.avkastning), kronor(r.slutvarde), '20']);
     assert.equal(s.text('res-netto'), kronor(Math.round(efterSkattOchInflation(scenario, ISK, INFLATION) / 1000) * 1000));
-    assert.deepEqual(['kurva', 'rad-vanta', 'rad-mal', 'rad-netto'].map(s.dold), [false, false, false, false]);
+    assert.deepEqual(['kurva', 'rad-vanta', 'mal-ruta', 'rad-netto'].map(s.dold), [false, false, false, false]);
   });
   provar('startsidan: en rad per fond och robot, med plattformens avgift ovanpa fondens', () => {
     assert.equal(rader(s.html('fondrader')), FONDER.length);
@@ -113,7 +113,7 @@ try {
   s.skriv('ar', '');
   provar('startsidan: tomt falt ger streck, doljer kurvan och skriver inte over det sparade', () => {
     assert.deepEqual(['res-insatt', 'res-ranta', 'res-slut', 'res-ar'].map(s.text), ['–', '–', '–', '–']);
-    assert.deepEqual(['kurva', 'etapper', 'rad-vanta', 'rad-mal', 'rad-netto'].map(s.dold), [true, true, true, true, true]);
+    assert.deepEqual(['kurva', 'etapper', 'rad-vanta', 'mal-ruta', 'rad-netto'].map(s.dold), [true, true, true, true, true]);
     assert.equal(JSON.parse(s.lager.get('ranta')).ar, 4);
   });
 
@@ -135,12 +135,57 @@ try {
     }
   });
 
-  let adress = 0;
+  const malsvar = m => m.dold('mal-ruta') ? null : [['mal-fore', 'mal-tal', 'mal-efter'], ...m.dold('mal-manad') ? [] : [['mal-manad-text', 'mal-manad-tal']]].map(d => d.map(m.text).join('').replaceAll('\u00a0', ' '));
+  provar('startsidan: svaret pa det egna malet i varje lage', () => {
+    for (const [falt, ...facit] of [
+      [{}, 'Med 7 % om året når du 1 000 000 kr efter 19,8 år.', 'På 30 år räcker det med ungefär 850 kr/mån'],
+      [{ mal: 5e6 }, 'Med 7 % om året når du 5 000 000 kr först efter 40,1 år.', 'För att nå dit på 30 år behöver du spara ungefär 4 250 kr/mån'],
+      [{ mal: 2360000 }, 'Med 7 % om året når du 2 360 000 kr strax efter 30 år.', 'För att nå dit på 30 år behöver du spara ungefär 2 010 kr/mån'],
+      [{ manad: 10, sats: 2.5, mal: 1e6 }, 'Med 2,5 % om året tar det mer än 100 år att nå 1 000 000 kr.', 'För att nå dit på 30 år behöver du spara ungefär 1 870 kr/mån'],
+      [{ sats: -5 }, 'Med de här talen når du inte 1 000 000 kr.', 'För att nå dit på 30 år behöver du spara ungefär 5 450 kr/mån'],
+      [{ manad: 0 }, 'Med de här talen når du inte 1 000 000 kr.', 'För att nå dit på 30 år behöver du spara ungefär 850 kr/mån'],
+      [{ engang: 1e6 }, 'Du har redan 1 000 000 kr.'],
+      [{ engang: 999999 }, 'Med 7 % om året når du 1 000 000 kr efter mindre än en månad.'],
+      [{ ar: 1e8 }, 'Med 7 % om året når du 1 000 000 kr efter 19,8 år.'],
+    ]) {
+      Object.entries({ manad: 2000, engang: 0, ar: 30, sats: 7, mal: 1e6, ...falt }).forEach(([f, v]) => standard.skriv(f, String(v)));
+      assert.deepEqual(malsvar(standard), facit, JSON.stringify(falt));
+    }
+  });
+  provar('startsidan: slutvardet som mal nas pa slutaret, med pricken langst till hoger', () => {
+    Object.entries({ manad: 2000, engang: 0, ar: 30, sats: 7, mal: Math.round(rantaPaRanta({ engangsinsattning: 0, manadssparande: 2000, ar: 30, raknesats: 0.07 }).slutvarde) }).forEach(([f, v]) => standard.skriv(f, String(v)));
+    assert.ok(malsvar(standard)[0].endsWith(' kr efter 30 år.'), malsvar(standard)[0]);
+    assert.equal(standard.dold('kurv-mal'), false);
+  });
+  provar('startsidan: tomt, noll och negativt mal doljer bara svaret och pricken', () => {
+    const rutor = () => ['res-insatt', 'res-ranta', 'res-slut', 'res-netto', 'kurv-varde'].map(standard.text), fore = rutor(), sparat = standard.lager.get('ranta');
+    standard.skriv('mal', '');
+    assert.equal(standard.lager.get('ranta'), sparat, 'tomt mal sparas inte');
+    for (const mal of ['', '0', '-5']) {
+      standard.skriv('mal', mal);
+      assert.deepEqual(['mal-ruta', 'kurv-mal', 'kurv-mal-text', 'kurva', 'etapper', 'rad-vanta', 'rad-netto'].map(standard.dold), [true, true, true, false, false, false, false], mal);
+      assert.deepEqual(rutor(), fore);
+    }
+  });
+  const lankat = await oppna('index.html', '?manad=2000&engang=0&ar=30&sats=7&mal=2500000', { ranta: '{"mal":500000}' });
+  provar('startsidan: malet ur lanken vinner over det sparade, och en andring kan fora pricken in i kurvan', () => {
+    assert.equal(JSON.parse(lankat.lager.get('ranta')).mal, 2500000);
+    const fore = malsvar(lankat);
+    assert.ok(fore[0].startsWith('Med 7 % om året når du 2 500 000 kr först efter 30,'), fore[0]);
+    assert.equal(lankat.dold('kurv-mal'), true);
+    lankat.klicka('skillnad-ar');
+    assert.deepEqual([lankat.dold('kurv-mal'), lankat.text('kurv-mal-belopp')], [false, kronor(2500000)]);
+    assert.deepEqual(malsvar(lankat), fore);
+  });
+  const gammal = await oppna('index.html', '', { ranta: '{"manad":2000,"engang":0,"ar":30,"sats":7}' });
+  provar('startsidan: ett sparat scenario utan mal far 1 miljon kr', () => assert.equal(malsvar(gammal)[0], 'Med 7 % om året når du 1 000 000 kr efter 19,8 år.'));
+
+  let adress = 0, skriven = '';
   const t = await oppna('index.html', '?manad=2000&engang=0&ar=30&sats=7');
   const knappar = ['manad', 'engang', 'ar'], tryckta = () => knappar.filter(k => t.attr(`skillnad-${k}`, 'aria-pressed') === 'true');
   const punkter = i => t.attr(i, 'd').split(/[ML]/).slice(1).map(q => q.split(' ').map(Number));
   const bas = { engangsinsattning: 0, manadssparande: 2000, ar: 30, raknesats: 0.07 };
-  const opaverkat = () => [...['res-insatt', 'res-ranta', 'res-slut', 'res-ar', 'res-vanta', 'res-mal', 'res-netto', 'etapp-text'].map(t.text), t.html('etapp-lista'), t.lager.get('ranta')];
+  const opaverkat = () => [...['res-insatt', 'res-ranta', 'res-slut', 'res-ar', 'res-vanta', 'mal-fore', 'mal-tal', 'mal-efter', 'mal-manad-text', 'mal-manad-tal', 'res-netto', 'etapp-text'].map(t.text), t.html('etapp-lista'), t.lager.get('ranta')];
   provar('startsidan: tre andringar med belopp, stapel och uppdelning, ingen vald fran borjan', () => {
     assert.equal(t.dold('skillnad'), false);
     assert.deepEqual(tryckta(), []);
@@ -155,7 +200,7 @@ try {
     assert.ok(Math.abs(bredd[2] - 100) < 0.02 && bredd[1] < bredd[0] && bredd[0] < 60, String(bredd));
   });
   provar('startsidan: ett tryck ritar andringen mot en streckad linje, och ror inget annat', () => {
-    globalThis.history = { replaceState() { adress++; } };
+    globalThis.history = { replaceState(a, b, url) { adress++; skriven = url; } };
     const fore = opaverkat(), utan = t.attr('kurv-linje', 'd');
     for (const { id, scenario, mer } of skillnader(bas)) {
       t.klicka(`skillnad-${id}`);
@@ -169,7 +214,7 @@ try {
       assert.ok(Math.abs(x - 30 / scenario.ar * 100) < 0.01 && Math.abs(y - (100 - slut / (slut + mer) * 96)) < 0.01, `${id}: ${x} ${y}`);
     }
     t.klicka('skillnad-manad');
-    assert.equal(t.text('kurv-miljon-ar'), '17,4\u00a0år');
+    assert.equal(t.text('kurv-mal-ar'), '17,4\u00a0år');
     assert.deepEqual(opaverkat(), fore);
     t.klicka('skillnad-manad');
     assert.deepEqual([tryckta(), t.attr('kurv-linje', 'd'), t.attr('kurv-utan', 'd'), t.text('kurv-ar')], [[], utan, '', 'Efter 30\u00a0år']);
@@ -213,6 +258,7 @@ try {
   await new Promise(r => setTimeout(r, 300));
   provar('startsidan: adressen skrivs for falten, inte for tryck', () => {
     assert.equal(adress, 1);
+    assert.equal(new URLSearchParams(skriven).get('mal'), '1000000');
   });
 
   const e = await oppna('etf-belaning.html', '', { kapital: '300000' });
