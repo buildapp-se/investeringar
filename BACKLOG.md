@@ -320,3 +320,13 @@ En annan agent använde målet som besökare i Chromium och WebKit vid 393 och 1
 
 - [x] `[P2]` (rättad 2026-12-29, `6a99ced`, test i `test-sidor.mjs` sett falla) Tömde man målet och ändrade ett annat fält sparades ingenting: 5 000 kr/mån blev 2 000 igen efter omladdning, och en kopierad länk visade de gamla talen. Nu sparas de andra fälten, och det senast skrivna målet kommer tillbaka vid omladdning. Lika i båda motorerna och bredderna, före och efter.
 - Utan fynd: 144 scenarier per motor och bredd stämmer med en egen uträkning månad för månad, både tiden och månadsbeloppet. Klick och skriv, piltangent, mellanslag och decimalkomma i målet, noll, negativt och orimligt stora mål utan sidled-scroll, gamla och trasiga sparade värden, trasig länk, pricken med vald ändring. Inga externa anrop.
+
+## Om börsen halveras 2026-12-29
+
+Vald efter jämförelse med sju andra räknare: ingen av dem visade på de lästa sidorna ett börsfall i besökarens eget månadssparande. Headless Playwright mot `node server.mjs` lokalt, skriptet `%TEMP%\aifabriken-lanes\forska10-investeringar\prov.mjs <bas-url>`.
+
+- [x] `[P2]` (byggt 2026-12-29, test i `test-avgifter.mjs` och `test-sidor.mjs`, 15 avsiktliga fel alla fångade) Kurvan var helt jämn, och bara finstilt sa att verkligheten går upp och ner. Nu tre knappar direkt under den: standard ger 1 963 534 kr om börsen halveras efter 5 år, 1 488 929 kr efter 15 och 1 176 065 kr efter 30, mot 2 352 130 kr utan fall. Ett tryck ritar fallet, med tiden tillbaka: 2,3, 5,7 och 8,4 år. Beloppen och ett drag till år före, på och efter fallet stämmer med en egen loop månad för månad i Chromium, Firefox och WebKit vid 320, 393 och 1280 px. Kurvan och de tre knapparna syns ihop vid 393 x 852, knappen ligger kvar under fingret, Tab, Enter och mellanslag fungerar, adress, sparat, rutor och målsvar rörs inte. Fältens max, 0 %, 7,5 år och 200 % text: inget sticker ut ur rutan. axe 0 i ljust och mörkt, tvingade färger sedda.
+- [ ] `[P2]` `[needs-Patrik]` Rutan är 209 px hög vid 393 px och flyttar ned "Vad gör skillnad för dig?": från kurvans överkant till underkanten på "5 år till" är det nu 910 px, förut 683. Hela kurvan och den knappen ryms alltså inte längre ihop på 393 x 852. Ordningen mellan rutorna är smak.
+- [ ] `[P3]` Rutan är inte provad på en riktig iPhone eller med skärmläsare.
+- [ ] `[P3]` `[needs-triage]` ETF-tabellen som kort på mobil i stället för en tabell att rulla i sidled. Hör ihop med P2-punkten om tabellerna: vilka uppgifter som ska bort är Patriks val.
+- Också föreslaget, men står redan som `needs-triage` ovan: hela kurvan i dagens pengar efter skatt (Kurvan 2026-12-29), samma sparande på ett sparkonto (Staplarna 2026-12-29) och startålder 25, 35 och 45 (Skillnaden 2026-12-29).

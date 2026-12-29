@@ -147,7 +147,7 @@ nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: va
 .ranta dt::before { border-color: var(--accent-2); background: var(--accent-2); }
 /* Fingret drar i sidled langs kurvan, men uppat och nedat rullar sidan som vanligt och tva fingrar zoomar. */
 .kurvyta { position: relative; height: 170px; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; cursor: ew-resize; }
-.kurvyta svg { display: block; width: 100%; height: 100%; }
+.kurvyta svg { display: block; width: 100%; height: 100%; overflow: visible; } /* ett fall sista aret ritas i kanten */
 /* Reglaget ar for tangentbord och skarmlasare, ringen ritas runt kurvan. */
 #kurv-val { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 #kurv-val:focus-visible + svg { outline: 2px solid var(--accent-2); outline-offset: 5px; border-radius: 3px; }
@@ -166,12 +166,13 @@ nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: va
 .kurvaxel { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 6px; padding-top: 8px; border-top: 1px solid var(--divider); }
 
 /* Tre andringar att trycka pa. Hela raden ar knappen, staplarna har samma skala och samma farger som kurvan. */
-#skillnad { container-type: inline-size; margin: 18px 0 8px; padding-top: 18px; border-top: 1px solid var(--divider); }
-#skillnad h2 { font-size: 22px; line-height: 1.25; margin-bottom: 4px; }
-#skillnad p { font-size: 14px; margin-bottom: 10px; }
-#skillnad button { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; width: 100%; min-height: 44px; margin-top: 6px; padding: 9px 12px; font: inherit; font-size: 14px; line-height: 1.4; text-align: left; color: var(--ink); background: none; border: 1px solid var(--divider); cursor: pointer; }
-#skillnad button:hover { border-color: var(--ink-3); }
-#skillnad button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-2); }
+#skillnad { container-type: inline-size; }
+#skillnad, #borsfall { margin: 18px 0 8px; padding-top: 18px; border-top: 1px solid var(--divider); }
+#skillnad h2, #borsfall h2 { font-size: 22px; line-height: 1.25; margin-bottom: 4px; }
+#skillnad p, #borsfall p { font-size: 14px; margin-bottom: 10px; }
+#skillnad button, #borsfall button { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; width: 100%; min-height: 44px; margin-top: 6px; padding: 9px 12px; font: inherit; font-size: 14px; line-height: 1.4; text-align: left; color: var(--ink); background: none; border: 1px solid var(--divider); cursor: pointer; }
+#skillnad button:hover, #borsfall button:hover { border-color: var(--ink-3); }
+#skillnad button[aria-pressed="true"], #borsfall button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-2); }
 .vad { flex: 1 1 11em; display: flex; align-items: center; gap: 7px; }
 /* Ringen fylls nar andringen visas. Kantlinje, inte bakgrund: den finns kvar i tvingade farger. */
 .vad::before { content: ""; flex: none; box-sizing: border-box; width: 15px; height: 15px; border: 1px solid var(--ink-3); border-radius: 50%; }
@@ -188,6 +189,15 @@ nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: va
   #skillnad strong { text-align: right; }
   .hur { grid-column: 3; }
 }
+
+/* Tre borsfall i bredd nar den langsta texten far plats i en tredjedel (ett tecken ar 0,505 em, 48 px ar luft), annars alla under varandra:
+   basen blir da enormt stor i stallet for negativ. Aldrig tva plus en. */
+#fall-knappar { display: flex; flex-wrap: wrap; gap: 6px; }
+#borsfall button { flex: 1 1 calc((var(--tecken) * 1.515em + 48px - 100%) * 999); max-width: 100%; justify-content: space-between; gap: 0 8px; margin: 0; padding: 7px 5px; }
+#borsfall .vad { flex: none; gap: 5px; font-size: 13px; }
+#borsfall strong { overflow-wrap: anywhere; }
+#borsfall #fall-text { margin: 8px 0 4px; }
+#borsfall .minst { font-size: 12px; margin: 0; }
 
 /* Staplarna under kurvan: tiden star intill spannet, sa alla staplar borjar pa samma kant. */
 #etapper { padding-bottom: 22px; overflow-wrap: anywhere; }

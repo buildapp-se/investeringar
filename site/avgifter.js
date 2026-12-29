@@ -144,6 +144,29 @@ export function skillnader(scenario) {
 }
 
 /**
+ * Samma scenario om borsen halveras en gang: tidigt, halvvags eller sista aret. Ett raknexempel, ingen prognos.
+ * Vardet halveras pa en punkt i vardePerAr och vaxer sedan som forut, med samma manadssparande.
+ * @param {Scenario} scenario
+ * @returns {{ id: string, ar: number, fore: number, efter: number, slut: number, mindre: number, tillbaka: number | null,
+ *   sedan: Scenario, punkter: { ar: number, varde: number, insatt: number }[] }[] | null} tillbaka ar ar fran fallet
+ *   tills vardet ar uppe i fore igen, null nar det aldrig sker. sedan ar scenariot fran fallet. punkter har en punkt
+ *   per ar som vardePerAr, med vardet efter fallet pa fallaret. null under tre punkter: da ar aren inte olika.
+ * @throws {RangeError} som rantaPaRanta, och nar det inte finns nagot varde att halvera.
+ */
+export function borsfall(scenario) {
+  const utan = vardePerAr(scenario), n = utan.length - 1;
+  if (n < 3) return null;
+  const manader = ar => Math.round(ar * 12); // Hela manader som i rantaPaRanta, annars kan tiden fore och efter fallet bli en manad for lang.
+  return [['tidigt', Math.round(n / 6)], ['mitten', Math.round(n / 2)], ['sist', n]].map(([id, k]) => {
+    const { ar, varde: fore } = utan[k], efter = fore / 2, sedan = { ...scenario, engangsinsattning: efter };
+    const punkter = utan.map((q, i) => i < k ? q
+      : { ...q, varde: i === k ? efter : rantaPaRanta({ ...sedan, ar: (manader(q.ar) - manader(ar)) / 12 }).slutvarde });
+    const slut = punkter[n].varde;
+    return { id, ar, fore, efter, slut, mindre: utan[n].varde - slut, tillbaka: arTillBelopp(fore, sedan), sedan, punkter };
+  });
+}
+
+/**
  * Arets skatt pa ett investeringssparkonto. Kapitalunderlaget ar vardet vid ingangen av
  * varje kvartal plus arets insattningar, delat med fyra.
  * @param {number[]} kvartalsvarden vardet 1 januari, 1 april, 1 juli och 1 oktober.

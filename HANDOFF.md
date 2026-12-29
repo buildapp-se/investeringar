@@ -360,3 +360,13 @@ reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229x`, gren `forska8
 reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229xr`, gren `forska8-prov/2026-12-29`, pushad till `master`. Granskning av `3eec19d` och `2514cbb` av en annan agent än den som byggde: hela diffen läst, inget beroende, externt anrop eller CI-ändring. Ett fel rättat (tomt mål stoppade sparandet av de andra fälten), se BACKLOG under Eget sparmål provat 2026-12-29.
 
 - **Inte provat:** riktig iPhone och skärmläsare.
+
+## Om börsen halveras 2026-12-29 (Claude), klar
+
+reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229n`, gren `forska10/2026-12-29`, pushad till `master`. Rutan "Om börsen halveras" direkt under kurvan (`borsfall` i `avgifter.js`, `ritaFall` och `arMedFall` i `index.html`), se BACKLOG under Om börsen halveras 2026-12-29 och CONTEXT avsnitt Sidorna.
+
+- **Val:** den streckade linjen börjar vid fallet, eftersom linjerna är lika fram till dess. Raden med vad fallet kostar står under knapparna, så de inte flyttar sig när den blir längre. Knapparna står alla tre i bredd eller alla under varandra, styrt av längsta texten (`--tecken`).
+- **Inte samma sak som det avvisade förslaget** om historiens sämsta och bästa perioder: ingen historisk serie, bara ett räkneexempel och en källa för hur stort ett fall kan bli.
+- **ISK 2027:** `kvot3/2026-12-23-isk-2027` går fortfarande ihop utan krock (`git merge-tree`).
+- **Väntar på Patrik (smak):** rubrikens ton, och om rutan ska ligga före eller efter "Vad gör skillnad för dig?".
+- **Inte provat:** riktig iPhone och skärmläsare.

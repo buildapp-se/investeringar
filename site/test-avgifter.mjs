@@ -7,7 +7,7 @@ import { ISK_2026, INFLATION } from './data.js';
 import { startvarden, skrivAdress, startaTema, foljFokus } from './gemensamt.js';
 import { numberOf, cellValue, orderedRows } from './sortera.js';
 import { startaFalt } from './gemensamt.js';
-import { arTillRantanStorst, etapper, skillnader, arTillBelopp } from './avgifter.js';
+import { arTillRantanStorst, etapper, skillnader, borsfall, arTillBelopp } from './avgifter.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
 const nb = s => s.replaceAll(' ', ' ');
 
@@ -347,6 +347,35 @@ provar('skillnader: tva scenarier i hela kronor, i fast ordning, och eget plus r
   }
   assert.equal(tal(0, 100000, 10, 0.05)[2].insatt, 0, '5 ar till utan manadssparande: inget eget');
   assert.throws(() => tal(2000, 0, NaN, 0.07), RangeError);
+});
+
+provar('borsfall: samma slutvarde, forlust och atertagen tid som en egen loop manad for manad', () => {
+  for (const [engangsinsattning, manadssparande, ar, raknesats] of [[0, 2000, 30, 0.07], [50000, 500, 10, 0.05], [100000, 0, 40, 0.07], [0, 1000, 3, 0], [20000, 3000, 7.5, 0.1], [0, 2000, 3.5, 0.07], [0, 2000, 150, 0.03]]) {
+    const s = { engangsinsattning, manadssparande, ar, raknesats }, n = Math.min(Math.ceil(ar), 100), t = (1 + raknesats) ** (1 / 12) - 1;
+    const loop = fallManad => { let k = engangsinsattning, fore; for (let m = 1; m <= Math.round(ar * 12); m++) { k = (k + manadssparande) * (1 + t); if (m === fallManad) { fore = k; k /= 2; } } return { slut: k, fore }; };
+    const fall = borsfall(s), nara = (a, b) => assert.ok(Math.abs(a - b) <= 1e-7 * Math.max(1, b), `${JSON.stringify(s)}: ${a} mot ${b}`);
+    assert.deepEqual(fall.map(f => f.ar), [Math.round(n / 6), Math.round(n / 2), n].map(k => ar * k / n));
+    for (const f of fall) {
+      const facit = loop(Math.round(f.ar * 12));
+      nara(f.fore, facit.fore); nara(f.efter, facit.fore / 2); nara(f.slut, facit.slut); nara(f.mindre, loop(0).slut - facit.slut);
+      assert.equal(f.punkter.length, n + 1);
+      assert.equal(f.punkter.at(-1).varde, f.slut);
+      if (f.tillbaka === null) continue;
+      const vid = m => rantaPaRanta({ ...f.sedan, ar: m / 12 }).slutvarde, manad = Math.ceil(f.tillbaka * 12 - 1e-6);
+      assert.ok(vid(manad) >= f.fore * (1 - 1e-9) && (manad === 1 || vid(manad - 1) < f.fore), `tillbaka ${f.tillbaka}`);
+    }
+    const [a, b, c] = fall.map(f => f.mindre);
+    if (manadssparande) assert.ok(a < b && b < c, `${a} ${b} ${c}`); else { nara(a, b); nara(b, c); }
+  }
+});
+
+provar('borsfall: null under tre ar och nar vardet aldrig kommer tillbaka, kastar som rantaPaRanta', () => {
+  const s = { engangsinsattning: 1000, manadssparande: 0, ar: 3, raknesats: 0 };
+  assert.deepEqual(borsfall(s).map(f => [f.ar, f.tillbaka]), [[1, null], [2, null], [3, null]]);
+  assert.equal(borsfall({ ...s, ar: 2 }), null);
+  assert.equal(borsfall({ ...s, ar: 1 }), null);
+  assert.throws(() => borsfall({ ...s, ar: 0 }), RangeError);
+  assert.throws(() => borsfall({ ...s, engangsinsattning: 0 }), RangeError);
 });
 
 provar('eget mal: tiden till beloppet, 0 nar det redan finns och null nar det aldrig nas', () => {

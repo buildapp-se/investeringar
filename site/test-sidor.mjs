@@ -4,7 +4,7 @@
 
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { rantaPaRanta, kronor, procent, efterSkattOchInflation, etapper, skillnader } from './avgifter.js';
+import { rantaPaRanta, kronor, procent, efterSkattOchInflation, etapper, skillnader, borsfall } from './avgifter.js';
 import { maxLan } from './belaning.js';
 import { BELANING, BELANINGSVARDE, ETFER, FONDER, ROBOTAR, INFLATION } from './data.js';
 import * as data from './data.js';
@@ -188,6 +188,7 @@ try {
   provar('startsidan: ett sparat scenario utan mal far 1 miljon kr', () => assert.equal(malsvar(gammal)[0], 'Med 7 % om året når du 1 000 000 kr efter 19,8 år.'));
 
   let adress = 0, skriven = '';
+  const visatT = () => ['kurv-ar', 'kurv-varde'].map(t.text);
   const t = await oppna('index.html', '?manad=2000&engang=0&ar=30&sats=7');
   const knappar = ['manad', 'engang', 'ar'], tryckta = () => knappar.filter(k => t.attr(`skillnad-${k}`, 'aria-pressed') === 'true');
   const punkter = i => t.attr(i, 'd').split(/[ML]/).slice(1).map(q => q.split(' ').map(Number));
@@ -261,6 +262,92 @@ try {
     t.skriv('sats', '7');
     t.skriv('ar', '1e8');
     assert.equal(t.dold('kurva'), true);
+  });
+
+  const FALL = ['tidigt', 'mitten', 'sist'], valda = () => [...knappar, ...FALL].filter(k => t.attr(`skillnad-${k}`, 'aria-pressed') === 'true');
+  const satt = falt => Object.entries({ manad: 2000, engang: 0, ar: 30, sats: 7, mal: 1e6, ...falt }).forEach(([f, v]) => t.skriv(f, String(v)));
+  const falltext = () => t.text('fall-text').replaceAll('\u00a0', ' ');
+  t.klicka('skillnad-ar'); // Vald sedan proven ovan.
+  satt({});
+  provar('startsidan: tre borsfall med beloppet vid spartidens slut, inget valt fran borjan', () => {
+    assert.deepEqual([t.dold('borsfall'), valda(), t.text('fall-ar')], [false, [], '30\u00a0år']);
+    assert.deepEqual(borsfall(bas).map(f => f.ar), [5, 15, 30]);
+    borsfall(bas).forEach(f => assert.ok(t.html(`skillnad-${f.id}`).includes(`efter ${f.ar}\u00a0år</span> <strong>${kronor(f.slut)}</strong>`), t.html(`skillnad-${f.id}`)));
+    assert.equal(falltext(), 'Ett tidigt fall kostar minst. Tryck för att se det.');
+  });
+  provar('startsidan: ett tryck ritar fallet lodratt, ett till ger exakt samma kurva som forut', () => {
+    const linjer = () => ['kurv-ranta', 'kurv-insatt', 'kurv-insattlinje', 'kurv-linje', 'kurv-utan', 'kurv-utan-kant'].map(i => t.attr(i, 'd')), text = () => ['kurv-mal-text', 'kurv-om-text', 'kurv-utan-text'].map(t.dold);
+    const fore = opaverkat(), kurvan = [linjer(), text(), visatT()], slut = rantaPaRanta(bas).slutvarde, max = slut;
+    for (const f of borsfall(bas)) {
+      t.klicka(`skillnad-${f.id}`);
+      assert.deepEqual(valda(), [f.id]);
+      assert.deepEqual(visatT(), [`Efter 30\u00a0år, med börsfall efter ${f.ar}\u00a0år`, kronor(f.slut)]);
+      const y = v => (100 - v / max * 96).toFixed(2), x = (f.ar / 30 * 100).toFixed(2);
+      assert.ok(t.attr('kurv-linje', 'd').includes(`L${x} ${y(f.fore)}L${x} ${y(f.efter)}`), t.attr('kurv-linje', 'd'));
+      assert.equal(punkter('kurv-linje').length, 32);
+      // Streckat fran fallet till slutvardet utan fall. Faller borsen sista aret finns inget kvar att strecka.
+      assert.deepEqual([punkter('kurv-utan')[0], punkter('kurv-utan').at(-1)], [[Number(x), Number(y(f.fore))], [100, Number(y(slut))]]);
+      assert.deepEqual([t.dold('kurv-utan-text'), t.text('kurv-utan-vad'), t.dold('kurv-om-text')], [f.id === 'sist', 'fallet', true]);
+      assert.ok(falltext().startsWith(`${kronor(f.mindre)} mindre än utan fallet. Fortsätter du likadant är du tillbaka på ${kronor(f.fore)} efter `.replaceAll('\u00a0', ' ')), falltext());
+      t.skriv('kurv-val', String(f.ar));
+      assert.equal(t.text('kurv-varde'), kronor(f.efter));
+      t.skriv('kurv-val', String(f.ar - 1));
+      assert.equal(t.text('kurv-varde'), kronor(rantaPaRanta({ ...bas, ar: f.ar - 1 }).slutvarde));
+      t.skriv('kurv-val', '30');
+    }
+    assert.deepEqual(opaverkat(), fore);
+    t.klicka('skillnad-sist');
+    assert.deepEqual([valda(), linjer(), text(), visatT()], [[], ...kurvan]);
+  });
+  provar('startsidan: tiden tillbaka och pricken for malet, fore och efter fallet', () => {
+    for (const [id, tid, mal] of [['tidigt', '2,3', '22,1'], ['mitten', '5,7', '25,4'], ['sist', '8,4', '19,8']]) {
+      t.klicka(`skillnad-${id}`);
+      assert.ok(falltext().endsWith(` efter ${tid} år.`), falltext());
+      assert.deepEqual([t.dold('kurv-mal'), t.text('kurv-mal-ar')], [false, `${mal}\u00a0år`]);
+    }
+    // Malet nas inte efter fallet, passeras exakt pa fallaret, och ligger over allt.
+    for (const [mal, id, dold] of [[2e6, 'mitten', true], [Math.round(rantaPaRanta(bas).slutvarde), 'sist', false], [3e6, 'sist', true]]) {
+      t.skriv('mal', String(mal));
+      if (valda()[0] !== id) t.klicka(`skillnad-${id}`);
+      assert.equal(t.dold('kurv-mal'), dold, `${mal} ${id}`);
+    }
+    t.klicka(`skillnad-${valda()[0]}`);
+    satt({});
+  });
+  provar('startsidan: bara en av de sex knapparna ar vald', () => {
+    t.klicka('skillnad-manad');
+    t.klicka('skillnad-tidigt');
+    assert.deepEqual([valda(), t.text('kurv-slut')], [['tidigt'], '30\u00a0år']);
+    t.klicka('skillnad-ar');
+    assert.deepEqual([valda(), t.text('kurv-slut'), t.text('kurv-utan-vad')], [['ar'], '35\u00a0år', 'ändringen']);
+    t.klicka('skillnad-ar');
+  });
+  provar('startsidan: borsfallen utan manadssparande, utan ranta, vid kort tid, negativ ranta och tomt falt', () => {
+    satt({ manad: 0, engang: 100000 });
+    assert.equal(falltext(), 'Utan månadssparande spelar det ingen roll när fallet kommer.');
+    assert.equal(new Set(FALL.map(i => t.html(`skillnad-${i}`).match(/<strong>.*/)[0])).size, 1);
+    t.klicka('skillnad-mitten');
+    t.skriv('sats', '0');
+    assert.equal(falltext(), '50 000 kr mindre än utan fallet.');
+    t.skriv('sats', '0.1');
+    assert.ok(falltext().endsWith(' efter mer än 100 år.'), falltext());
+    for (const falt of [{ sats: -5 }, { ar: 2 }, { ar: 1 }]) {
+      satt(falt);
+      assert.deepEqual([t.dold('borsfall'), t.dold('kurva'), t.attr('kurv-utan', 'd'), t.text('kurv-ar').includes('börsfall')], [true, false, '', false], JSON.stringify(falt));
+    }
+    t.skriv('ar', '');
+    satt({ ar: 10 });
+    assert.deepEqual([valda(), t.text('kurv-ar')], [['mitten'], 'Efter 10\u00a0år, med börsfall efter 5\u00a0år']);
+    satt({ ar: 7.5 });
+    assert.equal(t.text('kurv-ar'), 'Efter 7,5\u00a0år, med börsfall efter 3,8\u00a0år');
+    satt({ ar: 150 });
+    assert.equal(t.text('kurv-ar'), 'Efter 150\u00a0år, med börsfall efter 75\u00a0år');
+    // Borsen faller tidigt: vardet kan ligga under det insatta, da ar rantan negativ.
+    satt({ ar: 6 });
+    t.klicka('skillnad-tidigt');
+    t.skriv('kurv-val', '1');
+    assert.ok(t.text('kurv-gav').startsWith('-'), t.text('kurv-gav'));
+    t.klicka('skillnad-tidigt');
   });
   await new Promise(r => setTimeout(r, 300));
   provar('startsidan: adressen skrivs for falten, inte for tryck', () => {
