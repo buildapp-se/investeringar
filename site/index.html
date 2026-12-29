@@ -66,14 +66,18 @@ const lank = (text, url) => url ? `<a href="${esc(url)}" rel="noopener">${esc(te
 
 const falt = ['manad', 'engang', 'ar', 'sats', 'mal'];
 const STANDARD = { manad: 2000, engang: 0, ar: 30, sats: 7, mal: 1000000 };
+let senasteMal;
 
 function rakna() {
   // Tomt falt ar en saknad uppgift, inte noll: tom procent raknade forut med 0 % och visade "0 kr".
   const v = Object.fromEntries(falt.map(f => { const t = document.getElementById(f).value; return [f, t === '' ? NaN : Number(t)]; }));
-  if (Object.values(v).every(Number.isFinite)) {
-    try { localStorage.setItem('ranta', JSON.stringify(v)); } catch {}
+  if (Number.isFinite(v.mal)) senasteMal = v.mal;
+  // Tomt mal hindrar inte rakningen, sa de andra falten sparas anda, med det senaste malet.
+  const spara = { ...v, mal: senasteMal };
+  if (Object.values(spara).every(Number.isFinite)) {
+    try { localStorage.setItem('ranta', JSON.stringify(spara)); } catch {}
     // Adressen bar scenariot, sa en kopierad lank visar samma rakning.
-    skrivAdress(v);
+    skrivAdress(spara);
   }
   const s = { engangsinsattning: v.engang, manadssparande: v.manad, ar: v.ar, raknesats: v.sats / 100 };
   try {

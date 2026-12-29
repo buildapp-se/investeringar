@@ -168,6 +168,12 @@ try {
       assert.deepEqual(rutor(), fore);
     }
   });
+  provar('startsidan: med tomt mal sparas de andra falten, och senaste malet star kvar', () => {
+    standard.skriv('mal', '750000');
+    standard.skriv('mal', '');
+    standard.skriv('manad', '5000');
+    assert.deepEqual(JSON.parse(standard.lager.get('ranta')), { manad: 5000, engang: 0, ar: 30, sats: 7, mal: 750000 });
+  });
   const lankat = await oppna('index.html', '?manad=2000&engang=0&ar=30&sats=7&mal=2500000', { ranta: '{"mal":500000}' });
   provar('startsidan: malet ur lanken vinner over det sparade, och en andring kan fora pricken in i kurvan', () => {
     assert.equal(JSON.parse(lankat.lager.get('ranta')).mal, 2500000);
