@@ -153,7 +153,34 @@ nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: va
 .streck { position: absolute; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 0 1px var(--surface); }
 .streck::before { content: ""; position: absolute; top: -8px; left: -7px; box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 3px solid var(--ink); }
 .prick { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent-2); border: 2px solid var(--surface); }
+/* Sparandet utan den valda andringen. Kanten under gor strecken synliga pa bade gront och gratt. */
+#kurv-utan-kant, #kurv-utan { fill: none; stroke: var(--surface); stroke-width: 5; vector-effect: non-scaling-stroke; }
+#kurv-utan { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; }
 .kurvaxel { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 6px; padding-top: 8px; border-top: 1px solid var(--divider); }
+
+/* Tre andringar att trycka pa. Hela raden ar knappen, staplarna har samma skala och samma farger som kurvan. */
+#skillnad { container-type: inline-size; margin: 18px 0 8px; padding-top: 18px; border-top: 1px solid var(--divider); }
+#skillnad h2 { font-size: 22px; line-height: 1.25; margin-bottom: 4px; }
+#skillnad p { font-size: 14px; margin-bottom: 10px; }
+#skillnad button { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; width: 100%; min-height: 44px; margin-top: 6px; padding: 9px 12px; font: inherit; font-size: 14px; line-height: 1.4; text-align: left; color: var(--ink); background: none; border: 1px solid var(--divider); cursor: pointer; }
+#skillnad button:hover { border-color: var(--ink-3); }
+#skillnad button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-2); }
+.vad { flex: 1 1 11em; display: flex; align-items: center; gap: 7px; }
+/* Ringen fylls nar andringen visas. Kantlinje, inte bakgrund: den finns kvar i tvingade farger. */
+.vad::before { content: ""; flex: none; box-sizing: border-box; width: 15px; height: 15px; border: 1px solid var(--ink-3); border-radius: 50%; }
+[aria-pressed="true"] > .vad::before { border: 5px solid var(--accent-2); }
+#skillnad strong { font-size: 16px; overflow-wrap: anywhere; }
+.delar { flex: 0 0 100%; display: flex; height: 12px; }
+.delar span { box-sizing: border-box; min-width: 2px; }
+.du { background: var(--insatt); border: 1px solid var(--ink-3); }
+.gav { background: var(--accent-2); }
+.hur { flex: 0 0 100%; font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+/* em mot rutans bredd, inte skarmens: vid 701 px och 200 % text far tre spalter inte plats. */
+@container (min-width: 38em) {
+  #skillnad button { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 8em) minmax(0, 1fr); gap: 5px 20px; }
+  #skillnad strong { text-align: right; }
+  .hur { grid-column: 3; }
+}
 
 /* Staplarna under kurvan: tiden star intill spannet, sa alla staplar borjar pa samma kant. */
 #etapper { padding-bottom: 22px; overflow-wrap: anywhere; }
@@ -313,10 +340,11 @@ section.wrap.tat { padding-top: 0; }
   /* SVG-fyllningar byts inte av webblasaren, och bakgrunder tas bort. */
   #kurv-insatt { fill: GrayText; }
   #kurv-ranta { fill: Highlight; }
-  #kurv-linje, #kurv-insattlinje { stroke: CanvasText; }
-  .insatt dt::before, .ranta dt::before, .streck, .streck::before, .stapel { forced-color-adjust: none; border-color: CanvasText; }
-  .insatt dt::before { background: GrayText; }
-  .ranta dt::before, .stapel { background: Highlight; }
+  #kurv-linje, #kurv-insattlinje, #kurv-utan { stroke: CanvasText; }
+  #kurv-utan-kant { stroke: Canvas; }
+  .insatt dt::before, .ranta dt::before, .streck, .streck::before, .stapel, .delar span { forced-color-adjust: none; border-color: CanvasText; }
+  .insatt dt::before, .du { background: GrayText; }
+  .ranta dt::before, .stapel, .gav { background: Highlight; }
   .streck { background: CanvasText; box-shadow: 0 0 0 1px Canvas; }
   .streck::before { background: Canvas; }
 }

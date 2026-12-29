@@ -4,7 +4,7 @@
 
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { rantaPaRanta, kronor, procent, efterSkattOchInflation, etapper } from './avgifter.js';
+import { rantaPaRanta, kronor, procent, efterSkattOchInflation, etapper, skillnader } from './avgifter.js';
 import { maxLan } from './belaning.js';
 import { BELANING, BELANINGSVARDE, ETFER, FONDER, ROBOTAR, INFLATION } from './data.js';
 import * as data from './data.js';
@@ -33,6 +33,7 @@ async function oppna(sida, sok = '', sparat = {}) {
   globalThis.location = { search: sok, hash: '' };
   globalThis.history = { replaceState() {} };
   globalThis.addEventListener = () => {};
+  globalThis.scrollBy = () => {};
   globalThis.document = {
     documentElement: { dataset: {}, classList: { remove() {} } },
     getElementById: id, querySelector: () => null, querySelectorAll: () => [], addEventListener() {},
@@ -46,6 +47,7 @@ async function oppna(sida, sok = '', sparat = {}) {
   assert.ok(klar, `${sida}: sidanKlar() kordes aldrig`);
   return { text: i => id(i).textContent, html: i => id(i).innerHTML, dold: i => id(i).hidden, attr: (i, n) => id(i).attr[n], fangad: i => id(i).fangad, lager,
     pekare: (i, typ, clientX) => id(i).lyssnare[typ]({ clientX, pointerId: 7 }),
+    klicka: i => id(i).lyssnare.click(),
     skriv: (i, v) => { id(i).value = v; id(i).lyssnare.input(); } };
 }
 const rader = (html, markor = '<tr') => html.split(markor).length - 1;
@@ -124,6 +126,80 @@ try {
     assert.equal(standard.dold('etapper'), false);
     standard.skriv('sats', '0');
     assert.equal(standard.dold('etapper'), true);
+  });
+
+  provar('startsidan: staplarna doljs nar sista steget tar mer an halften sa lang tid som det forsta', () => {
+    for (const [manad, engang, ar, sats, dold] of [[2000, 0, 30, 7, false], [2000, 0, 15, 7, false], [2000, 0, 10, 7, true], [5000, 400000, 10, 5, true], [5000, 0, 10, 5, true]]) {
+      Object.entries({ manad, engang, ar, sats }).forEach(([f, v]) => standard.skriv(f, String(v)));
+      assert.equal(standard.dold('etapper'), dold, `${manad}/${engang}/${ar}/${sats}`);
+    }
+  });
+
+  let adress = 0;
+  const t = await oppna('index.html', '?manad=2000&engang=0&ar=30&sats=7');
+  const knappar = ['manad', 'engang', 'ar'], tryckta = () => knappar.filter(k => t.attr(`skillnad-${k}`, 'aria-pressed') === 'true');
+  const punkter = i => t.attr(i, 'd').split(/[ML]/).slice(1).map(q => q.split(' ').map(Number));
+  const bas = { engangsinsattning: 0, manadssparande: 2000, ar: 30, raknesats: 0.07 };
+  const opaverkat = () => [...['res-insatt', 'res-ranta', 'res-slut', 'res-ar', 'res-vanta', 'res-mal', 'res-netto', 'etapp-text'].map(t.text), t.html('etapp-lista'), t.lager.get('ranta')];
+  provar('startsidan: tre andringar med belopp, stapel och uppdelning, ingen vald fran borjan', () => {
+    assert.equal(t.dold('skillnad'), false);
+    assert.deepEqual(tryckta(), []);
+    assert.equal(t.attr('kurv-utan', 'd'), '');
+    assert.equal(t.dold('kurv-utan-text'), true);
+    skillnader(bas).forEach(({ id, mer, insatt, ranta }) => {
+      const html = t.html(`skillnad-${id}`);
+      assert.ok(html.includes(`<strong>+${kronor(mer)}</strong>`), html);
+      assert.ok(html.includes(`${id === 'ar' ? 'Efter 35\u00a0år. ' : '"hur">'}Du sätter in ${kronor(insatt)} mer, räntan ger ${kronor(ranta)} mer.`), html);
+    });
+    const bredd = knappar.map(k => [...t.html(`skillnad-${k}`).matchAll(/width:([\d.]+)%/g)].reduce((a, m) => a + Number(m[1]), 0));
+    assert.ok(Math.abs(bredd[2] - 100) < 0.02 && bredd[1] < bredd[0] && bredd[0] < 60, String(bredd));
+  });
+  provar('startsidan: ett tryck ritar andringen mot en streckad linje, och ror inget annat', () => {
+    globalThis.history = { replaceState() { adress++; } };
+    const fore = opaverkat(), utan = t.attr('kurv-linje', 'd');
+    for (const { id, scenario, mer } of skillnader(bas)) {
+      t.klicka(`skillnad-${id}`);
+      assert.deepEqual(tryckta(), [id]);
+      assert.equal(t.text('kurv-varde'), kronor(rantaPaRanta(scenario).slutvarde));
+      assert.ok(t.text('kurv-ar').startsWith(`Efter ${scenario.ar}\u00a0år, med `) && t.attr('kurv-val', 'aria-valuetext').startsWith(t.text('kurv-ar')), t.text('kurv-ar'));
+      assert.equal(t.text('kurv-slut'), `${scenario.ar}\u00a0år`);
+      assert.equal(t.dold('kurv-utan-text'), false);
+      // Den streckade linjen slutar vid ar 30 pa sitt eget slutvarde, i samma skala som kurvan (4 % luft overst).
+      const slut = rantaPaRanta(bas).slutvarde, [x, y] = punkter('kurv-utan').at(-1);
+      assert.ok(Math.abs(x - 30 / scenario.ar * 100) < 0.01 && Math.abs(y - (100 - slut / (slut + mer) * 96)) < 0.01, `${id}: ${x} ${y}`);
+    }
+    t.klicka('skillnad-manad');
+    assert.equal(t.text('kurv-miljon-ar'), '17,4\u00a0år');
+    assert.deepEqual(opaverkat(), fore);
+    t.klicka('skillnad-manad');
+    assert.deepEqual([tryckta(), t.attr('kurv-linje', 'd'), t.attr('kurv-utan', 'd'), t.text('kurv-ar')], [[], utan, '', 'Efter 30\u00a0år']);
+  });
+  provar('startsidan: vald andring raknas om nar ett falt andras, och overlever ett tomt falt', () => {
+    t.klicka('skillnad-ar');
+    t.skriv('ar', '');
+    assert.equal(t.dold('kurva'), true);
+    t.skriv('ar', '2.5');
+    assert.deepEqual([t.dold('kurva'), t.text('kurv-ar'), t.text('kurv-slut')], [false, 'Efter 7,5\u00a0år, med 5\u00a0år till', '7,5\u00a0år']);
+    t.skriv('ar', '60');
+    assert.equal(t.text('kurv-varde'), kronor(rantaPaRanta({ ...bas, ar: 65 }).slutvarde));
+  });
+  provar('startsidan: andringarna utan manadssparande, utan ranta, med negativ ranta, utan pengar och vid oandligt varde', () => {
+    t.skriv('ar', '10');
+    t.skriv('manad', '0');
+    assert.equal(t.dold('kurva'), true, 'inget att rita, fast en andring ar vald');
+    t.skriv('engang', '100000');
+    assert.ok(/"hur">Efter 15\u00a0år\. Räntan ger [\d\u00a0]+ kr mer\./.test(t.html('skillnad-ar').replaceAll('\u00a0kr', ' kr')) && !t.html('skillnad-ar').includes('class="du"'), t.html('skillnad-ar'));
+    t.skriv('sats', '0');
+    assert.ok(t.html('skillnad-engang').includes(`räntan ger ${kronor(0)} mer`) && !t.html('skillnad-engang').includes('class="gav"'), t.html('skillnad-engang'));
+    t.skriv('sats', '-5');
+    assert.deepEqual([t.dold('kurva'), t.dold('skillnad'), t.text('kurv-ar'), t.attr('kurv-utan', 'd')], [false, true, 'Efter 10\u00a0år', '']);
+    t.skriv('sats', '7');
+    t.skriv('ar', '1e8');
+    assert.equal(t.dold('kurva'), true);
+  });
+  await new Promise(r => setTimeout(r, 300));
+  provar('startsidan: adressen skrivs for falten, inte for tryck', () => {
+    assert.equal(adress, 1);
   });
 
   const e = await oppna('etf-belaning.html', '', { kapital: '300000' });

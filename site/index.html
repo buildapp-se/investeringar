@@ -47,6 +47,7 @@
 })();</script>
 <script type="module" blocking="render">
 import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, arTillRantanStorst, etapper, efterSkattOchInflation } from './avgifter.js';
+import { skillnader } from './avgifter.js';
 import { startaTema, foljFokus, startaFalt, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
 import { initSortable, sortable } from './sortera.js';
@@ -98,8 +99,12 @@ function rakna() {
   rad('netto', () => ungefar(efterSkattOchInflation(s, ISK_2026, INFLATION)));
 }
 
-/** Punkterna som kurvan ritar, och deras lage i procent av ytan. */
+/** Besokarens eget scenario, punkterna som kurvan ritar, deras lage i procent av ytan och den valda andringen i ord. */
 let kurva;
+
+/** Andringarna i skillnader(), i ord. Vald andring ritas i kurvan men sparas aldrig: allt annat pa sidan visar scenariot utan den. */
+const ANDRINGAR = { manad: '500\u00a0kr mer i\u00a0månaden', engang: '50\u00a0000\u00a0kr mer nu', ar: '5\u00a0år till' };
+let vald = null;
 
 const arText = ar => ar < 1 / 12 ? 'mindre än en månad' : `${ar.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} år`;
 
@@ -107,19 +112,26 @@ const arText = ar => ar < 1 / 12 ? 'mindre än en månad' : `${ar.toLocaleString
 function ritaKurva(s) {
   const fig = document.getElementById('kurva');
   try {
-    const p = vardePerAr(s);
     // Vid negativ avkastning ar det insatta storre an vardet.
-    const max = Math.max(...p.map(q => Math.max(q.varde, q.insatt)));
-    if (!(max > 0 && max < Infinity)) throw new RangeError('Inget att rita');
-    document.getElementById('kurv-slut').textContent = `${s.ar.toLocaleString('sv-SE')} år`;
-    const x = ar => ar / s.ar * 100, y = v => 100 - v / max * 96;
-    const linje = varde => p.map((q, i) => `${i ? 'L' : 'M'}${x(q.ar).toFixed(2)} ${y(varde(q)).toFixed(2)}`).join('');
+    const hogst = punkter => Math.max(...punkter.map(q => Math.max(q.varde, q.insatt)));
+    const utan = vardePerAr(s);
+    if (!(hogst(utan) > 0)) throw new RangeError('Inget att rita');
+    const andring = ritaSkillnader(s), { ar: slut } = andring?.scenario ?? s;
+    const p = andring ? vardePerAr(andring.scenario) : utan;
+    const max = hogst(p); // En andring ger aldrig mindre an scenariot utan den.
+    if (!(max < Infinity)) throw new RangeError('Inget att rita');
+    document.getElementById('kurv-slut').textContent = `${slut.toLocaleString('sv-SE')} år`;
+    const x = ar => ar / slut * 100, y = v => 100 - v / max * 96;
+    const linje = (varde, punkter = p) => punkter.map((q, i) => `${i ? 'L' : 'M'}${x(q.ar).toFixed(2)} ${y(varde(q)).toFixed(2)}`).join('');
     const rita = (id, d) => document.getElementById(id).setAttribute('d', d);
     // Rantans yta gar anda ned och tacks av det insatta, sa det som syns ovanfor ar rantan.
     rita('kurv-ranta', `${linje(q => q.varde)}L100 100L0 100Z`);
     rita('kurv-insatt', `${linje(q => Math.min(q.varde, q.insatt))}L100 100L0 100Z`);
     rita('kurv-insattlinje', linje(q => q.insatt));
     rita('kurv-linje', linje(q => q.varde));
+    // Tva streck: en ljus kant under den streckade linjen, annars syns den inte pa bade gront och gratt.
+    for (const id of ['kurv-utan-kant', 'kurv-utan']) rita(id, andring ? linje(q => q.varde, utan) : '');
+    document.getElementById('kurv-utan-text').hidden = !andring;
     const ar = arTillMal(p, 1e6), prick = document.getElementById('kurv-miljon');
     prick.hidden = ar === null;
     document.getElementById('kurv-miljon-text').hidden = ar === null;
@@ -132,11 +144,47 @@ function ritaKurva(s) {
     const om = arTillRantanStorst(p);
     document.getElementById('kurv-om-text').hidden = om === null;
     if (om !== null) document.getElementById('kurv-om-ar').textContent = (om < 1 / 12 ? '' : 'ungefär ') + arText(om);
-    kurva = { p, x, y };
+    kurva = { s, p, x, y, med: andring ? `, med ${ANDRINGAR[andring.id]}` : '' };
     document.getElementById('kurv-val').max = p.length - 1;
     valjAr(p.length - 1);
     fig.hidden = false;
   } catch { fig.hidden = true; }
+}
+
+/**
+ * De tre knapparna under kurvan. Bara utraknade tal nar innerHTML. Returnerar den valda andringen, eller undefined
+ * nar ingen ar vald eller rutan ar dold: negativ ranta gar inte att rita som stapel, och ett oandligt belopp kastar.
+ */
+function ritaSkillnader(s) {
+  const ruta = document.getElementById('skillnad');
+  try {
+    const alla = skillnader(s), storst = Math.max(...alla.map(a => a.mer));
+    if (s.raknesats < 0) throw new RangeError('Negativ ranta');
+    const del = (klass, v) => v > 0 ? `<span class="${klass}" style="width:${(v / storst * 100).toFixed(2)}%"></span>` : '';
+    for (const { id, scenario, mer, insatt, ranta } of alla) {
+      const knapp = document.getElementById(`skillnad-${id}`);
+      const tid = id === 'ar' ? `Efter ${scenario.ar.toLocaleString('sv-SE')}\u00a0år. ` : '';
+      knapp.innerHTML = `<span class="vad">${ANDRINGAR[id]}</span> <strong>+${kronor(mer)}</strong> <span class="delar" aria-hidden="true">${del('du', insatt)}${del('gav', ranta)}</span>`
+        + ` <span class="hur">${tid}${insatt > 0 ? `Du sätter in ${kronor(insatt)} mer, räntan` : 'Räntan'} ger ${kronor(ranta)} mer.</span>`;
+      knapp.setAttribute('aria-pressed', String(id === vald));
+    }
+    ruta.hidden = false;
+    return alla.find(a => a.id === vald);
+  } catch { ruta.hidden = true; }
+}
+
+/** Ett tryck ritar andringen i kurvan, ett till tar bort den. */
+function startaSkillnader() {
+  for (const id in ANDRINGAR) {
+    const knapp = document.getElementById(`skillnad-${id}`);
+    knapp.addEventListener('click', () => {
+      const fore = knapp.getBoundingClientRect().top;
+      vald = vald === id ? null : id;
+      ritaKurva(kurva.s);
+      // Bildtexten ovanfor kan fa en rad till: knappen ska ligga kvar under fingret.
+      scrollBy({ top: knapp.getBoundingClientRect().top - fore, behavior: 'instant' });
+    });
+  }
 }
 
 /** Staplarna under kurvan: lika stora steg, allt kortare tid. Bara utraknade tal nar innerHTML. */
@@ -144,8 +192,8 @@ function ritaEtapper(s) {
   const ruta = document.getElementById('etapper');
   try {
     const steg = etapper(s), forsta = steg?.[0].ar, sista = steg?.at(-1).ar;
-    // Ett ars sparande ger "0,2 år" pa varje rad: da syns inget av det rubriken sager.
-    ruta.hidden = !steg || forsta.toFixed(1) === sista.toFixed(1);
+    // Vid kort tid eller stort engangsbelopp ar staplarna nastan lika langa: da syns inget av det rubriken sager.
+    ruta.hidden = !steg || sista > forsta / 2;
     if (ruta.hidden) return;
     // "De fjärde", inte "de sista": det som blir over efter sista hela steget star inte med.
     const ordning = ['tredje', 'fjärde', 'femte', 'sjätte', 'sjunde'][steg.length - 3];
@@ -157,9 +205,9 @@ function ritaEtapper(s) {
 
 /** Visar en punkt pa kurvan ovanfor den: ar, varde, insatt och ranta. Sista punkten ar samma tal som rutorna. */
 function valjAr(i) {
-  const { p, x, y } = kurva, q = p[i], val = document.getElementById('kurv-val'), streck = document.getElementById('kurv-streck');
+  const { p, x, y, med } = kurva, q = p[i], val = document.getElementById('kurv-val'), streck = document.getElementById('kurv-streck');
   const text = {
-    'kurv-ar': i === 0 ? 'I dag' : `Efter ${q.ar.toLocaleString('sv-SE', { maximumFractionDigits: i === p.length - 1 ? 3 : 1 })} år`,
+    'kurv-ar': (i === 0 ? 'I dag' : `Efter ${q.ar.toLocaleString('sv-SE', { maximumFractionDigits: i === p.length - 1 ? 3 : 1 })} år`) + med,
     'kurv-varde': kronor(q.varde), 'kurv-du': kronor(q.insatt), 'kurv-gav': kronor(q.varde - q.insatt),
   };
   for (const id in text) document.getElementById(id).textContent = text[id];
@@ -231,6 +279,7 @@ for (const f of falt) {
   el.addEventListener('input', rakna);
 }
 startaKurva();
+startaSkillnader();
 rakna();
 ritaFonder();
 for (const t of document.querySelectorAll('table[data-sort-key]')) sortable(t);
@@ -291,7 +340,8 @@ sidanKlar();
       <div class="lanktext">Därför ska du inte handla enskilda aktier <span aria-hidden="true">→</span></div>
     </a>
   </div>
-  <figure class="kurva" id="kurva" hidden>
+  <div class="kurva" id="kurva" hidden>
+  <figure>
     <dl class="avlasning">
       <div class="valt"><dt id="kurv-ar"></dt><dd id="kurv-varde"></dd></div>
       <div class="insatt"><dt>Du har satt in</dt><dd id="kurv-du"></dd></div>
@@ -299,13 +349,21 @@ sidanKlar();
     </dl>
     <div class="kurvyta" id="kurv-ram">
       <input type="range" id="kurv-val" autocomplete="off" min="0" step="1" aria-label="Välj år i kurvan">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path id="kurv-ranta"/><path id="kurv-insatt"/><path id="kurv-insattlinje"/><path id="kurv-linje"/></svg>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path id="kurv-ranta"/><path id="kurv-insatt"/><path id="kurv-insattlinje"/><path id="kurv-linje"/><path id="kurv-utan-kant"/><path id="kurv-utan"/></svg>
       <span class="prick" id="kurv-miljon" hidden></span>
       <span class="streck" id="kurv-streck"></span>
     </div>
     <div class="kurvaxel minst dampad"><span>I dag</span><span id="kurv-slut"></span></div>
-    <figcaption class="minst dampad">Dra i kurvan för att se varje år.<span id="kurv-miljon-text" hidden> Vid pricken passerar sparandet 1&nbsp;miljon kr, efter <span id="kurv-miljon-ar"></span>.</span><span id="kurv-om-text" hidden> Efter <span id="kurv-om-ar"></span> har räntan gett mer än du själv satt in.</span></figcaption>
+    <figcaption class="minst dampad">Dra i kurvan för att se varje år.<span id="kurv-miljon-text" hidden> Vid pricken passerar sparandet 1&nbsp;miljon kr, efter <span id="kurv-miljon-ar"></span>.</span><span id="kurv-om-text" hidden> Efter <span id="kurv-om-ar"></span> har räntan gett mer än du själv satt in.</span><span id="kurv-utan-text" hidden> Den streckade linjen är ditt sparande utan ändringen.</span></figcaption>
   </figure>
+  <div id="skillnad" role="group" aria-labelledby="skillnad-rubrik" hidden>
+    <h2 id="skillnad-rubrik">Vad gör skillnad för dig?</h2>
+    <p class="dampad">Tryck på en ändring för att se den i kurvan.</p>
+    <button type="button" id="skillnad-manad" aria-pressed="false"></button>
+    <button type="button" id="skillnad-engang" aria-pressed="false"></button>
+    <button type="button" id="skillnad-ar" aria-pressed="false"></button>
+  </div>
+  </div>
   <div class="kurva" id="etapper" hidden>
     <h2>Det går fortare och fortare</h2>
     <p class="dampad" id="etapp-text"></p>

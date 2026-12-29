@@ -7,7 +7,7 @@ import { ISK_2026, INFLATION } from './data.js';
 import { startvarden, skrivAdress, startaTema, foljFokus } from './gemensamt.js';
 import { numberOf, cellValue, orderedRows } from './sortera.js';
 import { startaFalt } from './gemensamt.js';
-import { arTillRantanStorst, etapper } from './avgifter.js';
+import { arTillRantanStorst, etapper, skillnader } from './avgifter.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
 const nb = s => s.replaceAll(' ', ' ');
 
@@ -334,6 +334,19 @@ provar('etapper: null utan avkastning, utan pengar och vid oandligt varde, och k
   const s = { engangsinsattning: 0, manadssparande: 2000, ar: 30, raknesats: 0.07 };
   for (const andrat of [{ raknesats: 0 }, { raknesats: -0.05, engangsinsattning: 1000 }, { manadssparande: 0 }, { ar: 1e8 }]) assert.equal(etapper({ ...s, ...andrat }), null, JSON.stringify(andrat));
   assert.throws(() => etapper({ ...s, ar: NaN }), RangeError);
+});
+
+provar('skillnader: tva scenarier i hela kronor, i fast ordning, och eget plus ranta ar hela skillnaden', () => {
+  const tal = (...s) => skillnader(Object.fromEntries(['manadssparande', 'engangsinsattning', 'ar', 'raknesats'].map((k, i) => [k, s[i]])));
+  const hela = e => e.map(x => [x.id, ...[x.mer, x.insatt, x.ranta].map(Math.round)]);
+  assert.deepEqual(hela(tal(2000, 0, 30, 0.07)), [['manad', 588032, 180000, 408032], ['engang', 380613, 50000, 330613], ['ar', 1090051, 120000, 970051]]);
+  assert.deepEqual(hela(tal(5000, 400000, 10, 0.05)), [['manad', 77496, 60000, 17496], ['engang', 81445, 50000, 31445], ['ar', 734571, 300000, 434571]]);
+  for (const s of [[2000, 0, 30, 0.07], [0, 100000, 2.5, 0.04], [500, 0, 60, 0.15], [3000, 1000, 1, 0]]) for (const x of tal(...s)) {
+    assert.ok(Math.abs(x.insatt + x.ranta - x.mer) < 1e-3, `${s} ${x.id}`);
+    assert.ok(s[3] > 0 ? x.ranta > 0 : Math.abs(x.ranta) < 1e-6, `${s} ${x.id}`);
+  }
+  assert.equal(tal(0, 100000, 10, 0.05)[2].insatt, 0, '5 ar till utan manadssparande: inget eget');
+  assert.throws(() => tal(2000, 0, NaN, 0.07), RangeError);
 });
 
 provar('nar rantan gett mer an det insatta, och null nar det inte sker', () => {

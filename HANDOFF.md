@@ -330,3 +330,11 @@ reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229g`, gren `forska4
 reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229gr`, gren `forska4-prov/2026-12-29`, pushad till `master`. Granskning av `63d2c2c` av en annan agent än den som byggde: hela diffen läst, inget utanför funktionen, inget fel i rutan. Bara BACKLOG och HANDOFF ändrade, se BACKLOG under Staplarna provade 2026-12-29.
 
 - **Väntar på Patrik (smak):** om rutan ska döljas vid kort spartid, när staplarna är nästan lika långa.
+
+## Skillnaden 2026-12-29 (Claude), klar
+
+reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229i`, gren `forska6/2026-12-29`, pushad till `master`. "Vad gör skillnad för dig?" under kurvan (`skillnader` i `avgifter.js`, `ritaSkillnader` och `ritaKurva` i `index.html`), se BACKLOG under Skillnaden 2026-12-29 och CONTEXT avsnitt Sidorna.
+
+- **Val:** `#kurva` är nu en ruta runt `figure` och knapparna, eftersom `figcaption` måste stå sist i `figure`. När bildtexten får en rad till rullas sidan lika mycket, så knappen ligger kvar under fingret.
+- **ISK 2027:** `kvot3/2026-12-23-isk-2027` går fortfarande ihop utan krock (`git merge-tree`).
+- **Väntar på Patrik (smak):** om 500 kr, 50 000 kr och 5 år är rätt tre steg, och om rutan "Det går fortare och fortare" ska döljas vid kort tid.

@@ -285,4 +285,14 @@ En annan agent använde rutan som besökare, lokalt och live, i Chromium och Web
 
 - Utan fynd: 3 150 scenarier per motor och bredd med noll, negativa och orimliga tal. Hela kronor upp till 60 år stämmer med en egen uträkning månad för månad. Tangentbord, omladdning, gamla och trasiga sparade värden fungerar som förut, rutan ger inget tabbstopp och ingen sidled-scroll. Byggarens eget skript grönt live i tre motorer.
 - [ ] `[P3]` Laddar man om sidan inom en kvarts sekund efter sista tangenten kommer det förra talet tillbaka (40 år blev 30), eftersom adressen skrivs med 250 ms fördröjning och går före det sparade. Sett i Chromium, fanns före rutan. Med 0,4 s väntan är det rätt. Inte rättat.
-- [ ] `[P3]` `[needs-Patrik]` Vid kort spartid säger rutan nästan inget: 2 000 kr/mån i 3 år med 7 % ger 0,8, 0,8, 0,7 och 0,7 år under rubriken "Det går fortare och fortare". Sant, men svagt. Ska rutan döljas när skillnaden är liten? Smak.
+- [x] `[P3]` (rättad 2026-12-29, se Skillnaden 2026-12-29: rutan döljs när sista steget tar mer än hälften så lång tid som det första) Vid kort spartid säger rutan nästan inget: 2 000 kr/mån i 3 år med 7 % ger 0,8, 0,8, 0,7 och 0,7 år under rubriken "Det går fortare och fortare". Sant, men svagt. Ska rutan döljas när skillnaden är liten? Smak.
+
+## Skillnaden 2026-12-29
+
+Vald efter jämförelse med sex andra räknare och två appar: ingen av de svenska som öppnades visade vad en ändring ger för besökarens egna tal. Headless Playwright mot `node server.mjs` lokalt, skriptet `%TEMP%\aifabriken-lanes\forska6-investeringar\prov.mjs <bas-url>`.
+
+- [x] `[P2]` (byggt 2026-12-29, test i `test-avgifter.mjs` och `test-sidor.mjs`, fem avsiktliga fel alla fångade) Sidan sa inte vilken ändring som betyder något för den egna räkningen. Nu tre knappar under kurvan: standard ger +588 032 kr för 500 kr mer i månaden, +380 613 kr för 50 000 kr mer nu och +1 090 051 kr för 5 år till. Ett tryck ritar ändringen mot en streckad linje för det egna scenariot. Som 25 (2 000 kr/mån, 40 år, 7 %) och 55 år (5 000 kr/mån, 400 000 kr, 10 år, 5 %) vid 393 och 1280 px i ljust och mörkt, Chromium, Firefox och WebKit: tryck, drag i kurvan, tomt och ändrat fält med vald knapp, oförändrad adress, rutor och sparat. Kurvan och alla tre knapparna ryms på 393 x 850. 320 till 1280 px med vanlig och 200 % text: inget sticker ut. axe 0, tvingade färger sedda, lodrätt fingersvep rullar sidan (Chromium).
+- [x] `[P3]` (klart 2026-12-29) Rutan "Det går fortare och fortare" döljs när staplarna är nästan lika långa: 2 000 kr/mån med 7 % visar den vid 15 år men inte vid 10.
+- [ ] `[P3]` Knapparna är inte provade på en riktig iPhone eller med skärmläsare, och tangentbordet bara i Chromium och Firefox.
+- [ ] `[P3]` `[needs-triage]` Jämföra startålder, till exempel 25, 35 och 45, med egna tal. Tydligt för unga, men ligger nära raden om att vänta 5 år.
+- Också föreslaget, men står redan som `needs-triage` under Staplarna 2026-12-29: eget målbelopp i stället för 1 miljon kr, och sparkonto bredvid fond vid kort tid (kräver en ränta med källa som hålls aktuell).

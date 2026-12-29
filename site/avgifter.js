@@ -104,6 +104,25 @@ export function etapper(scenario) {
 }
 
 /**
+ * Vad tre andringar ger utover scenariot vid spartidens slut: 500 kr mer i manaden, 50 000 kr mer nu eller 5 ar till.
+ * Fast ordning, inte sorterad: andringarna kostar olika mycket, sa den storsta ar inget rad.
+ * @param {Scenario} scenario
+ * @returns {{ id: string, scenario: Scenario, mer: number, insatt: number, ranta: number }[]} mer = insatt + ranta.
+ * @throws {RangeError} som rantaPaRanta.
+ */
+export function skillnader(scenario) {
+  const utan = rantaPaRanta(scenario);
+  return [
+    { id: 'manad', scenario: { ...scenario, manadssparande: scenario.manadssparande + 500 } },
+    { id: 'engang', scenario: { ...scenario, engangsinsattning: scenario.engangsinsattning + 50000 } },
+    { id: 'ar', scenario: { ...scenario, ar: scenario.ar + 5 } },
+  ].map(andring => {
+    const med = rantaPaRanta(andring.scenario);
+    return { ...andring, mer: med.slutvarde - utan.slutvarde, insatt: med.insatt - utan.insatt, ranta: med.avkastning - utan.avkastning };
+  });
+}
+
+/**
  * Arets skatt pa ett investeringssparkonto. Kapitalunderlaget ar vardet vid ingangen av
  * varje kvartal plus arets insattningar, delat med fyra.
  * @param {number[]} kvartalsvarden vardet 1 januari, 1 april, 1 juli och 1 oktober.
