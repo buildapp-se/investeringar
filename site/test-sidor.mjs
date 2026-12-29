@@ -145,6 +145,7 @@ try {
       [{ sats: -5 }, 'Med de här talen når du inte 1 000 000 kr.', 'För att nå dit på 30 år behöver du spara ungefär 5 450 kr/mån'],
       [{ manad: 0 }, 'Med de här talen når du inte 1 000 000 kr.', 'För att nå dit på 30 år behöver du spara ungefär 850 kr/mån'],
       [{ engang: 1e6 }, 'Du har redan 1 000 000 kr.'],
+      [{ engang: 1e6, manad: 0, sats: -5 }, 'Du har redan 1 000 000 kr.'],
       [{ engang: 999999 }, 'Med 7 % om året når du 1 000 000 kr efter mindre än en månad.'],
       [{ ar: 1e8 }, 'Med 7 % om året når du 1 000 000 kr efter 19,8 år.'],
     ]) {
