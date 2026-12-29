@@ -4,7 +4,7 @@
 
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { rantaPaRanta, kronor, procent, efterSkattOchInflation } from './avgifter.js';
+import { rantaPaRanta, kronor, procent, efterSkattOchInflation, etapper } from './avgifter.js';
 import { maxLan } from './belaning.js';
 import { BELANING, BELANINGSVARDE, ETFER, FONDER, ROBOTAR, INFLATION } from './data.js';
 import * as data from './data.js';
@@ -93,6 +93,14 @@ try {
     s.pekare('kurv-ram', 'pointermove', 900);
     assert.deepEqual(visat(), avlast(20));
   });
+  provar('startsidan: en stapel per steg, fran engangsbeloppet, kortare for varje rad', () => {
+    assert.equal(s.dold('etapper'), false);
+    const steg = etapper(scenario), html = s.html('etapp-lista'), bredd = [...html.matchAll(/width:([\d.]+)%/g)].map(m => Number(m[1]));
+    assert.equal(rader(html, '<li'), steg.length);
+    assert.ok(html.startsWith(`<li><span>50\u00a0000 till ${kronor(steg[0].till)}</span>`), html);
+    assert.ok(bredd[0] === 100 && bredd.every((b, i) => i === 0 || b < bredd[i - 1]), String(bredd));
+    assert.ok(s.text('etapp-text').startsWith(`De första ${kronor(steg[0].till - 50000)} i ökning tar `), s.text('etapp-text'));
+  });
   s.skriv('ar', '4');
   provar('startsidan: ett andrat falt gar tillbaka till slutaret i kurvan', () => assert.deepEqual(visat(), avlast(4)));
   provar('startsidan: 4 ar raknas om, sparas, och raden om att vanta 5 ar doljs', () => {
@@ -103,8 +111,19 @@ try {
   s.skriv('ar', '');
   provar('startsidan: tomt falt ger streck, doljer kurvan och skriver inte over det sparade', () => {
     assert.deepEqual(['res-insatt', 'res-ranta', 'res-slut', 'res-ar'].map(s.text), ['–', '–', '–', '–']);
-    assert.deepEqual(['kurva', 'rad-vanta', 'rad-mal', 'rad-netto'].map(s.dold), [true, true, true, true]);
+    assert.deepEqual(['kurva', 'etapper', 'rad-vanta', 'rad-mal', 'rad-netto'].map(s.dold), [true, true, true, true, true]);
     assert.equal(JSON.parse(s.lager.get('ranta')).ar, 4);
+  });
+
+  const standard = await oppna('index.html');
+  provar('startsidan: staplarnas mening, och dolda nar varje steg tar lika lang tid', () => {
+    assert.equal(standard.text('etapp-text').replaceAll('\u00a0', ' '), 'De första 500 000 kr tar 13 år, de fjärde bara 3,5 år.');
+    standard.skriv('ar', '1');
+    assert.deepEqual(['kurva', 'etapper'].map(standard.dold), [false, true]);
+    standard.skriv('ar', '30');
+    assert.equal(standard.dold('etapper'), false);
+    standard.skriv('sats', '0');
+    assert.equal(standard.dold('etapper'), true);
   });
 
   const e = await oppna('etf-belaning.html', '', { kapital: '300000' });

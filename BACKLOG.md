@@ -268,3 +268,13 @@ En annan agent använde kurvan som besökare i Chromium och WebKit, 393 och 1280
 - [x] `[P2]` (rättad 2026-12-29, `239734e`, samma test) Drog man snabbt med musen förbi kanten stannade kurvan på till exempel år 17 i stället för slutåret eller "I dag". Lika i Chromium och WebKit, nu rätt i båda.
 - [x] `[P3]` (rättad 2026-12-29, `239734e`) Det gick inte att zooma sidan med två fingrar på kurvan. Provat i Chromium före och efter.
 - [ ] `[P3]` Skriver man ett antal år med decimaler, eller över 100, visar kurvan inte hela år: 2,5 år ger 0,8, 1,7 och 2,5. Beloppen stämmer med åren som står. Inte rättat, fältet stegar i hela år.
+
+## Staplarna 2026-12-29
+
+Vald efter jämförelse med sex andra räknare och en app: ingen av dem som öppnades visade detta för besökarens egna tal. Headless Playwright mot `node server.mjs` lokalt, skriptet `%TEMP%\aifabriken-lanes\forska4-investeringar\prov.mjs <bas-url>`.
+
+- [x] `[P2]` (byggt 2026-12-29, test i `test-avgifter.mjs` och `test-sidor.mjs`, fem avsiktliga fel alla fångade) Kurvan visar att sparandet växer, men inte hur mycket fortare det går. Nu en ruta under den med en stapel per lika stort steg: standard 13, 6,8, 4,6 och 3,5 år per 500 000 kr. Varje gräns kontrollerad mot `rantaPaRanta` månaden före och efter, över 320 scenarier. Chromium, Firefox och WebKit vid 320, 393, 701 och 1280 px, vanlig och 200 % text, fältens max: inget sticker ut. axe 0 i ljust och mörkt, tvingade färger sedda, kurvans eget provskript grönt.
+- [ ] `[P3]` 200 % text ger sidled-scroll på startsidan vid 320 px (18 px) och 701 px (96 px), lika mycket utan den nya rutan. Orsaken inte utredd. Bara vid förstorad text på de bredderna, inte vid 393 eller 1280 px.
+- [ ] `[P3]` `[needs-triage]` Eget målbelopp i raden om 1 miljon kr, i stället för det fasta. Litet, men ett femte fält.
+- [ ] `[P3]` `[needs-triage]` Jämföra med samma sparande på ett sparkonto. Kräver en ränta med källa som hålls aktuell för hand.
+- Också föreslaget, men står redan som `needs-triage` under Kurvan 2026-12-29: hela kurvan i dagens pengar efter skatt, och en tabell med en rad per år.

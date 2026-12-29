@@ -46,7 +46,7 @@
   window.sidanKlar = () => { klar = true; document.querySelector('.laddfel')?.remove(); };
 })();</script>
 <script type="module" blocking="render">
-import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, arTillRantanStorst, efterSkattOchInflation } from './avgifter.js';
+import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillMal, arTillRantanStorst, etapper, efterSkattOchInflation } from './avgifter.js';
 import { startaTema, foljFokus, startaFalt, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
 import { initSortable, sortable } from './sortera.js';
@@ -86,6 +86,7 @@ function rakna() {
     for (const id of ['res-ar', 'res-insatt', 'res-ranta', 'res-slut']) document.getElementById(id).textContent = '–';
   }
   ritaKurva(s);
+  ritaEtapper(s);
   // Raderna under rutorna: 5 ar eller kortare har inget att jamfora med, da kastar funktionen och raden doljs.
   rad('vanta', () => { const k = kostnadAttVanta(s); return k > 0 ? ungefar(k) : null; });
   rad('mal', () => {
@@ -136,6 +137,22 @@ function ritaKurva(s) {
     valjAr(p.length - 1);
     fig.hidden = false;
   } catch { fig.hidden = true; }
+}
+
+/** Staplarna under kurvan: lika stora steg, allt kortare tid. Bara utraknade tal nar innerHTML. */
+function ritaEtapper(s) {
+  const ruta = document.getElementById('etapper');
+  try {
+    const steg = etapper(s), forsta = steg?.[0].ar, sista = steg?.at(-1).ar;
+    // Ett ars sparande ger "0,2 år" pa varje rad: da syns inget av det rubriken sager.
+    ruta.hidden = !steg || forsta.toFixed(1) === sista.toFixed(1);
+    if (ruta.hidden) return;
+    // "De fjärde", inte "de sista": det som blir over efter sista hela steget star inte med.
+    const ordning = ['tredje', 'fjärde', 'femte', 'sjätte', 'sjunde'][steg.length - 3];
+    document.getElementById('etapp-text').textContent = `De första ${kronor(steg[0].till - steg[0].fran)} ${s.engangsinsattning > 0 ? 'i ökning ' : ''}tar ${arText(forsta)}, de ${ordning} bara ${arText(sista)}.`;
+    document.getElementById('etapp-lista').innerHTML = steg.map(({ fran, till, ar }) =>
+      `<li><span>${kronor(fran).slice(0, -3)} till ${kronor(till)}</span><strong>${arText(ar)}</strong><span class="stapel" style="width:${(ar / forsta * 100).toFixed(1)}%"></span></li>`).join('');
+  } catch { ruta.hidden = true; }
 }
 
 /** Visar en punkt pa kurvan ovanfor den: ar, varde, insatt och ranta. Sista punkten ar samma tal som rutorna. */
@@ -289,6 +306,11 @@ sidanKlar();
     <div class="kurvaxel minst dampad"><span>I dag</span><span id="kurv-slut"></span></div>
     <figcaption class="minst dampad">Dra i kurvan för att se varje år.<span id="kurv-miljon-text" hidden> Vid pricken passerar sparandet 1&nbsp;miljon kr, efter <span id="kurv-miljon-ar"></span>.</span><span id="kurv-om-text" hidden> Efter <span id="kurv-om-ar"></span> har räntan gett mer än du själv satt in.</span></figcaption>
   </figure>
+  <div class="kurva" id="etapper" hidden>
+    <h2>Det går fortare och fortare</h2>
+    <p class="dampad" id="etapp-text"></p>
+    <ol id="etapp-lista"></ol>
+  </div>
   <p class="rad" id="rad-vanta" hidden>Börjar du om 5&nbsp;år i stället har du ungefär <strong id="res-vanta"></strong> mindre vid samma tidpunkt.</p>
   <p class="rad" id="rad-mal" hidden>För att ha 1&nbsp;miljon kr efter <span id="res-mal-ar"></span>&nbsp;år behöver du spara ungefär <strong id="res-mal"></strong>.</p>
   <p class="rad" id="rad-netto" hidden>Efter ISK-skatt och 2&nbsp;% inflation är det ungefär <strong id="res-netto"></strong> i dagens pengar.</p>

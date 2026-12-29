@@ -7,7 +7,7 @@ import { ISK_2026, INFLATION } from './data.js';
 import { startvarden, skrivAdress, startaTema, foljFokus } from './gemensamt.js';
 import { numberOf, cellValue, orderedRows } from './sortera.js';
 import { startaFalt } from './gemensamt.js';
-import { arTillRantanStorst } from './avgifter.js';
+import { arTillRantanStorst, etapper } from './avgifter.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
 const nb = s => s.replaceAll(' ', ' ');
 
@@ -302,6 +302,38 @@ provar('standardscenariot passerar 1 miljon efter knappt 20 ar', () => {
   assert.equal(arTillMal([{ ar: 0, varde: 0 }, { ar: 1, varde: 100 }, { ar: 2, varde: 100 }], 100), 1, 'exakt pa malet');
   assert.equal(arTillMal(p, 1e9), null, 'malet nas aldrig');
   assert.equal(arTillMal([{ ar: 0, varde: 2e6 }, { ar: 1, varde: 3e6 }], 1e6), null, 'redan over malet i dag');
+});
+
+provar('etapper: standardscenariot tar 12,97, 6,80, 4,64 och 3,53 ar per 500 000 kr', () => {
+  const e = etapper({ engangsinsattning: 0, manadssparande: 2000, ar: 30, raknesats: 0.07 });
+  assert.deepEqual(e.map(x => [x.fran, x.till]), [[0, 5e5], [5e5, 1e6], [1e6, 1.5e6], [1.5e6, 2e6]]);
+  assert.deepEqual(e.map(x => x.ar.toFixed(2)), ['12.97', '6.80', '4.64', '3.53']);
+});
+
+provar('etapper: 3 till 7 steg, allt kortare, och rantaPaRanta passerar varje grans i samma manad', () => {
+  for (const engangsinsattning of [0, 50000, 1234567, 1e7]) for (const manadssparande of [0, 500, 2000, 100000]) for (const ar of [1, 2.5, 10, 30, 60]) for (const raknesats of [0.005, 0.03, 0.07, 0.15]) {
+    const s = { engangsinsattning, manadssparande, ar, raknesats }, e = etapper(s), vid = JSON.stringify(s);
+    if (e === null) { assert.ok(rantaPaRanta(s).slutvarde - engangsinsattning < 1000, vid); continue; }
+    assert.ok(e.length >= 3 && e.length <= 7, vid);
+    assert.equal(e[0].fran, engangsinsattning);
+    let tid = 0;
+    e.forEach((x, i) => {
+      if (i) { assert.ok(x.ar < e[i - 1].ar, vid); assert.equal(x.fran, e[i - 1].till); }
+      tid += x.ar;
+      const varde = manad => manad < 1 ? engangsinsattning : rantaPaRanta({ ...s, ar: manad / 12 }).slutvarde;
+      // En tusendels manad i marginal: gransen kan ligga exakt pa ett manadsskifte.
+      assert.ok(varde(Math.floor(tid * 12 - 1e-3)) < x.till && varde(Math.ceil(tid * 12 + 1e-3)) > x.till, vid);
+    });
+    assert.ok(tid <= ar + 1e-9, vid);
+    const kvar = rantaPaRanta(s).slutvarde - e.at(-1).till;
+    assert.ok(kvar >= 0 && kvar < e[0].till - e[0].fran, `${vid}: ett helt steg saknas`);
+  }
+});
+
+provar('etapper: null utan avkastning, utan pengar och vid oandligt varde, och kastar som rantaPaRanta', () => {
+  const s = { engangsinsattning: 0, manadssparande: 2000, ar: 30, raknesats: 0.07 };
+  for (const andrat of [{ raknesats: 0 }, { raknesats: -0.05, engangsinsattning: 1000 }, { manadssparande: 0 }, { ar: 1e8 }]) assert.equal(etapper({ ...s, ...andrat }), null, JSON.stringify(andrat));
+  assert.throws(() => etapper({ ...s, ar: NaN }), RangeError);
 });
 
 provar('nar rantan gett mer an det insatta, och null nar det inte sker', () => {

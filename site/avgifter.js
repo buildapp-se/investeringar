@@ -80,6 +80,30 @@ export function arTillRantanStorst(punkter) {
 }
 
 /**
+ * Hur lang tid varje lika stort steg av okningen tar, for staplarna under kurvan. Stegen ar 1, 2 eller 5 ganger
+ * en tiopotens och borjar vid engangsbeloppet. Bara hela steg som nas under spartiden, 3 till 7 stycken.
+ * Samma manadsmodell som rantaPaRanta, lost for tiden, men bara for 12 perioder per ar.
+ * @param {Scenario} scenario
+ * @returns {{ fran: number, till: number, ar: number }[] | null} ar ar tiden for just det steget, alltid kortare
+ *   an forra stegets. null nar okningen ar under 1 000 kr eller oandlig, eller avkastningen inte ar over 0 %.
+ * @throws {RangeError} som rantaPaRanta.
+ */
+export function etapper(scenario) {
+  const { engangsinsattning, manadssparande, raknesats } = scenario;
+  const okning = rantaPaRanta(scenario).slutvarde - engangsinsattning;
+  if (!(okning >= 1000 && okning < Infinity && raknesats > 0)) return null;
+  const tiopotens = 10 ** Math.floor(Math.log10(okning / 7));
+  const steg = [1, 2, 5, 10].map(n => n * tiopotens).find(n => Math.floor(okning / n) <= 7);
+  // Manadssparandet motsvarar ett kapital vars ranta ar lika stor som insattningen: (varde + motsvarar) vaxer da rent exponentiellt.
+  const lnTillvaxt = Math.log1p(raknesats), tillvaxt = Math.expm1(lnTillvaxt / 12);
+  const motsvarar = manadssparande * (1 + tillvaxt) / tillvaxt;
+  return Array.from({ length: Math.floor(okning / steg) }, (_, i) => {
+    const fran = engangsinsattning + i * steg;
+    return { fran, till: fran + steg, ar: Math.log1p(steg / (fran + motsvarar)) / lnTillvaxt };
+  });
+}
+
+/**
  * Arets skatt pa ett investeringssparkonto. Kapitalunderlaget ar vardet vid ingangen av
  * varje kvartal plus arets insattningar, delat med fyra.
  * @param {number[]} kvartalsvarden vardet 1 januari, 1 april, 1 juli och 1 oktober.

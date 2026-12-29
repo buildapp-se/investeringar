@@ -316,3 +316,11 @@ reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229ar`, gren `forska
 
 - **Prova fingrar:** `Input.dispatchTouchEvent` via CDP i Chromium. `Input.synthesizePinchGesture` zoomade inte ens på rubriken, så den säger inget.
 - **Inte provat:** fingerdrag i WebKit och på en riktig iPhone.
+
+## Staplarna 2026-12-29 (Claude), klar
+
+reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229g`, gren `forska4/2026-12-29`, pushad till `master`. Rutan "Det går fortare och fortare" under kurvan (`etapper` i `avgifter.js`, `ritaEtapper` i `index.html`), se BACKLOG under Staplarna 2026-12-29 och CONTEXT avsnitt Sidorna.
+
+- **Val:** meningen säger "de fjärde", inte "de sista", eftersom det som blir över efter sista hela steget inte visas. Tiden står före stapeln, så staplarna börjar på samma kant.
+- **ISK 2027:** `kvot3/2026-12-23-isk-2027` går fortfarande ihop utan krock (`git merge-tree`).
+- **Väntar på Patrik (smak):** rubriken, och om rutan ska ligga under eller över kurvan.
