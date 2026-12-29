@@ -354,3 +354,9 @@ reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229x`, gren `forska8
 - **ISK 2027:** `kvot3/2026-12-23-isk-2027` går fortfarande ihop utan krock (`git merge-tree`). Raden `});` före `rad('netto', ...)` står kvar med flit: ändras raden intill blir det en krock.
 - **Väntar på Patrik (smak):** om 1 000 000 kr är rätt förvalt mål, och vilka rutor på startsidan som ska bort eller flyttas efter den 1 januari.
 - **Inte provat:** riktig iPhone och skärmläsare.
+
+## Eget sparmål provat 2026-12-29 (Claude), klar
+
+reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229xr`, gren `forska8-prov/2026-12-29`, pushad till `master`. Granskning av `3eec19d` och `2514cbb` av en annan agent än den som byggde: hela diffen läst, inget beroende, externt anrop eller CI-ändring. Ett fel rättat (tomt mål stoppade sparandet av de andra fälten), se BACKLOG under Eget sparmål provat 2026-12-29.
+
+- **Inte provat:** riktig iPhone och skärmläsare.

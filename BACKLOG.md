@@ -313,3 +313,10 @@ Vald efter jämförelse med åtta andra räknare: de som har ett målbelopp läg
 - [ ] `[P3]` `[needs-triage]` Visa vad varje fond kostar per år i kronor för besökarens eget belopp. Ligger nära avgiftseffekten som togs bort 2026-09-24, och för Montrose och SAVR finns bara ett tak.
 - [ ] `[P3]` `[needs-triage]` Kortare väg till fondtabellen på mobil, den börjar långt ned på startsidan. Hänger på vad Patrik vill ta bort eller flytta efter ISK-bytet.
 - Också föreslaget, men står redan som `needs-triage` ovan: hela kurvan i dagens pengar efter skatt (Kurvan 2026-12-29) och samma sparande på ett sparkonto (Staplarna 2026-12-29).
+
+## Eget sparmål provat 2026-12-29
+
+En annan agent använde målet som besökare i Chromium och WebKit vid 393 och 1280 px. Skriptet `%TEMP%\aifabriken-lanes\forska8-prov-investeringar\prov.mjs <bas-url>`.
+
+- [x] `[P2]` (rättad 2026-12-29, `6a99ced`, test i `test-sidor.mjs` sett falla) Tömde man målet och ändrade ett annat fält sparades ingenting: 5 000 kr/mån blev 2 000 igen efter omladdning, och en kopierad länk visade de gamla talen. Nu sparas de andra fälten, och det senast skrivna målet kommer tillbaka vid omladdning. Lika i båda motorerna och bredderna, före och efter.
+- Utan fynd: 144 scenarier per motor och bredd stämmer med en egen uträkning månad för månad, både tiden och månadsbeloppet. Klick och skriv, piltangent, mellanslag och decimalkomma i målet, noll, negativt och orimligt stora mål utan sidled-scroll, gamla och trasiga sparade värden, trasig länk, pricken med vald ändring. Inga externa anrop.
