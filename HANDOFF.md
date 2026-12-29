@@ -345,3 +345,12 @@ reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229ir`, gren `forska
 
 - **Med i samma commit, utanför idén:** gränsen för när "Det går fortare och fortare" döljs. Den var antecknad som smak och är kvar.
 - **Inte provat:** riktig iPhone och skärmläsare.
+
+## Eget sparmål 2026-12-29 (Claude), klar
+
+reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229x`, gren `forska8/2026-12-29`, pushad till `master`. Målet i räknaren och svaret under det (`arTillBelopp` i `avgifter.js`, `ritaMal` och pricken i `ritaKurva` i `index.html`), se BACKLOG under Eget sparmål 2026-12-29 och CONTEXT avsnitt Sidorna.
+
+- **Val:** målet räknas som nått när slutvärdet i hela kronor räcker, så den som skriver av slutvärdet som mål får "efter 30 år". Skiljer det bara dagar står det "strax efter". En gammal länk utan mål behåller besökarens sparade mål, annars 1 000 000 kr.
+- **ISK 2027:** `kvot3/2026-12-23-isk-2027` går fortfarande ihop utan krock (`git merge-tree`). Raden `});` före `rad('netto', ...)` står kvar med flit: ändras raden intill blir det en krock.
+- **Väntar på Patrik (smak):** om 1 000 000 kr är rätt förvalt mål, och vilka rutor på startsidan som ska bort eller flyttas efter den 1 januari.
+- **Inte provat:** riktig iPhone och skärmläsare.
