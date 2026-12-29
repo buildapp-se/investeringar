@@ -296,3 +296,11 @@ Vald efter jämförelse med sex andra räknare och två appar: ingen av de svens
 - [ ] `[P3]` Knapparna är inte provade på en riktig iPhone eller med skärmläsare, och tangentbordet bara i Chromium och Firefox.
 - [ ] `[P3]` `[needs-triage]` Jämföra startålder, till exempel 25, 35 och 45, med egna tal. Tydligt för unga, men ligger nära raden om att vänta 5 år.
 - Också föreslaget, men står redan som `needs-triage` under Staplarna 2026-12-29: eget målbelopp i stället för 1 miljon kr, och sparkonto bredvid fond vid kort tid (kräver en ränta med källa som hålls aktuell).
+
+## Skillnaden provad 2026-12-29
+
+En annan agent använde rutan som besökare i Chromium och WebKit vid 393 och 1280 px. Skripten `prov.mjs` och `ar.mjs <bas-url>` i `%TEMP%\aifabriken-lanes\forska6-prov-investeringar\`.
+
+- [x] `[P2]` (rättad 2026-12-29, `5c32aa5`, test i `test-sidor.mjs` sett falla) Hade man dragit till år 20 och tryckte på "500 kr mer i månaden" hoppade kurvan till år 30, så det gick inte att jämföra samma år med och utan ändringen. Nu står valt år kvar, och slutåret följer med till det nya. Ett ändrat fält går till slutåret som förut. Kontrollerat i båda motorerna och bredderna.
+- [ ] `[P3]` `[needs-Patrik]` På en telefon där bara 660 px av sidan syns ligger största delen av kurvan och beloppet ovanför utanför skärmen när "5 år till" är längst ned i bild och man trycker. Kurvan ritas, men man måste rulla upp för att se den. Beloppet står på knappen. Hela rutan ryms inte ihop med menyraden på den höjden, så det kräver kortare text eller annan ordning.
+- Utan fynd: 24 ändringar i 8 scenarier per motor och bredd stämmer med en egen uträkning månad för månad. Rutor, sparat, adress och knappens läge på skärmen rörs inte av ett tryck. Tomt, noll, negativt och orimliga tal, omladdning med vald knapp, gamla och trasiga sparade värden. Tabb, mellanslag och Enter fungerar även i WebKit. Inga externa anrop.

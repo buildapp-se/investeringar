@@ -338,3 +338,10 @@ reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229i`, gren `forska6
 - **Val:** `#kurva` är nu en ruta runt `figure` och knapparna, eftersom `figcaption` måste stå sist i `figure`. När bildtexten får en rad till rullas sidan lika mycket, så knappen ligger kvar under fingret.
 - **ISK 2027:** `kvot3/2026-12-23-isk-2027` går fortfarande ihop utan krock (`git merge-tree`).
 - **Väntar på Patrik (smak):** om 500 kr, 50 000 kr och 5 år är rätt tre steg, och om rutan "Det går fortare och fortare" ska döljas vid kort tid.
+
+## Skillnaden provad 2026-12-29 (Claude), klar
+
+reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229ir`, gren `forska6-prov/2026-12-29`, pushad till `master`. Granskning av `4f7c3ca` av en annan agent än den som byggde: hela diffen läst, inget beroende, externt anrop eller CI-ändring. Ett fel rättat (valt år i kurvan), se BACKLOG under Skillnaden provad 2026-12-29.
+
+- **Med i samma commit, utanför idén:** gränsen för när "Det går fortare och fortare" döljs. Den var antecknad som smak och är kvar.
+- **Inte provat:** riktig iPhone och skärmläsare.
