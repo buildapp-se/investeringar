@@ -154,7 +154,7 @@ function ritaKurva(s, mal) {
     const x = ar => ar / slut * 100, y = v => 100 - v / max * 96;
     const linje = (varde, punkter = p) => punkter.map((q, i) => `${i ? 'L' : 'M'}${x(q.ar).toFixed(2)} ${y(varde(q)).toFixed(2)}`).join('');
     // En extra punkt pa fallaret gor fallet lodratt. Bara i det som ritas: reglaget raknar med en punkt per ar.
-    const k = fall ? p.findIndex(q => q.ar === fall.ar) : -1, form = fall ? p.toSpliced(k, 0, { ...p[k], varde: fall.fore }) : p;
+    const k = fall ? p.findIndex(q => q.ar === fall.ar) : -1, form = fall ? [...p.slice(0, k), { ...p[k], varde: fall.fore }, ...p.slice(k)] : p;
     const rita = (id, d) => document.getElementById(id).setAttribute('d', d);
     // Rantans yta gar anda ned och tacks av det insatta, sa det som syns ovanfor ar rantan.
     rita('kurv-ranta', `${linje(q => q.varde, form)}L100 100L0 100Z`);

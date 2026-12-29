@@ -299,6 +299,15 @@ try {
     t.klicka('skillnad-sist');
     assert.deepEqual([valda(), linjer(), text(), visatT()], [[], ...kurvan]);
   });
+  provar('startsidan: ett borsfall ritas aven i Safari fore 16, som saknar toSpliced', () => {
+    const { toSpliced } = Array.prototype;
+    delete Array.prototype.toSpliced;
+    try {
+      t.klicka('skillnad-tidigt');
+      assert.equal(t.dold('kurva'), false);
+      t.klicka('skillnad-tidigt');
+    } finally { Object.defineProperty(Array.prototype, 'toSpliced', { value: toSpliced, writable: true, configurable: true }); }
+  });
   provar('startsidan: tiden tillbaka och pricken for malet, fore och efter fallet', () => {
     for (const [id, tid, mal] of [['tidigt', '2,3', '22,1'], ['mitten', '5,7', '25,4'], ['sist', '8,4', '19,8']]) {
       t.klicka(`skillnad-${id}`);
