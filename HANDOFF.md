@@ -324,3 +324,9 @@ reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229g`, gren `forska4
 - **Val:** meningen säger "de fjärde", inte "de sista", eftersom det som blir över efter sista hela steget inte visas. Tiden står före stapeln, så staplarna börjar på samma kant.
 - **ISK 2027:** `kvot3/2026-12-23-isk-2027` går fortfarande ihop utan krock (`git merge-tree`).
 - **Väntar på Patrik (smak):** rubriken, och om rutan ska ligga under eller över kurvan.
+
+## Staplarna provade 2026-12-29 (Claude), klar
+
+reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229gr`, gren `forska4-prov/2026-12-29`, pushad till `master`. Granskning av `63d2c2c` av en annan agent än den som byggde: hela diffen läst, inget utanför funktionen, inget fel i rutan. Bara BACKLOG och HANDOFF ändrade, se BACKLOG under Staplarna provade 2026-12-29.
+
+- **Väntar på Patrik (smak):** om rutan ska döljas vid kort spartid, när staplarna är nästan lika långa.

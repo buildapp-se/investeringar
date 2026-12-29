@@ -278,3 +278,11 @@ Vald efter jämförelse med sex andra räknare och en app: ingen av dem som öpp
 - [ ] `[P3]` `[needs-triage]` Eget målbelopp i raden om 1 miljon kr, i stället för det fasta. Litet, men ett femte fält.
 - [ ] `[P3]` `[needs-triage]` Jämföra med samma sparande på ett sparkonto. Kräver en ränta med källa som hålls aktuell för hand.
 - Också föreslaget, men står redan som `needs-triage` under Kurvan 2026-12-29: hela kurvan i dagens pengar efter skatt, och en tabell med en rad per år.
+
+## Staplarna provade 2026-12-29
+
+En annan agent använde rutan som besökare, lokalt och live, i Chromium och WebKit vid 393 och 1280 px. Skriptet `%TEMP%\aifabriken-lanes\forska4-prov-investeringar\prov.mjs <bas-url>`. Inget fel i rutan, ingen kod ändrad.
+
+- Utan fynd: 3 150 scenarier per motor och bredd med noll, negativa och orimliga tal. Hela kronor upp till 60 år stämmer med en egen uträkning månad för månad. Tangentbord, omladdning, gamla och trasiga sparade värden fungerar som förut, rutan ger inget tabbstopp och ingen sidled-scroll. Byggarens eget skript grönt live i tre motorer.
+- [ ] `[P3]` Laddar man om sidan inom en kvarts sekund efter sista tangenten kommer det förra talet tillbaka (40 år blev 30), eftersom adressen skrivs med 250 ms fördröjning och går före det sparade. Sett i Chromium, fanns före rutan. Med 0,4 s väntan är det rätt. Inte rättat.
+- [ ] `[P3]` `[needs-Patrik]` Vid kort spartid säger rutan nästan inget: 2 000 kr/mån i 3 år med 7 % ger 0,8, 0,8, 0,7 och 0,7 år under rubriken "Det går fortare och fortare". Sant, men svagt. Ska rutan döljas när skillnaden är liten? Smak.
