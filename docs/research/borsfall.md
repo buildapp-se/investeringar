@@ -15,4 +15,4 @@ Sajten skriver 57 %, vilket stämmer med båda avrundade nedåt. Talet är i dol
 
 - Ett räkneexempel på det egna sparandet, ingen historisk serie och ingen prognos.
 - Värdet halveras på en gång efter ungefär en sjättedel av tiden, halva tiden eller sista året. Sedan växer det med samma procent och samma månadssparande som förut. I verkligheten tar ett fall månader eller år.
-- Under tre år är de tre tidpunkterna inte olika, och vid negativ avkastning är rutan dold.
+- Vid högst två år är de tre tidpunkterna inte olika och rutan dold, och vid negativ avkastning är rutan dold.

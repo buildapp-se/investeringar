@@ -330,3 +330,11 @@ Vald efter jämförelse med sju andra räknare: ingen av dem visade på de läst
 - [ ] `[P3]` Rutan är inte provad på en riktig iPhone eller med skärmläsare.
 - [ ] `[P3]` `[needs-triage]` ETF-tabellen som kort på mobil i stället för en tabell att rulla i sidled. Hör ihop med P2-punkten om tabellerna: vilka uppgifter som ska bort är Patriks val.
 - Också föreslaget, men står redan som `needs-triage` ovan: hela kurvan i dagens pengar efter skatt (Kurvan 2026-12-29), samma sparande på ett sparkonto (Staplarna 2026-12-29) och startålder 25, 35 och 45 (Skillnaden 2026-12-29).
+
+## Om börsen halveras provat 2026-12-29
+
+En annan agent använde rutan som besökare i Chromium och WebKit vid 393 och 1280 px. Skriptet `%TEMP%\aifabriken-lanes\forska10-prov-investeringar\prov.mjs <bas-url>`.
+
+- [x] `[P2]` (rättad 2026-12-29, test i `test-sidor.mjs` sett falla) I en webbläsare utan `toSpliced` (Safari före version 16, alltså äldre iPhone) försvann hela kurvan med alla knappar när man tryckte på ett börsfall. Provat genom att ta bort metoden i Chromium och WebKit, före och efter; inte på en riktig gammal iPhone.
+- Utan fynd: 231 börsfall per motor och bredd (belopp, vad fallet kostar, tiden tillbaka) stämmer med en egen uträkning månad för månad. Knappen ligger kvar under fingret, fallåret och året före går att läsa av, mellanslag, Tab och Enter, ändrat fält med valt fall, omladdning, tomma fält, negativ avkastning, gamla och trasiga sparade värden. Inga externa anrop. MSCI-länken ger faktabladet med 57,46 %.
+- [ ] `[P3]` 200 år med 100 % om året, långt över fältens max, ger så långa tal att sidan rullar i sidled vid 393 px. Inte rättat, och inte jämfört med hur det var före rutan.

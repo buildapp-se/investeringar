@@ -370,3 +370,9 @@ reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229n`, gren `forska1
 - **ISK 2027:** `kvot3/2026-12-23-isk-2027` går fortfarande ihop utan krock (`git merge-tree`).
 - **Väntar på Patrik (smak):** rubrikens ton, och om rutan ska ligga före eller efter "Vad gör skillnad för dig?".
 - **Inte provat:** riktig iPhone och skärmläsare.
+
+## Om börsen halveras provat 2026-12-29 (Claude), klar
+
+reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229nr`, gren `forska10-prov/2026-12-29`, pushad till `master`. Granskning av `11bb9b7` av en annan agent än den som byggde: hela diffen läst, inget beroende, externt anrop eller CI-ändring. Ett fel rättat (kurvan försvann i Safari före 16), se BACKLOG under Om börsen halveras provat 2026-12-29. Texten i CONTEXT och `borsfall.md` sa "under tre år"; rutan är dold vid högst två år och syns till exempel vid 2,5.
+
+- **Inte provat:** riktig iPhone och skärmläsare. Raden med tiden tillbaka läses troligen inte upp av sig själv när man trycker, eftersom den saknar `role="status"`.
