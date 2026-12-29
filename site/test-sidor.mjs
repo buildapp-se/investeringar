@@ -174,6 +174,19 @@ try {
     t.klicka('skillnad-manad');
     assert.deepEqual([tryckta(), t.attr('kurv-linje', 'd'), t.attr('kurv-utan', 'd'), t.text('kurv-ar')], [[], utan, '', 'Efter 30\u00a0år']);
   });
+  provar('startsidan: ett valt ar star kvar nar en andring slas pa och av, slutaret foljer med till det nya', () => {
+    t.skriv('kurv-val', '20');
+    for (const { id, scenario } of skillnader(bas)) {
+      t.klicka(`skillnad-${id}`);
+      assert.equal(t.text('kurv-varde'), kronor(rantaPaRanta({ ...scenario, ar: 20 }).slutvarde), `${id}: ${t.text('kurv-ar')}`);
+    }
+    t.skriv('kurv-val', '33');
+    t.klicka('skillnad-ar');
+    assert.equal(t.text('kurv-ar'), 'Efter 30\u00a0år');
+    t.klicka('skillnad-ar');
+    assert.equal(t.text('kurv-ar'), 'Efter 35\u00a0år, med 5\u00a0år till');
+    t.klicka('skillnad-ar');
+  });
   provar('startsidan: vald andring raknas om nar ett falt andras, och overlever ett tomt falt', () => {
     t.klicka('skillnad-ar');
     t.skriv('ar', '');

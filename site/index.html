@@ -180,7 +180,11 @@ function startaSkillnader() {
     knapp.addEventListener('click', () => {
       const fore = knapp.getBoundingClientRect().top;
       vald = vald === id ? null : id;
+      // Ett ar man dragit till star kvar, sa det gar att jamfora med och utan andringen. Slutaret foljer med.
+      const i = Number(document.getElementById('kurv-val').value), ar = i < kurva.p.length - 1 ? kurva.p[i].ar : Infinity;
       ritaKurva(kurva.s);
+      const senare = kurva.p.findIndex(q => q.ar >= ar);
+      if (senare >= 0) valjAr(senare);
       // Bildtexten ovanfor kan fa en rad till: knappen ska ligga kvar under fingret.
       scrollBy({ top: knapp.getBoundingClientRect().top - fore, behavior: 'instant' });
     });
