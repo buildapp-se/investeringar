@@ -474,6 +474,13 @@ provar('startsidan: figure haller bara kurvan, bildtext och knappar star efter d
   assert.ok(plats.every((p, i) => p > (plats[i - 1] ?? -1)), `fel ordning efter figure: ${plats}`);
 });
 
+// Bredvid knapparna racker 464 px hojd. Med bara mobilens grans (608 px) rullade kurvan bort pa vanliga barbara datorer.
+provar('startsidan: kurvan ligger fast aven i laga fonster nar den star bredvid knapparna', () => {
+  const css = readFileSync(new URL('stil.css', import.meta.url), 'utf8');
+  const [, villkor] = css.match(/@media ([^{]+) \{\s*#kurva > figure \{ position: sticky/) ?? assert.fail('kurvan ar inte sticky');
+  assert.deepEqual(villkor.split(', '), ['(min-height: 38em)', '(min-width: 62em) and (min-height: 29em)']);
+});
+
 // Ett klick pa rubriken sorterar, ett till vander, och en omritad tabell behaller valet.
 {
   let klick;

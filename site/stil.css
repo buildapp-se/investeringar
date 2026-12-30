@@ -165,10 +165,11 @@ nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: va
 #kurv-utan { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; }
 .kurvaxel { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 6px; padding-top: 8px; border-top: 1px solid var(--divider); }
 
-/* Kurvan ligger fast under menyn medan knapparna rullar, sa varje tryck syns. Inte i laga fonster: dar skulle den tacka knapparna.
+/* Kurvan ligger fast under menyn medan knapparna rullar, sa varje tryck syns. Inte i laga fonster: dar skulle den tacka knapparna,
+   men bredvid dem (fran 62em) racker 29em: menyn 67 px och kurvan 391 px.
    Sticky slutar fungera om #kurva eller nagon foralder far overflow. */
 #kurva > figure { background: var(--surface); z-index: 5; }
-@media (min-height: 38em) {
+@media (min-height: 38em), (min-width: 62em) and (min-height: 29em) {
   #kurva > figure { position: sticky; top: 56px; padding-top: 12px; border-bottom: 1px solid var(--divider); }
   #kurva > div { padding-top: 10px; }
   /* Tab far inte lamna fokus bakom kurvan. Laggs till scroll-padding-top pa html. */
@@ -176,7 +177,7 @@ nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: va
 }
 /* Menyn ar 57 px till 700 px, 105 px (tva rader) till 750 px och sedan 67 px. */
 @media (min-height: 38em) and (min-width: 701px) { #kurva > figure { top: 104px; } #kurva > div :is(button, a) { scroll-margin-top: 390px; } }
-@media (min-height: 38em) and (min-width: 751px) { #kurva > figure { top: 66px; } #kurva > div :is(button, a) { scroll-margin-top: 350px; } }
+@media (min-height: 38em) and (min-width: 751px), (min-width: 62em) and (min-height: 29em) { #kurva > figure { top: 66px; } #kurva > div :is(button, a) { scroll-margin-top: 350px; } }
 /* Kurvan bredvid knapparna, men i full bredd nar alla tre rutorna ar dolda. */
 @media (min-width: 62em) {
   #kurva:not([hidden]):has([role="group"]:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 36px; align-items: start; }
