@@ -349,3 +349,10 @@ Vald efter jämförelse med sju andra räknare: ingen av dem visade på de läst
 - [ ] `[P3]` `[needs-triage]` Låt besökaren gissa slutsumman innan kurvan visas. Minnesvärt, men döljer svaret som ska komma först.
 - [ ] `[P3]` `[needs-triage]` Färdiga exempel ovanför meningen, till exempel barnsparande i 18 år. Snabb start, men fler val före svaret, och besökarens sparade tal skrivs över.
 - Också föreslaget, men står redan som `needs-triage` ovan: hela kurvan i dagens pengar efter skatt (Kurvan 2026-12-29), samma sparande på ett sparkonto (Staplarna 2026-12-29) och ETF-tabellen som kort på mobil (Om börsen halveras 2026-12-29).
+
+## Om du slutar spara provat 2026-12-30
+
+En annan agent använde rutan som besökare, lokalt och live, i Chromium och WebKit vid 393 och 1280 px. Skripten `prov.mjs` och `axe.mjs <bas-url>` i `%TEMP%\aifabriken-lanes\forska13-prov-investeringar\`. Inget fel i rutan, ingen kod ändrad.
+
+- Utan fynd: 252 scenarier med synlig ruta per motor och bredd (belopp, år och andel) stämmer med en egen uträkning månad för månad, likaså pricken för sex mål med vart och ett av de tre stoppen. Valt år står kvar och knappen ligger kvar under fingret genom byten mellan alla tre rutorna. Rutor, målsvar, staplar och sparat rörs inte. Tab, Enter, piltangent, tomt, noll, negativt och orimligt stora tal, omladdning med valt stopp, sparat utan mål, trasigt sparat, webbläsare utan `toSpliced`. axe 0 i ljust och mörkt vid 320, 393 och 1280 px (Chromium). Beloppet, kurvan och de tre knapparna är 582 px höga vid 393 px. Enda externa anropet live är Cloudflares analysbeacon, som ligger på zonen.
+- [ ] `[P3]` Med Chromium på engelska (`--lang` ej satt) blir "6,5" i procentfältet 65, även när sidans språk är svenska. Med `--lang=sv-SE` blir det 6,5. Provat också på ett tomt `<input type="number">` utan sajtens kod, så det är webbläsaren, inte rutan. Samma sak som WebKit-punkten under Kvotpass omgång 3. En lösning är textfält med `inputmode="decimal"`, inte gjort.

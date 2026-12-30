@@ -386,3 +386,10 @@ reviewedAt: 2026-12-30. Worktree `C:\dev\_wt\investeringar-1230d`, gren `forska1
 - **ISK 2027:** `kvot3/2026-12-23-isk-2027` går fortfarande ihop utan krock (`git merge-tree`), och `npm test` är grönt på resultatet.
 - **Väntar på Patrik (smak):** ordningen mellan rutorna under kurvan, och rubriken.
 - **Inte provat:** riktig iPhone och skärmläsare.
+
+## Om du slutar spara provat 2026-12-30 (Claude), klar
+
+reviewedAt: 2026-12-30. Worktree `C:\dev\_wt\investeringar-1230dr`, gren `forska13-prov/2026-12-30`, pushad till `master`. Granskning av `a5208ec` av en annan agent än den som byggde: hela diffen läst, inget beroende, externt anrop eller CI-ändring, och inget fel i rutan. Bara BACKLOG och HANDOFF ändrade, se BACKLOG under Om du slutar spara provat 2026-12-30.
+
+- **Prova decimalkomma i Chromium** med `--lang=sv-SE` som startargument: `locale` i Playwright räcker inte, då blir 6,5 till 65.
+- **Inte provat:** riktig iPhone och skärmläsare.
