@@ -143,6 +143,9 @@ export function skillnader(scenario) {
   });
 }
 
+/** Hela manader som i rantaPaRanta, annars kan tiden fore och efter en brytpunkt bli en manad for lang. */
+const helaManader = ar => Math.round(ar * 12);
+
 /**
  * Samma scenario om borsen halveras en gang: tidigt, halvvags eller sista aret. Ett raknexempel, ingen prognos.
  * Vardet halveras pa en punkt i vardePerAr och vaxer sedan som forut, med samma manadssparande.
@@ -156,13 +159,34 @@ export function skillnader(scenario) {
 export function borsfall(scenario) {
   const utan = vardePerAr(scenario), n = utan.length - 1;
   if (n < 3) return null;
-  const manader = ar => Math.round(ar * 12); // Hela manader som i rantaPaRanta, annars kan tiden fore och efter fallet bli en manad for lang.
   return [['tidigt', Math.round(n / 6)], ['mitten', Math.round(n / 2)], ['sist', n]].map(([id, k]) => {
     const { ar, varde: fore } = utan[k], efter = fore / 2, sedan = { ...scenario, engangsinsattning: efter };
     const punkter = utan.map((q, i) => i < k ? q
-      : { ...q, varde: i === k ? efter : rantaPaRanta({ ...sedan, ar: (manader(q.ar) - manader(ar)) / 12 }).slutvarde });
+      : { ...q, varde: i === k ? efter : rantaPaRanta({ ...sedan, ar: (helaManader(q.ar) - helaManader(ar)) / 12 }).slutvarde });
     const slut = punkter[n].varde;
     return { id, ar, fore, efter, slut, mindre: utan[n].varde - slut, tillbaka: arTillBelopp(fore, sedan), sedan, punkter };
+  });
+}
+
+/**
+ * Samma scenario om manadssparandet upphor efter ungefar en sjattedel, en tredjedel eller tva tredjedelar av tiden
+ * och pengarna far ligga kvar och vaxa. Ett raknexempel, inget rad.
+ * @param {Scenario} scenario
+ * @returns {{ id: string, ar: number, fore: number, slut: number, andel: number, insatt: number, sedan: Scenario,
+ *   punkter: { ar: number, varde: number, insatt: number }[] }[] | null} andel ar delen av slutvardet utan stopp.
+ *   fore, ar och sedan som i borsfall. null under fem punkter (stoppen blir inte tre olika), utan manadssparande,
+ *   nar avkastningen inte ar over 0 % och vid oandligt slutvarde.
+ * @throws {RangeError} som rantaPaRanta.
+ */
+export function sparstopp(scenario) {
+  const utan = vardePerAr(scenario), n = utan.length - 1;
+  if (n < 5 || !(scenario.raknesats > 0 && scenario.manadssparande > 0 && utan[n].varde < Infinity)) return null;
+  return [['stopp1', n / 6], ['stopp2', n / 3], ['stopp3', 2 * n / 3]].map(([id, del]) => {
+    const k = Math.round(del), { ar, varde: fore, insatt } = utan[k], sedan = { ...scenario, engangsinsattning: fore, manadssparande: 0 };
+    const punkter = utan.map((q, i) => i <= k ? q
+      : { ...q, insatt, varde: rantaPaRanta({ ...sedan, ar: (helaManader(q.ar) - helaManader(ar)) / 12 }).slutvarde });
+    const slut = punkter[n].varde;
+    return { id, ar, fore, slut, andel: slut / utan[n].varde, insatt, sedan, punkter };
   });
 }
 

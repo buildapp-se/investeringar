@@ -47,7 +47,7 @@
 })();</script>
 <script type="module" blocking="render">
 import { rantaPaRanta, kronor, procent, kostnadAttVanta, manadsbeloppForMal, vardePerAr, arTillRantanStorst, etapper, efterSkattOchInflation } from './avgifter.js';
-import { skillnader, borsfall, arTillBelopp } from './avgifter.js';
+import { skillnader, borsfall, sparstopp, arTillBelopp } from './avgifter.js';
 import { startaTema, foljFokus, startaFalt, startvarden, skrivAdress } from './gemensamt.js';
 import { startaGrind } from './grind.js';
 import { initSortable, sortable } from './sortera.js';
@@ -132,8 +132,8 @@ let kurva;
 
 /** Andringarna i skillnader(), i ord. Vald andring ritas i kurvan men sparas aldrig: allt annat pa sidan visar scenariot utan den. */
 const ANDRINGAR = { manad: '500\u00a0kr mer i\u00a0månaden', engang: '50\u00a0000\u00a0kr mer nu', ar: '5\u00a0år till' };
-/** De tre fallen i borsfall(). Hogst en av de sex knapparna ar vald. */
-const FALL = ['tidigt', 'mitten', 'sist'];
+/** De tre fallen i borsfall() och stoppen i sparstopp(). Hogst en av de nio knapparna ar vald. */
+const FALL = ['tidigt', 'mitten', 'sist'], STOPP = ['stopp1', 'stopp2', 'stopp3'];
 let vald = null;
 
 const arText = ar => ar < 1 / 12 ? 'mindre än en månad' : `${ar.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} år`;
@@ -146,15 +146,15 @@ function ritaKurva(s, mal) {
     const hogst = punkter => Math.max(...punkter.map(q => Math.max(q.varde, q.insatt)));
     const utan = vardePerAr(s);
     if (!(hogst(utan) > 0)) throw new RangeError('Inget att rita');
-    const andring = ritaSkillnader(s), fall = ritaFall(s), ritat = andring?.scenario ?? s, slut = ritat.ar;
-    const p = fall?.punkter ?? (andring ? vardePerAr(ritat) : utan);
-    const max = Math.max(hogst(p), hogst(utan)); // En andring ger aldrig mindre an utan den, men ett borsfall gor det.
+    const andring = ritaSkillnader(s), fall = ritaFall(s), stopp = ritaStopp(s), brott = fall ?? stopp, ritat = andring?.scenario ?? s, slut = ritat.ar;
+    const p = brott?.punkter ?? (andring ? vardePerAr(ritat) : utan);
+    const max = Math.max(hogst(p), hogst(utan)); // En andring ger aldrig mindre an utan den, men ett borsfall eller sparstopp gor det.
     if (!(max < Infinity)) throw new RangeError('Inget att rita');
     document.getElementById('kurv-slut').textContent = `${slut.toLocaleString('sv-SE')} år`;
     const x = ar => ar / slut * 100, y = v => 100 - v / max * 96;
     const linje = (varde, punkter = p) => punkter.map((q, i) => `${i ? 'L' : 'M'}${x(q.ar).toFixed(2)} ${y(varde(q)).toFixed(2)}`).join('');
     // En extra punkt pa fallaret gor fallet lodratt. Bara i det som ritas: reglaget raknar med en punkt per ar.
-    const k = fall ? p.findIndex(q => q.ar === fall.ar) : -1, form = fall ? [...p.slice(0, k), { ...p[k], varde: fall.fore }, ...p.slice(k)] : p;
+    const k = brott ? p.findIndex(q => q.ar === brott.ar) : -1, form = fall ? [...p.slice(0, k), { ...p[k], varde: fall.fore }, ...p.slice(k)] : p;
     const rita = (id, d) => document.getElementById(id).setAttribute('d', d);
     // Rantans yta gar anda ned och tacks av det insatta, sa det som syns ovanfor ar rantan.
     rita('kurv-ranta', `${linje(q => q.varde, form)}L100 100L0 100Z`);
@@ -162,12 +162,12 @@ function ritaKurva(s, mal) {
     rita('kurv-insattlinje', linje(q => q.insatt));
     rita('kurv-linje', linje(q => q.varde, form));
     // Tva streck: en ljus kant under den streckade linjen, annars syns den inte pa bade gront och gratt.
-    for (const id of ['kurv-utan-kant', 'kurv-utan']) rita(id, andring ? linje(q => q.varde, utan) : fall ? linje(q => q.varde, utan.slice(k)) : '');
-    // Fram till fallet ar linjerna samma. Faller borsen sista aret finns inget streckat att forklara.
-    document.getElementById('kurv-utan-text').hidden = !(andring || fall?.ar < slut);
-    document.getElementById('kurv-utan-vad').textContent = fall ? 'fallet' : 'ändringen';
+    for (const id of ['kurv-utan-kant', 'kurv-utan']) rita(id, andring ? linje(q => q.varde, utan) : brott ? linje(q => q.varde, utan.slice(k)) : '');
+    // Fram till fallet eller stoppet ar linjerna samma. Faller borsen sista aret finns inget streckat att forklara.
+    document.getElementById('kurv-utan-text').hidden = !(andring || brott?.ar < slut);
+    document.getElementById('kurv-utan-vad').textContent = fall ? 'fallet' : stopp ? 'stoppet' : 'ändringen';
     // Tomt mal, eller ett som inte nas inom det som ritas, ger ingen prick.
-    const ar = mal > 0 ? (fall ? arMedFall(mal, s, fall) : arTillBelopp(mal, ritat)) : null, prick = document.getElementById('kurv-mal');
+    const ar = mal > 0 ? (brott ? arMedBrott(mal, s, brott) : arTillBelopp(mal, ritat)) : null, prick = document.getElementById('kurv-mal');
     // Med ett fall kan malet passeras fore fallet fast slutvardet ligger under det.
     prick.hidden = !(ar > 0 && (ar <= slut || Math.round(p.at(-1).varde) >= mal));
     document.getElementById('kurv-mal-text').hidden = prick.hidden;
@@ -180,7 +180,7 @@ function ritaKurva(s, mal) {
     const om = fall ? null : arTillRantanStorst(p); // Ett fall kan gora meningen falsk igen.
     document.getElementById('kurv-om-text').hidden = om === null;
     if (om !== null) document.getElementById('kurv-om-ar').textContent = (om < 1 / 12 ? '' : 'ungefär ') + arText(om);
-    kurva = { s, mal, p, x, y, med: andring ? `, med ${ANDRINGAR[andring.id]}` : fall ? `, med börsfall efter ${arText(fall.ar)}` : '' };
+    kurva = { s, mal, p, x, y, med: andring ? `, med ${ANDRINGAR[andring.id]}` : fall ? `, med börsfall efter ${arText(fall.ar)}` : stopp ? `, med sparstopp efter ${arText(stopp.ar)}` : '' };
     document.getElementById('kurv-val').max = p.length - 1;
     valjAr(p.length - 1);
     fig.hidden = false;
@@ -209,27 +209,51 @@ function ritaSkillnader(s) {
   } catch { ruta.hidden = true; }
 }
 
-/** Nar malet forst nas om borsen faller: fore fallet som vanligt, annars raknat fran det halverade vardet. */
-function arMedFall(mal, s, fall) {
-  if (Math.round(fall.fore) >= mal) return Math.min(arTillBelopp(mal, s), fall.ar);
-  const tid = arTillBelopp(mal, fall.sedan);
-  return tid === null ? null : fall.ar + tid;
+/** Nar malet forst nas med ett borsfall eller sparstopp: fore det som vanligt, annars raknat fran scenariot efter det. */
+function arMedBrott(mal, s, brott) {
+  if (Math.round(brott.fore) >= mal) return Math.min(arTillBelopp(mal, s), brott.ar);
+  const tid = arTillBelopp(mal, brott.sedan);
+  return tid === null ? null : brott.ar + tid;
 }
 
-/** Tre borsfall under kurvan. Bara utraknade tal nar innerHTML. Returnerar det valda fallet, eller undefined som ritaSkillnader. */
+/** Fyller tre knappar i bredd med ar och slutvarde. Bara utraknade tal nar innerHTML. */
+function fyllTre(hallare, alla) {
+  const text = alla.map(({ ar, slut }) => [`efter ${arText(ar)}`, kronor(slut)]);
+  alla.forEach(({ id }, i) => {
+    const knapp = document.getElementById(`skillnad-${id}`);
+    knapp.innerHTML = `<span class="vad">${text[i][0]}</span> <strong>${text[i][1]}</strong>`;
+    knapp.setAttribute('aria-pressed', String(id === vald));
+  });
+  // Langsta texten avgor om de tre far plats bredvid varandra, se stil.css. Ringen framfor aret tar ett tecken till.
+  document.getElementById(hallare).style.cssText = `--tecken: ${Math.max(...text.map(([ar, belopp]) => Math.max(ar.length + 1, belopp.length)))}`;
+}
+
+/** Tre sparstopp under kurvan. Returnerar det valda stoppet, eller undefined som ritaSkillnader. */
+function ritaStopp(s) {
+  const ruta = document.getElementById('sparstopp');
+  try {
+    const alla = sparstopp(s);
+    if (!alla) throw new RangeError('Inget stopp att visa');
+    fyllTre('stopp-knappar', alla);
+    const valt = alla.find(a => a.id === vald), { ar, andel } = valt ?? alla[1], hela = Math.round(andel * 100);
+    const del = hela < 100 ? `${hela}\u00a0% av slutsumman` : 'nästan hela slutsumman';
+    document.getElementById('stopp-ar').textContent = `${s.ar.toLocaleString('sv-SE')}\u00a0år`;
+    document.getElementById('stopp-text').textContent = valt
+      ? `Du sätter in ${kronor(valt.insatt)} i stället för ${kronor(rantaPaRanta(s).insatt)} och får ${del}.`
+      : `${s.engangsinsattning > 0 ? 'Engångsbeloppet och de' : 'De'} första ${arText(ar)}en ger ${del}. Tryck för att se det.`;
+    ruta.hidden = false;
+    return valt;
+  } catch { ruta.hidden = true; }
+}
+
+/** Tre borsfall under kurvan. Returnerar det valda fallet, eller undefined som ritaSkillnader. */
 function ritaFall(s) {
   const ruta = document.getElementById('borsfall');
   try {
     const alla = borsfall(s);
     if (!alla || s.raknesats < 0) throw new RangeError('Inget fall att visa');
-    const belopp = alla.map(f => kronor(f.slut)), valt = alla.find(f => f.id === vald);
-    alla.forEach(({ id, ar }, i) => {
-      const knapp = document.getElementById(`skillnad-${id}`);
-      knapp.innerHTML = `<span class="vad">efter ${arText(ar)}</span> <strong>${belopp[i]}</strong>`;
-      knapp.setAttribute('aria-pressed', String(id === vald));
-    });
-    // Langsta texten avgor om de tre far plats bredvid varandra, se stil.css. Ringen framfor aret tar ett tecken till.
-    document.getElementById('fall-knappar').style.cssText = `--tecken: ${Math.max(...belopp.map(b => b.length), ...alla.map(f => `efter ${arText(f.ar)}`.length + 1))}`;
+    fyllTre('fall-knappar', alla);
+    const valt = alla.find(f => f.id === vald);
     document.getElementById('fall-ar').textContent = `${s.ar.toLocaleString('sv-SE')}\u00a0år`;
     document.getElementById('fall-text').textContent = valt
       ? `${kronor(valt.mindre)} mindre än utan fallet.` + (valt.tillbaka === null ? '' : ` Fortsätter du likadant är du tillbaka på ${kronor(valt.fore)} efter ${valt.tillbaka > 100 ? 'mer än 100\u00a0år' : arText(valt.tillbaka)}.`)
@@ -239,9 +263,9 @@ function ritaFall(s) {
   } catch { ruta.hidden = true; }
 }
 
-/** Ett tryck ritar andringen eller fallet i kurvan, ett till tar bort det. */
+/** Ett tryck ritar andringen, fallet eller stoppet i kurvan, ett till tar bort det. */
 function startaSkillnader() {
-  for (const id of [...Object.keys(ANDRINGAR), ...FALL]) {
+  for (const id of [...Object.keys(ANDRINGAR), ...FALL, ...STOPP]) {
     const knapp = document.getElementById(`skillnad-${id}`);
     knapp.addEventListener('click', () => {
       const fore = knapp.getBoundingClientRect().top;
@@ -432,15 +456,25 @@ sidanKlar();
     <div class="kurvaxel minst dampad"><span>I dag</span><span id="kurv-slut"></span></div>
     <figcaption class="minst dampad">Dra i kurvan för att se varje år.<span id="kurv-mal-text" hidden> Vid pricken passerar sparandet <span id="kurv-mal-belopp"></span>, efter <span id="kurv-mal-ar"></span>.</span><span id="kurv-om-text" hidden> Efter <span id="kurv-om-ar"></span> har räntan gett mer än du själv satt in.</span><span id="kurv-utan-text" hidden> Den streckade linjen är ditt sparande utan <span id="kurv-utan-vad"></span>.</span></figcaption>
   </figure>
+  <div id="sparstopp" role="group" aria-labelledby="stopp-rubrik stopp-etikett" hidden>
+    <h2 id="stopp-rubrik">Om du slutar spara</h2>
+    <p class="dampad" id="stopp-etikett">Pengarna ligger kvar och växer. Det här har du efter <span id="stopp-ar"></span> om du slutar</p>
+    <div class="tre" id="stopp-knappar">
+      <button type="button" id="skillnad-stopp1" aria-pressed="false"></button>
+      <button type="button" id="skillnad-stopp2" aria-pressed="false"></button>
+      <button type="button" id="skillnad-stopp3" aria-pressed="false"></button>
+    </div>
+    <p class="tresvar" id="stopp-text"></p>
+  </div>
   <div id="borsfall" role="group" aria-labelledby="fall-rubrik fall-etikett" hidden>
     <h2 id="fall-rubrik">Om börsen halveras</h2>
     <p class="dampad" id="fall-etikett">Det här har du efter <span id="fall-ar"></span> om fallet kommer</p>
-    <div id="fall-knappar">
+    <div class="tre" id="fall-knappar">
       <button type="button" id="skillnad-tidigt" aria-pressed="false"></button>
       <button type="button" id="skillnad-mitten" aria-pressed="false"></button>
       <button type="button" id="skillnad-sist" aria-pressed="false"></button>
     </div>
-    <p id="fall-text"></p>
+    <p class="tresvar" id="fall-text"></p>
     <p class="minst dampad">Värdet halveras på en gång och växer sedan som förut. <a href="https://www.msci.com/documents/10199/255599/msci-world-index.pdf" rel="noopener">MSCI World föll 57&nbsp;%</a> i dollar 2007 till 2009.</p>
   </div>
   <div id="skillnad" role="group" aria-labelledby="skillnad-rubrik" hidden>

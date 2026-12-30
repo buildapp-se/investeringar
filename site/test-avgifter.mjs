@@ -7,7 +7,7 @@ import { ISK_2026, INFLATION } from './data.js';
 import { startvarden, skrivAdress, startaTema, foljFokus } from './gemensamt.js';
 import { numberOf, cellValue, orderedRows } from './sortera.js';
 import { startaFalt } from './gemensamt.js';
-import { arTillRantanStorst, etapper, skillnader, borsfall, arTillBelopp } from './avgifter.js';
+import { arTillRantanStorst, etapper, skillnader, borsfall, sparstopp, arTillBelopp } from './avgifter.js';
 // Hart mellanslag: "720 000 kr" brot annars mellan 720 och 000 i resultatrutorna vid 200 % text.
 const nb = s => s.replaceAll(' ', ' ');
 
@@ -376,6 +376,41 @@ provar('borsfall: null under tre ar och nar vardet aldrig kommer tillbaka, kasta
   assert.equal(borsfall({ ...s, ar: 1 }), null);
   assert.throws(() => borsfall({ ...s, ar: 0 }), RangeError);
   assert.throws(() => borsfall({ ...s, engangsinsattning: 0 }), RangeError);
+});
+
+provar('sparstopp: standardscenariot och ett med engangsbelopp', () => {
+  const s = { engangsinsattning: 0, manadssparande: 2000, ar: 30, raknesats: 0.07 };
+  assert.deepEqual(sparstopp(s).map(a => [a.id, a.ar, Math.round(a.slut), Math.round(a.andel * 100), a.insatt]),
+    [['stopp1', 5, 777191, 33, 120000], ['stopp2', 10, 1331318, 57, 240000], ['stopp3', 20, 2008092, 85, 480000]]);
+  const b = sparstopp({ engangsinsattning: 400000, manadssparande: 5000, ar: 10, raknesats: 0.05 })[1];
+  assert.deepEqual([b.ar, Math.round(b.slut), Math.round(b.andel * 100), b.insatt], [3, 924865, 65, 580000]);
+  for (const [ar, ...facit] of [[5, 1, 2, 3], [10, 2, 3, 7], [40, 7, 13, 27]]) assert.deepEqual(sparstopp({ ...s, ar }).map(a => a.ar), facit);
+});
+
+provar('sparstopp: varje punkt ar samma som en egen loop manad for manad, och insatt ligger still efter stoppet', () => {
+  for (const [engangsinsattning, manadssparande, ar, raknesats] of [[0, 2000, 30, 0.07], [50000, 500, 10, 0.05], [400000, 5000, 10, 0.05], [0, 1000, 5, 0.001], [20000, 3000, 7.5, 0.1], [0, 2000, 150, 0.03], [10000000, 100000, 60, 0.15]]) {
+    const s = { engangsinsattning, manadssparande, ar, raknesats }, t = (1 + raknesats) ** (1 / 12), fryst = JSON.stringify(s), utan = vardePerAr(s);
+    const loop = (tid, stopp) => { let varde = engangsinsattning, insatt = engangsinsattning; for (let m = 1; m <= Math.round(tid * 12); m++) { if (m <= Math.round(stopp * 12)) { varde += manadssparande; insatt += manadssparande; } varde *= t; } return { varde, insatt }; };
+    const nara = (a, b) => assert.ok(Math.abs(a - b) <= 1e-7 * Math.max(1, b), `${fryst}: ${a} mot ${b}`);
+    let forra = 0;
+    for (const a of sparstopp(s)) {
+      a.punkter.forEach((q, i) => { const facit = loop(q.ar, a.ar); assert.equal(q.ar, utan[i].ar); nara(q.varde, facit.varde); nara(q.insatt, facit.insatt); });
+      nara(a.fore, loop(a.ar, a.ar).varde); nara(a.slut, loop(ar, a.ar).varde); nara(a.andel, loop(ar, a.ar).varde / loop(ar, ar).varde); nara(a.insatt, loop(ar, a.ar).insatt);
+      assert.deepEqual(a.sedan, { ...s, engangsinsattning: a.fore, manadssparande: 0 });
+      assert.ok(a.andel > forra && a.andel < 1, `${fryst}: ${a.andel}`);
+      forra = a.andel;
+    }
+    assert.equal(JSON.stringify(s), fryst);
+  }
+});
+
+provar('sparstopp: null utan tre olika ar, utan rantan eller sparandet och vid oandligt varde, kastar som rantaPaRanta', () => {
+  const s = { engangsinsattning: 1000, manadssparande: 100, ar: 5, raknesats: 0.05 };
+  assert.equal(sparstopp(s).length, 3);
+  assert.equal(sparstopp({ ...s, ar: 4.1 }).length, 3);
+  for (const falt of [{ ar: 4 }, { ar: 1 }, { raknesats: 0 }, { raknesats: -0.05 }, { manadssparande: 0 }, { ar: 1e8 }]) assert.equal(sparstopp({ ...s, ...falt }), null, JSON.stringify(falt));
+  for (const falt of [{ ar: 0 }, { ar: NaN }, { manadssparande: NaN, ar: -1 }, { engangsinsattning: -1 }]) assert.throws(() => sparstopp({ ...s, ...falt }), RangeError, JSON.stringify(falt));
+  assert.equal(sparstopp({ ...s, manadssparande: NaN }), null);
 });
 
 provar('eget mal: tiden till beloppet, 0 nar det redan finns och null nar det aldrig nas', () => {
