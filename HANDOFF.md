@@ -4,7 +4,7 @@ status: active
 currentGoal: Omläggningen 2026-09-24 är byggd och publicerad. Nästa är Patriks genomläsning av sajten.
 nextAction: "Den 1 januari 2027, inte före: slå ihop kvot3/2026-12-23-isk-2027 (Patriks ja 2026-12-26) och kontrollera live. Därefter läser Patrik buildapp.se/investeringar och säger vad som ska bort eller flyttas."
 blockers: []
-reviewedAt: 2026-12-29
+reviewedAt: 2026-12-30
 ---
 
 **2026-11-04, förbättringsrunda (gren `claude/forbattringar-2026-11-04`, PR #1, mergad 2026-11-04).** Bara kod och markup, inga siffror eller fondtexter. (1) Mörkt tema: `--ink-3` `#787873` gav 3,67:1 mot korten, nu `#8f8f8a` (lägst 4,61:1). (2) De sex tabellhållarna har `tabindex="0"`, `role="region"` och etikett, så ETF-tabellen går att rulla med tangentbord på 390 px. (3) Grinden är `role="dialog"` med `aria-modal`, sidan bakom `inert` tills ordet är rätt; förut gick Skift+Tab in i den dolda sidan. (4) `site/og.png` från nya `og.source.html` i roten, og- och twitter-taggar på alla tre sidor, `favicon-32.png` som reserv, `server.mjs` serverar `.png` rätt. **Steg 4 återställt vid merge (revert 02c8405)**: delningsbild utan förhandsbild före lansering är ett inspelat beslut (audit-raden OG står kvar som n/a), så det står kvar tills Patrik säger annat. Reverten tar också bort `favicon-32.png` och png-typen i `server.mjs`, som låg i samma commit. Ångra med `git revert 02c8405`. **2026-11-05: återinfört på Patriks ja** (`git revert 02c8405`), eftersom sajten kan öppnas för fler senare; grinden och `noindex` är orörda. Verifierat lokalt: testerna (6 + 6 + självtest) gröna, axe 0 överträdelser på alla tre sidor vid 390 och 1280 px, ljust och mörkt, grind och sida. Inte mätt live.
@@ -376,3 +376,13 @@ reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229n`, gren `forska1
 reviewedAt: 2026-12-29. Worktree `C:\dev\_wt\investeringar-1229nr`, gren `forska10-prov/2026-12-29`, pushad till `master`. Granskning av `11bb9b7` av en annan agent än den som byggde: hela diffen läst, inget beroende, externt anrop eller CI-ändring. Ett fel rättat (kurvan försvann i Safari före 16), se BACKLOG under Om börsen halveras provat 2026-12-29. Texten i CONTEXT och `borsfall.md` sa "under tre år"; rutan är dold vid högst två år och syns till exempel vid 2,5.
 
 - **Inte provat:** riktig iPhone och skärmläsare. Raden med tiden tillbaka läses troligen inte upp av sig själv när man trycker, eftersom den saknar `role="status"`.
+
+## Om du slutar spara 2026-12-30 (Claude), klar
+
+reviewedAt: 2026-12-30. Worktree `C:\dev\_wt\investeringar-1230d`, gren `forska13/2026-12-30`, pushad till `master`. Rutan "Om du slutar spara" direkt under kurvan (`sparstopp` i `avgifter.js`, `ritaStopp` i `index.html`), se BACKLOG under Om du slutar spara 2026-12-30 och CONTEXT avsnitt Sidorna.
+
+- **Delat med börsfallen:** `fyllTre` (knapparna och `--tecken`), `arMedBrott` (förut `arMedFall`), `helaManader` och klasserna `.tre` och `.tresvar`. Bara börsfallet får den extra lodräta punkten.
+- **Skriptet för börsfallen** (`forska10-investeringar\prov.mjs`) räknar med att den rutan ligger direkt under kurvan. Kör det med 1 500 px höga fönster och fokus på `#skillnad-stopp3` före Tab.
+- **ISK 2027:** `kvot3/2026-12-23-isk-2027` går fortfarande ihop utan krock (`git merge-tree`), och `npm test` är grönt på resultatet.
+- **Väntar på Patrik (smak):** ordningen mellan rutorna under kurvan, och rubriken.
+- **Inte provat:** riktig iPhone och skärmläsare.
