@@ -393,3 +393,13 @@ reviewedAt: 2026-12-30. Worktree `C:\dev\_wt\investeringar-1230dr`, gren `forska
 
 - **Prova decimalkomma i Chromium** med `--lang=sv-SE` som startargument: `locale` i Playwright räcker inte, då blir 6,5 till 65.
 - **Inte provat:** riktig iPhone och skärmläsare.
+
+## Kurvan ligger fast 2026-12-30 (Claude), klar
+
+reviewedAt: 2026-12-30. Worktree `C:\dev\_wt\investeringar-1230g`, gren `forska16/2026-12-30`, pushad till `master` och live (`db928c4`). Bara layout: `figure` i `#kurva` är sticky och rymmer bara beloppen och kurvan, bildtexten och knapparna ligger i en egen `div` efter den. Se BACKLOG under Kurvan ligger fast 2026-12-30.
+
+- **Sticky går sönder** om `#kurva` eller någon förälder får `overflow`, eller om något läggs mellan `#kurva` och `figure`. Testet fångar det senare, inte `overflow`.
+- **Menyns höjd står som tal i `stil.css`** (57 px, 105 px från 701 till 750 px där den bryter till två rader, sedan 67 px). Ändras menyn måste `top` och `scroll-margin-top` följa med.
+- **Äldre provskript** (`forska10` och `forska13`) räknar med att kurvan ligger ovanför knapparna och är inte körda mot den nya layouten.
+- **ISK 2027:** `kvot3/2026-12-23-isk-2027` går fortfarande ihop utan krock (`git merge-tree`).
+- **Inte provat:** riktig iPhone och skärmläsare.
