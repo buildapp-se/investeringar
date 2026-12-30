@@ -23,11 +23,12 @@ export function startaTema() {
 /**
  * Rullar fram hela lanken eller rubrikknappen nar den far tangentbordsfokus i en rad som
  * scrollar i sidled. Chromium later den ligga kvar nar en strimma redan syns, sa vid 390 px
- * eller 400 % zoom hamnade fokus pa nagot som stod utanfor skarmen.
+ * eller 400 % zoom hamnade fokus pa nagot som stod utanfor skarmen. Firefox gor likadant uppat och nedat, sa
+ * knappar hamnade halvt bakom den fasta kurvan (scroll-margin-top i stil.css haller dem fria).
  */
 export function foljFokus() {
   document.addEventListener('focusin', ({ target }) => {
-    if (target.matches(':is(nav, thead) :focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (target.matches(':is(nav, thead, #kurva > div) :focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
 }
 

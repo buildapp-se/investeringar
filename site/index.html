@@ -441,7 +441,7 @@ sidanKlar();
     </a>
   </div>
   <div class="kurva" id="kurva" hidden>
-  <figure>
+  <figure aria-describedby="kurv-bildtext">
     <dl class="avlasning">
       <div class="valt"><dt id="kurv-ar"></dt><dd id="kurv-varde"></dd></div>
       <div class="insatt"><dt>Du har satt in</dt><dd id="kurv-du"></dd></div>
@@ -454,8 +454,9 @@ sidanKlar();
       <span class="streck" id="kurv-streck"></span>
     </div>
     <div class="kurvaxel minst dampad"><span>I dag</span><span id="kurv-slut"></span></div>
-    <figcaption class="minst dampad">Dra i kurvan för att se varje år.<span id="kurv-mal-text" hidden> Vid pricken passerar sparandet <span id="kurv-mal-belopp"></span>, efter <span id="kurv-mal-ar"></span>.</span><span id="kurv-om-text" hidden> Efter <span id="kurv-om-ar"></span> har räntan gett mer än du själv satt in.</span><span id="kurv-utan-text" hidden> Den streckade linjen är ditt sparande utan <span id="kurv-utan-vad"></span>.</span></figcaption>
   </figure>
+  <div>
+    <p class="minst dampad" id="kurv-bildtext">Dra i kurvan för att se varje år.<span id="kurv-mal-text" hidden> Vid pricken passerar sparandet <span id="kurv-mal-belopp"></span>, efter <span id="kurv-mal-ar"></span>.</span><span id="kurv-om-text" hidden> Efter <span id="kurv-om-ar"></span> har räntan gett mer än du själv satt in.</span><span id="kurv-utan-text" hidden> Den streckade linjen är ditt sparande utan <span id="kurv-utan-vad"></span>.</span></p>
   <div id="sparstopp" role="group" aria-labelledby="stopp-rubrik stopp-etikett" hidden>
     <h2 id="stopp-rubrik">Om du slutar spara</h2>
     <p class="dampad" id="stopp-etikett">Pengarna ligger kvar och växer. Det här har du efter <span id="stopp-ar"></span> om du slutar</p>
@@ -483,6 +484,7 @@ sidanKlar();
     <button type="button" id="skillnad-manad" aria-pressed="false"></button>
     <button type="button" id="skillnad-engang" aria-pressed="false"></button>
     <button type="button" id="skillnad-ar" aria-pressed="false"></button>
+  </div>
   </div>
   </div>
   <div class="kurva" id="etapper" hidden>

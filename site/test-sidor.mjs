@@ -463,6 +463,17 @@ provar('startsidans text om skatten sager samma ar, sats och grans som raknaren'
     assert.ok(text.includes(bit), `saknas: ${bit}`);
 });
 
+// Kurvan ligger fast medan knapparna rullar (stil.css). Det kraver att figure ar direkt barn till #kurva och bara
+// haller kurvan, och att bildtexten och knapparna star efter den i #kurva.
+provar('startsidan: figure haller bara kurvan, bildtext och knappar star efter den', () => {
+  const html = readFileSync(new URL('index.html', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+  const [, figur, resten] = html.match(/<div class="kurva" id="kurva" hidden>\s*<figure aria-describedby="kurv-bildtext">([\s\S]*?)<\/figure>\s*<div>([\s\S]*?)<div class="kurva" id="etapper"/) ?? assert.fail('figure star inte forst i #kurva, foljd av en enda div');
+  assert.ok(['id="kurv-varde"', 'id="kurv-ram"', 'id="kurv-slut"'].every(i => figur.includes(i)), 'kurvan eller beloppet star utanfor figure');
+  assert.ok(!/<figcaption|<button|<h2/.test(figur), 'figure rymmer mer an kurvan');
+  const plats = ['kurv-bildtext', 'sparstopp', 'borsfall', 'skillnad'].map(i => resten.indexOf(`id="${i}"`));
+  assert.ok(plats.every((p, i) => p > (plats[i - 1] ?? -1)), `fel ordning efter figure: ${plats}`);
+});
+
 // Ett klick pa rubriken sorterar, ett till vander, och en omritad tabell behaller valet.
 {
   let klick;

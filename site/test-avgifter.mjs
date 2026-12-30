@@ -203,12 +203,12 @@ provar('sparrat localStorage: systemtema vid start, och knapparna byter anda tem
   assert.equal(s.tema(), 'ljust');
 });
 
-provar('tangentbordsfokus i en scrollrad rullar fram elementet, annat fokus ror inget', () => {
+provar('tangentbordsfokus i en scrollrad eller under kurvan rullar fram elementet, annat fokus ror inget', () => {
   let lyssnare;
   globalThis.document = { addEventListener: (typ, f) => { assert.equal(typ, 'focusin'); lyssnare = f; } };
   foljFokus();
   const rullat = [];
-  const mal = traff => ({ matches: q => { assert.equal(q, ':is(nav, thead) :focus-visible'); return traff; }, scrollIntoView: o => rullat.push(o) });
+  const mal = traff => ({ matches: q => { assert.equal(q, ':is(nav, thead, #kurva > div) :focus-visible'); return traff; }, scrollIntoView: o => rullat.push(o) });
   lyssnare({ target: mal(false) });
   assert.deepEqual(rullat, []);
   lyssnare({ target: mal(true) });
