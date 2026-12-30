@@ -403,3 +403,10 @@ reviewedAt: 2026-12-30. Worktree `C:\dev\_wt\investeringar-1230g`, gren `forska1
 - **Äldre provskript** (`forska10` och `forska13`) räknar med att kurvan ligger ovanför knapparna och är inte körda mot den nya layouten.
 - **ISK 2027:** `kvot3/2026-12-23-isk-2027` går fortfarande ihop utan krock (`git merge-tree`).
 - **Inte provat:** riktig iPhone och skärmläsare.
+
+## Kurvan ligger fast provat 2026-12-30 (Claude), klar
+
+reviewedAt: 2026-12-30. Worktree `C:\dev\_wt\investeringar-1230gr`, gren `forska16-prov/2026-12-30`, pushad till `master`. Granskning av `db928c4` av en annan agent än den som byggde: hela diffen läst, inget beroende, externt anrop eller CI-ändring. Ett fel rättat (`d5fd2a7`, kurvan låg inte fast i låga datorfönster), se BACKLOG under Kurvan ligger fast provat 2026-12-30.
+
+- **`gammal.mjs` ger 2 fel i WebKit vid 393 px** ("stopp1 y"): skriptet räknar en knapp bakom den fasta kurvan som synlig och rullar sedan fram den. Fel i skriptet, inte på sidan.
+- **Inte provat:** riktig iPhone och skärmläsare.

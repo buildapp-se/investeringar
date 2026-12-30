@@ -369,3 +369,10 @@ Vald efter jämförelse med fem andra räknare: sajten har redan fler ändringar
 - [ ] `[P3]` `[needs-triage]` De tre rutorna som flikar i en enda ruta. Kortare sida, men gömmer innehåll bakom klick, tvärt emot 2026-09-24.
 - [ ] `[P3]` `[needs-triage]` En knapp som delar uträkningen. Adressen bär redan scenariot, så vinsten är liten, och frågan om en delad länk får skriva över mottagarens sparade tal är öppen (Scenariojakt 2026-11-25).
 - Också föreslaget, men står redan som `needs-triage` ovan: hela kurvan i dagens pengar efter skatt (Kurvan 2026-12-29) och tabellerna som kort på mobil (Om börsen halveras 2026-12-29).
+
+## Kurvan ligger fast provat 2026-12-30
+
+En annan agent använde den fasta kurvan som besökare i Chromium och WebKit vid 393 och 1280 px och i låga fönster. Skripten `prov.mjs`, `extra.mjs`, `bygg.mjs` och `gammal.mjs <bas-url>` i `%TEMP%\aifabriken-lanes\forska16-prov-investeringar\`.
+
+- [x] `[P2]` (rättad 2026-12-30, `d5fd2a7`, test i `test-sidor.mjs` sett falla) På en dator med lågt fönster, till exempel 1280 x 600 eller 1366 x 580, rullade kurvan bort: tryckte man på någon av knapparna i "Vad gör skillnad för dig?" syntes varken hela kurvan eller beloppet. Gränsen på 608 px gäller mobilen, där kurvan ligger ovanför knapparna. Bredvid dem ryms den från 464 px. Nu ligger den fast där, i båda motorerna vid 1280 x 480, 1280 x 600, 1366 x 580 och 1024 x 560. axe 0 vid 1280 x 600 och 393 x 852, ljust och mörkt.
+- Utan fynd: tryck, klick i den fasta kurvan, piltangent, omladdning med valt val, gamla sparade värden utan mål, vridning, tomt fält, 3 år, negativ avkastning, ankarlänkar, utskrift (Chromium). Beloppen stämmer fortfarande med egen uträkning, samma skript som för "Om du slutar spara". Knapparna i den rutan längst ned i ett datorfönster är kvar som P3 ovan, även i de låga fönstren.
